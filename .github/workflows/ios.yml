@@ -1,0 +1,40 @@
+name: Build unsigned iPhone IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build offline corpus (required)
+        run: |
+          python3 Tools/corpus.py --fixture
+          python3 Tools/corpus.py
+          python3 Tools/dictionary.py
+          cat Sources/CorpusStats.json
+      - name: Generate Xcode project
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      - name: Build for physical iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project Espanol.xcodeproj -scheme Espanol -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Espanol.app Payload/
+          test -f Payload/Espanol.app/Espanol
+          /usr/bin/zip -qry Espanol-Studio-unsigned.ipa Payload
+          unzip -t Espanol-Studio-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Espanol-Studio-IPA
+          path: |
+            Espanol-Studio-unsigned.ipa
+            Sources/CorpusStats.json
