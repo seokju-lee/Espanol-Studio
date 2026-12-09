@@ -1,16 +1,23 @@
-# Español Studio 6.0
+# Español Studio 7.0
 
 An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Apple's on-device Foundation Models framework. Designed for Korean-speaking learners progressing from beginner to advanced Spanish.
 
 ## Features
 
-- A1–C2 practice and a 48-question preliminary placement test
+- A1–C2 practice and a 6–18-question adaptive preliminary placement test
 - Vocabulary, grammar, reading, writing, listening, and speaking exercises
 - On-device AI conversation, contextual writing feedback, and generated lessons
 - Automatic mistake tracking, spaced repetition, and skill-based recommendations
 - XP, coins, local progress storage, and JSON backup and restoration
 - Speech recognition, text-to-speech, and acoustic pronunciation practice
 - No advertisements, paid content, API subscriptions, or app-imposed usage quotas
+
+## Version 7 changes
+
+- AI Studio conversation rebuilt around separate recording, on-device recognition, model generation, and media playback. Includes visible input meter, replay of the recorded clip, model preparation, retry, editable transcript, automatic Spanish reply audio, Korean sentence translations and learner-specific feedback. Optional continuous conversation detects silence heuristically; this is sequential dialogue, not real-time full-duplex calling.
+- iOS 26 SpeechAnalyzer downloads Spanish recognition assets through AssetInventory. An offline-only SFSpeechRecognizer fallback is used if the new analyzer fails; no cloud recognition is enabled. The first model download requires connectivity. Microphone recording is independent of Apple Intelligence availability. Pronunciation practice uses the same recorder and retains optional acoustic analysis.
+- Placement uses six questions per block (vocabulary, grammar, reading, listening, writing, speaking), starting with A1 and branching to B1 and A2 or C1 when appropriate. Maximum 18 questions. It is a short screening recommendation, not a calibrated CEFR assessment; writing and speaking use exact normalized answer/transcript comparison, and speaking may be skipped as unassessed. Existing placement and curriculum data are retained; choose re-diagnosis to start the new test.
+- Existing progress keys, app identity, curriculum and corpus remain unchanged. Swift syntax and platform-independent state/placement tests are checked locally; iOS SDK compilation and microphone/AI behavior require device validation.
 
 ## Version 6 changes
 

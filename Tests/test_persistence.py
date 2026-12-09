@@ -3,7 +3,7 @@ import pathlib, subprocess, tempfile
 root=pathlib.Path(__file__).resolve().parents[1]
 a=(root/'Sources/App.swift').read_text();s=(root/'Sources/Studio.swift').read_text();r=(root/'Sources/References.swift').read_text()
 c=(root/'Sources/Curriculum.swift').read_text()
-parts=[a[a.index('struct Question:'):a.index('let ink =')],a[a.index('struct Session:'):a.index('struct Quiz:')],s[s.index('enum StudioMode:'):s.index('@Generable struct GeneratedLine')],r[r.index('extension Question {'):r.index('struct SoundPreferences:')],a[a.index('func normalize('):a.index('@MainActor final class Store:')],'let bank: [Question] = []', c]
+parts=[a[a.index('struct Question:'):a.index('let ink =')],a[a.index('struct Session:'):a.index('struct Quiz:')],s[s.index('enum StudioMode:'):s.index('import UIKit')],r[r.index('extension Question {'):r.index('struct SoundPreferences:')],a[a.index('func normalize('):a.index('@MainActor final class Store:')],(root/'Sources/Content.swift').read_text().split('let bonus =')[0], 'let bank: [Question] = []', c, (root/'Sources/Placement.swift').read_text(), (root/'Sources/TutorResponse.swift').read_text()]
 checks=r'''
 let legacy = """
 {"level":"B1","placed":true,"xp":50,"coins":10,"reviews":[],"correct":{},"attempts":{},"days":{},"unlocked":false}
@@ -39,6 +39,20 @@ let mismatch=Question(level:"A1",skill:"읽기",prompt:"El elefante duerme.",ans
 precondition(curriculumMatches(matching,unit) && !curriculumMatches(mismatch,unit))
 precondition(!containsPhrase(["hola"],in:spanishTokens("holanda")))
 print("29 units, 696 core exercises, unique keys, weak-skill prioritization, mastery gate, advancement, migration and topic matching: PASS")
+for level in levels {let block=placementBlock(level);precondition(block.count==6 && Set(block.map(\.skill))==Set(skills));precondition(Set(block.map(\.id)).count==6)}
+precondition(placementNext(["A1"],scores:["A1":4])==nil)
+precondition(placementNext(["A1"],scores:["A1":5])=="B1")
+precondition(placementNext(["A1","B1"],scores:["B1":4])=="A2")
+precondition(placementNext(["A1","B1"],scores:["B1":5])=="C1")
+precondition(placementNext(["A1","B1","C1"],scores:["C1":6])==nil)
+precondition(placementRecommendation(["A1","B1","A2"],scores:["A2":4])=="A2")
+precondition(placementRecommendation(["A1","B1","C1"],scores:["C1":5])=="C2")
+let b=placementBlock("A1"), skipped=Set(b.filter{$0.skill=="말하기"}.map(\.id))
+let stats=placementCounts(b,scores:[:],skipped:skipped,skill:"말하기");precondition(stats.attempted==0 && stats.skipped==1)
+let tutor=TutorResponse("YOU_ES: Me gusta café.\nYOU_KO: 커피를 좋아해요.\nES: ¿Tomas café?\nKO: 커피를 마시니?\nTIP: 관사를 사용하세요.\nNEXT_ES: Sí, tomo café.\nNEXT_KO: 네, 커피를 마셔요.")
+precondition(tutor.learner.count==1 && tutor.reply.first?.korean=="커피를 마시니?" && tutor.suggestions.count==1 && !tutor.feedback.isEmpty)
+precondition(TutorResponse.speakable("¿Cómo estás?") && !TutorResponse.speakable("Hola. 안녕"))
+print("Six-skill adaptive placement, branching, skip accounting, tutor reply parsing and Spanish audio filtering: PASS")
 '''
 with tempfile.TemporaryDirectory() as d:
     f=pathlib.Path(d)/'main.swift';f.write_text('import Foundation\n'+'\n'.join(parts)+checks)
