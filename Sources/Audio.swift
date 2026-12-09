@@ -52,13 +52,13 @@ struct StudioButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.965 : 1)
             .overlay { RoundedRectangle(cornerRadius:16).strokeBorder(electric.opacity(configuration.isPressed && enabled ? 0.52 : 0),lineWidth:2).allowsHitTesting(false) }
-            .opacity(configuration.isPressed ? 0.74 : 1)
-            .animation(reduceMotion ? nil : .spring(response: 0.23, dampingFraction: 0.72), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.30, dampingFraction: 0.76), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed && enabled {
-                    UISelectionFeedbackGenerator().selectionChanged()
+                    UIImpactFeedbackGenerator(style:.soft).impactOccurred(intensity:0.65)
                     MediaAudio.shared.effect("tap")
                 }
             }
@@ -76,6 +76,7 @@ struct StudioButtonStyle: ButtonStyle {
     private var fallbackTask: SFSpeechRecognitionTask?
     private var fallbackRecognizer: SFSpeechRecognizer?
     private var fallbackTimeout: Task<Void,Never>?
+    private var analysisTimeout: Task<Void,Never>?
     private var generation = UUID()
     private var activeUtterance: AVSpeechUtterance?
     private var speechCompletion: (() -> Void)?
@@ -98,17 +99,17 @@ struct StudioButtonStyle: ButtonStyle {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
         do { try MediaAudio.shared.playback() } catch { status = "음성 재생 오류: \(error.localizedDescription)"; return }
-        guard let voice = AVSpeechSynthesisVoice(language: "es-ES") ?? AVSpeechSynthesisVoice(language: "es-MX") else {status = "설정 → 손쉬운 사용 → 읽기 및 말하기에서 스페인어 음성을 확인하세요."; return}
+        guard let voice = AVSpeechSynthesisVoice(language: "es-ES") ?? AVSpeechSynthesisVoice(language: "es-MX") else {status = "음성 재생 실패 · 설정 → 손쉬운 사용 → 읽기 및 말하기에서 스페인어 음성을 확인하세요."; return}
         let u = AVSpeechUtterance(string: clean); u.voice = voice; u.rate = 0.43; u.volume = 1
         activeUtterance = u; speechCompletion = onFinished; speaking = true; status = ""; synth.speak(u)
     }
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {Task { @MainActor in self.ended(utterance, success: true) }}
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {Task { @MainActor in self.ended(utterance, success: false) }}
     private func ended(_ utterance: AVSpeechUtterance, success: Bool) {
-        guard activeUtterance === utterance else {return};activeUtterance=nil;speaking=false;let completion=speechCompletion;speechCompletion=nil;if success {completion?()}
+        guard activeUtterance === utterance else {return};activeUtterance=nil;speaking=false;let completion=speechCompletion;speechCompletion=nil;if success {completion?()}else{status="음성 재생 중단 · 다시 시작해 주세요."}
     }
     func stop() {
-        generation=UUID();timer?.cancel();timer=nil;work?.cancel();work=nil;fallbackTimeout?.cancel();fallbackTimeout=nil;fallbackTask?.cancel();fallbackTask=nil;fallbackRecognizer=nil
+        generation=UUID();timer?.cancel();timer=nil;work?.cancel();work=nil;analysisTimeout?.cancel();analysisTimeout=nil;fallbackTimeout?.cancel();fallbackTimeout=nil;fallbackTask?.cancel();fallbackTask=nil;fallbackRecognizer=nil
         if let analyzer {Task {await analyzer.cancelAndFinishNow()}};analyzer=nil
         recorder?.stop();recorder=nil;player?.stop();player=nil
         recording=false;preparing=false;finishing=false;inputLevel=0
@@ -128,12 +129,16 @@ struct StudioButtonStyle: ButtonStyle {
                 guard rec.prepareToRecord(),rec.record() else{throw CocoaError(.fileWriteUnknown)}
                 self.recording=true;self.preparing=false;self.status="듣고 있습니다. 스페인어로 말하세요."
                 self.timer=Task { @MainActor in
-                    var heard=false;var lastSound=0.0;var elapsed=0.0
+                    var heard=false;var lastSound=0.0;var elapsed=0.0;var consecutive=0;var floor = -60.0
                     while !Task.isCancelled,self.generation==token,self.recording {
                         try? await Task.sleep(for:.milliseconds(100));guard !Task.isCancelled,self.generation==token,self.recording else{return}
                         rec.updateMeters();let db=Double(rec.averagePower(forChannel:0));elapsed+=0.1;self.seconds=elapsed;self.inputLevel=max(0,min(1,(db+60)/60))
-                        if db > -38 {heard=true;lastSound=elapsed}
-                        if elapsed>=45 || (autoEnd && heard && elapsed>1.5 && elapsed-lastSound>=1.8) {self.finish();return}
+                        // Estimate the noise floor conservatively; require multiple speech-like frames.
+                        if !heard && db < -35 {floor=max(-65,min(-42,0.90*floor+0.10*db))}
+                        let threshold=max(-49,min(-32,floor+12))
+                        if db>threshold {consecutive+=1;if consecutive>=2{heard=true;lastSound=elapsed}}else{consecutive=0}
+                        if autoEnd && !heard && elapsed>=12 {self.stop();self.status="음성이 감지되지 않았어요. 마이크를 눌러 다시 말해 주세요.";return}
+                        if elapsed>=45 || (autoEnd && heard && elapsed>1.0 && elapsed-lastSound>=1.8) {self.finish();return}
                     }
                 }
             }catch{self.stop();self.status="녹음 실패: \(error.localizedDescription)"}
@@ -165,14 +170,21 @@ struct StudioButtonStyle: ButtonStyle {
                 self.status="녹음된 음성 인식 중…"
                 let file=try AVAudioFile(forReading:clip);guard file.length>0 else{throw SpeechFailure.empty}
                 let analyzer=SpeechAnalyzer(modules:[transcriber]);self.analyzer=analyzer
+                self.analysisTimeout=Task { @MainActor in
+                    try? await Task.sleep(for:.seconds(30))
+                    guard !Task.isCancelled,self.generation==token,self.finishing else{return}
+                    self.stop();self.finishing=true
+                    self.legacyRecognition(clip,token:self.generation,reason:"기본 음성 인식 시간 초과")
+                }
                 async let result=transcriber.results.reduce(AttributedString()) { text, item in text + item.text }
                 do {if let last=try await analyzer.analyzeSequence(from:file){try await analyzer.finalizeAndFinish(through:last)}else{await analyzer.cancelAndFinishNow()}}catch{await analyzer.cancelAndFinishNow();throw error}
                 let combined=try await result
                 let output=String(combined.characters).trimmingCharacters(in:.whitespacesAndNewlines)
                 guard !Task.isCancelled,self.generation==token else{return}
-                self.analyzer=nil;self.finishing=false;self.work=nil;self.transcript=output;self.status=output.isEmpty ? "인식된 문장이 없습니다. 녹음을 확인하거나 다시 말하세요.":"인식 완료 · 문장을 확인하세요."
-                if !output.isEmpty {self.completedRecording+=1}
-            }catch{guard !Task.isCancelled,self.generation==token else{return};self.analyzer=nil;self.work=nil;self.legacyRecognition(clip, token:token, reason:error.localizedDescription)}
+                self.analysisTimeout?.cancel();self.analysisTimeout=nil;self.analyzer=nil;self.work=nil
+                if output.isEmpty {self.legacyRecognition(clip,token:token,reason:"인식된 문장이 없습니다.");return}
+                self.finishing=false;self.transcript=output;self.status="인식 완료";self.completedRecording+=1
+            }catch{guard !Task.isCancelled,self.generation==token else{return};self.analysisTimeout?.cancel();self.analysisTimeout=nil;self.analyzer=nil;self.work=nil;self.legacyRecognition(clip, token:token, reason:error.localizedDescription)}
         }
     }
     // The legacy recognizer is an independent, strictly on-device fallback.
@@ -206,7 +218,7 @@ struct StudioButtonStyle: ButtonStyle {
         guard generation==token,finishing else{return};finishing=false
         fallbackTimeout?.cancel();fallbackTimeout=nil;fallbackTask?.cancel();fallbackTask=nil;fallbackRecognizer=nil
         transcript=output.trimmingCharacters(in:.whitespacesAndNewlines)
-        status=transcript.isEmpty ? "음성 인식 실패: \(failure ?? "인식된 문장 없음") · 녹음 듣기 또는 다시 인식 가능":"대체 오프라인 인식 완료 · 문장을 확인하세요."
+        status=transcript.isEmpty ? "음성 인식 실패: \(failure ?? "인식된 문장 없음") · 녹음 듣기 또는 다시 인식 가능":"인식 완료"
         if !transcript.isEmpty{completedRecording+=1}
     }
 

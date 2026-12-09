@@ -31,6 +31,10 @@ struct Studio: View {
     @State private var busy=false
     @State private var error=""
     @State private var continuous=false
+    @State private var showingSettings=false
+    @State private var keyboardMode=false
+    @State private var scrollToLatest=0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var active=false
     @State private var generation:Task<Void,Never>?
     @State private var requestID=UUID()
@@ -47,29 +51,127 @@ struct Studio: View {
     var body:some View {
         NavigationStack {
             if mode == .pronunciation {
-                ScrollView{PronunciationLab().padding(18)}.background(cream).foregroundStyle(ink)
+                ScrollView{PronunciationLab().padding(20)}.background(StudioBackdrop()).foregroundStyle(ink)
                     .navigationTitle(mode.rawValue).navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement:.cancellationAction){Button("닫기"){dismiss()}}}
+            }else if mode == .chat {
+                chatScreen.navigationBarHidden(true)
             }else{
                 ScrollViewReader{proxy in
                     ScrollView{VStack(alignment:.leading,spacing:16){
                         overview
-                        if mode == .chat {chatSetup}
                         if mode == .lesson {localLesson}
                         ForEach(draft.turns){turn in message(turn).id(turn.id)}
                         if busy {HStack{ProgressView();Text("Lucía가 답변을 만드는 중…");Spacer();Button("취소"){cancelGeneration()}}.panel()}
-                        if !error.isEmpty {VStack(alignment:.leading){Text(error).foregroundStyle(.red).font(.subheadline);Text("입력은 유지됩니다. 모델 상태를 확인하거나 다시 보내세요.").font(.caption)}.panel()}
+                        if !error.isEmpty {Text(error).foregroundStyle(.red).font(.subheadline).panel()}
                         Color.clear.frame(height:1).id("bottom")
-                    }.padding(18)}.background(cream).foregroundStyle(ink)
-                    .onChange(of:draft.turns.count){_,_ in withAnimation{proxy.scrollTo("bottom",anchor:.bottom)}}
+                    }.padding(18)}.background(StudioBackdrop()).foregroundStyle(ink)
+                    .onChange(of:draft.turns.count){_,_ in withAnimation(reduceMotion ? nil:.easeInOut(duration:0.3)){proxy.scrollTo("bottom",anchor:.bottom)}}
                     .safeAreaInset(edge:.bottom){composer.padding(12).background(.regularMaterial)}
-                }.navigationTitle(mode.rawValue).navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement:.cancellationAction){Button("닫기"){dismiss()}};ToolbarItem(placement:.primaryAction){Menu{Button("AI 상태 다시 확인"){availabilityRefresh+=1};Button("현재 기록 초기화",role:.destructive){continuous=false;voice.discardClip();cancelGeneration();save(StudioDraft(topic:unit?.title ?? "일상 대화",curriculumUnitID:unit?.id));error=""};}label:{Image(systemName:"ellipsis.circle")}}}
+                }.navigationTitle(mode.rawValue).navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement:.cancellationAction){Button("닫기"){dismiss()}};ToolbarItem(placement:.primaryAction){Button{showingSettings=true}label:{Image(systemName:"ellipsis.circle")}}}
             }
-        }.buttonStyle(StudioButtonStyle())
+        }.buttonStyle(StudioButtonStyle()).tint(electric)
+        .sheet(isPresented:$showingSettings){NavigationStack{ScrollView{VStack(alignment:.leading,spacing:16){overview; if mode == .chat {chatSetup}; Button("현재 대화 기록 초기화",role:.destructive){stopConversation();save(StudioDraft(topic:unit?.title ?? "일상 대화",curriculumUnitID:unit?.id));error="";showingSettings=false}.panel()}.padding(20)}.background(StudioBackdrop()).navigationTitle("Studio 설정").navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement:.confirmationAction){Button("완료"){showingSettings=false}}}}}
         .onAppear{active=true;if let unit,mode != .pronunciation,store.p.studioDrafts?[draftKey]==nil{var d=draft;d.topic=unit.title;save(d)}}
-        .onChange(of:voice.transcript){_,v in if mode == .chat && !v.isEmpty{text.wrappedValue=v}}
-        .onChange(of:voice.completedRecording){_,_ in if mode == .chat && continuous && active && available && !voice.transcript.isEmpty{text.wrappedValue=voice.transcript;submit()}}
-        .onChange(of:phase){_,v in if v == .background {continuous=false;voice.discardClip();cancelGeneration()}else if v == .active{availabilityRefresh+=1}}
-        .onDisappear{active=false;continuous=false;voice.discardClip();cancelGeneration()}
+        // Use a single completion event: transcript change + completion callbacks can otherwise race.
+        .onChange(of:voice.completedRecording){_,_ in
+            guard mode == .chat,active,!voice.transcript.isEmpty else{return}
+            text.wrappedValue=voice.transcript
+            if continuous && available {submit()}
+        }
+        .onChange(of:voice.status){_,_ in if continuous && !busy && !voice.capturing && !voice.speaking && (voice.status.contains("실패") || voice.status.contains("오류") || voice.status.contains("거부") || voice.status.contains("감지되지") || voice.status.contains("인식된 문장이 없습니다") || voice.status.contains("시간 초과") || voice.status.contains("사용 불가") || voice.status.contains("재생 중단")){continuous=false}}
+        .onChange(of:phase){_,v in if v == .background {stopConversation()}else if v == .active{availabilityRefresh+=1}}
+        .onDisappear{active=false;stopConversation();voice.discardClip()}
+    }
+    var chatScreen:some View {
+        VStack(spacing:0){
+            HStack(spacing:12){
+                Button{stopConversation();dismiss()}label:{Image(systemName:"chevron.down").font(.system(size:18,weight:.semibold)).frame(width:44,height:44).background(.white,in:Circle())}.accessibilityLabel("닫기")
+                TutorAvatar()
+                VStack(alignment:.leading,spacing:4){Text("Lucía").font(.title3.bold());HStack(spacing:5){Circle().fill(available ? Color.green:Color.orange).frame(width:7,height:7);Text("\(store.p.level) · \(draft.topic)").font(.caption).foregroundStyle(.secondary).lineLimit(1)}}
+                Spacer();Button{stopConversation();showingSettings=true}label:{Image(systemName:"slider.horizontal.3").font(.title3).frame(width:44,height:44).background(.white,in:Circle())}.accessibilityLabel("회화 설정")
+            }.padding(.horizontal,18).padding(.vertical,12)
+            ScrollViewReader{proxy in
+                ScrollView{LazyVStack(alignment:.leading,spacing:16){
+                    if draft.turns.isEmpty {chatWelcome}
+                    ForEach(draft.turns){turn in chatBubble(turn).id(turn.id)}
+                    if busy {HStack(spacing:10){TutorAvatar(size:30);ProgressView().tint(electric);Text("답변을 준비하고 있어요").font(.subheadline).foregroundStyle(.secondary);Spacer()}.padding(.vertical,8)}
+                    if !error.isEmpty {Text(error).font(.subheadline).foregroundStyle(.red).panel()}
+                    Color.clear.frame(height:1).id("bottom")
+                }.padding(.horizontal,18).padding(.vertical,14)}.scrollDismissesKeyboard(.interactively)
+                .onAppear{proxy.scrollTo("bottom",anchor:.bottom)}
+                .onChange(of:draft.turns.count){_,_ in withAnimation(reduceMotion ? nil:.easeInOut(duration:0.35)){proxy.scrollTo("bottom",anchor:.bottom)}}
+                .onChange(of:busy){_,_ in withAnimation(reduceMotion ? nil:.easeInOut(duration:0.25)){proxy.scrollTo("bottom",anchor:.bottom)}}
+                .onChange(of:scrollToLatest){_,_ in withAnimation(reduceMotion ? nil:.easeInOut(duration:0.25)){proxy.scrollTo("bottom",anchor:.bottom)}}
+            }
+            voiceDock.padding(.horizontal,18).padding(.top,12).padding(.bottom,8).background(.regularMaterial,in:UnevenRoundedRectangle(topLeadingRadius:30,topTrailingRadius:30)).overlay(alignment:.top){Capsule().fill(ink.opacity(0.12)).frame(width:36,height:4).padding(.top,5)}
+        }.background(StudioBackdrop()).foregroundStyle(ink)
+    }
+    var chatWelcome:some View {
+        VStack(alignment:.leading,spacing:14){
+            TutorAvatar(size:70)
+            Text("¡Hola! Soy Lucía.").font(.system(size:32,weight:.bold,design:.rounded))
+            Text("스페인어로 자연스럽게 대화해요. 말하고 잠시 쉬면 자동으로 인식하고 답변합니다.").font(.subheadline).foregroundStyle(.secondary)
+            if let unit {Label(unit.title,systemImage:"book.closed").font(.caption.bold()).foregroundStyle(electric)}
+            if !available {Text("Apple Intelligence가 아직 준비되지 않았습니다. 설정에서 모델 다운로드를 확인하세요.").font(.caption).foregroundStyle(.orange);Button("모델 상태 확인"){showingSettings=true}}
+        }.panel()
+    }
+    var voiceTitle:String {
+        if voice.recording{return "듣고 있어요"};if voice.finishing{return "말한 내용을 인식 중"};if voice.preparing{return "마이크 준비 중"};if busy{return "Lucía가 생각하는 중"};if voice.speaking{return "Lucía가 말하는 중"};return continuous ? "대화 준비 중":"마이크를 눌러 대화 시작"
+    }
+    var voiceDock:some View {
+        VStack(spacing:8){
+            if keyboardMode {
+                HStack{TextField("스페인어로 입력",text:text,axis:.vertical).lineLimit(1...3).padding(12).background(.white,in:RoundedRectangle(cornerRadius:18)).disabled(busy || voice.capturing);Button{submit()}label:{Image(systemName:"arrow.up.circle.fill").font(.system(size:36)).foregroundStyle(electric)}.disabled(!available || busy || voice.capturing || draft.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)}
+            }else{
+                if voice.recording{VoiceMeter(level:voice.inputLevel,active:true)}
+                Text(voiceTitle).font(.subheadline.bold()).contentTransition(.opacity)
+                if voice.recording {Text("말을 멈추면 자동 전송 · \(Int(voice.seconds))초").font(.caption).foregroundStyle(.secondary)}
+                HStack(spacing:24){
+                    Button{stopConversation();withAnimation(reduceMotion ? nil:.easeInOut(duration:0.22)){keyboardMode=true}}label:{Image(systemName:"keyboard").font(.title2).frame(width:48,height:48).background(.white,in:Circle())}.accessibilityLabel("키보드 입력")
+                    Button{if continuous || busy || voice.capturing || voice.speaking {stopConversation()}else{startConversation()}}label:{VoiceOrb(recording:voice.recording,speaking:voice.speaking,busy:busy || voice.preparing || voice.finishing)}.disabled(!available && !continuous).accessibilityLabel(continuous ? "음성 대화 중지":"음성 대화 시작")
+                    Color.clear.frame(width:48,height:48).accessibilityHidden(true)
+                }
+                Text(continuous ? "자동 회화 중 · 가운데 버튼으로 중지":"한 번 시작하면 계속 이어서 대화합니다.").font(.caption).foregroundStyle(.secondary)
+            }
+            if keyboardMode {Button{withAnimation(reduceMotion ? nil:.easeInOut(duration:0.22)){keyboardMode=false}}label:{Label("음성 대화로 돌아가기",systemImage:"mic.fill").font(.caption.bold())}}
+            if !voice.status.isEmpty && !voice.recording && !voice.speaking && !busy {Text(voice.status).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(3)}
+            if voice.hasClip && !voice.capturing && !voice.speaking && !continuous && !busy && voice.transcript.isEmpty {Menu("음성 인식 문제 해결"){Button("내 녹음 듣기"){voice.playClip()};Button("다시 인식"){voice.retryRecognition()};Button("마이크 설정"){showingSettings=true}}.font(.caption)}
+            if !draft.text.isEmpty && !keyboardMode && !continuous && !busy {Button("인식된 문장 확인 및 다시 보내기"){keyboardMode=true}.font(.caption)}
+        }.frame(maxWidth:.infinity).animation(reduceMotion ? nil:.easeInOut(duration:0.22),value:voice.recording)
+    }
+    func startConversation(){
+        guard available,!busy,active else{return};keyboardMode=false;continuous=true;autoVoice=true;error=""
+        if !draft.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty{submit()}else if draft.turns.isEmpty{submit(opening:true)}else{voice.start(autoEnd:true)}
+    }
+    func stopConversation(){continuous=false;voice.stop();cancelGeneration()}
+    func chatBubble(_ turn:Turn)->some View {
+        VStack(alignment:turn.user ? .trailing:.leading,spacing:8){
+            HStack(spacing:8){if !turn.user{TutorAvatar(size:28)};Text(turn.user ? "나":"Lucía").font(.caption.bold()).foregroundStyle(.secondary);if !turn.user{Spacer();Button{replay(turn.lines.isEmpty ? turn.text:turn.lines.map(\.spanish).joined(separator:" "))}label:{Image(systemName:"speaker.wave.2.fill").font(.subheadline).foregroundStyle(electric).frame(width:44,height:36)}.disabled(busy || voice.capturing).accessibilityLabel("답변 다시 듣기")}}
+            VStack(alignment:.leading,spacing:12){
+                if turn.lines.isEmpty || turn.user {Text(turn.text).font(.body.weight(.medium)).textSelection(.enabled)}
+                ForEach(turn.lines){line in
+                    VStack(alignment:.leading,spacing:5){
+                        if !turn.user {Text(line.spanish).font(.body.weight(.semibold)).textSelection(.enabled)}
+                        if turn.user && turn.lines.count>1 {Text(line.spanish).font(.caption)}
+                        if !line.korean.isEmpty {Text(line.korean).font(.subheadline).foregroundStyle(turn.user ? .white.opacity(0.85):ink.opacity(0.62)).textSelection(.enabled)}
+                    }
+                }
+            }.padding(16).foregroundStyle(turn.user ? .white:ink).background{if turn.user {RoundedRectangle(cornerRadius:22).fill(LinearGradient(colors:[electric,Color(red:0.36,green:0.25,blue:0.78)],startPoint:.topLeading,endPoint:.bottomTrailing))}else{RoundedRectangle(cornerRadius:22).fill(.white)}}.shadow(color:ink.opacity(0.06),radius:9,y:4)
+            if !turn.user && (!turn.feedback.isEmpty || !(turn.suggestions ?? []).isEmpty) {
+                if turn.id==draft.turns.last?.id {guidance(turn)}else{DisclosureGroup("표현 가이드"){guidance(turn)}.font(.caption.bold()).foregroundStyle(electric)}
+            }
+        }.frame(maxWidth:.infinity,alignment:turn.user ? .trailing:.leading).padding(turn.user ? .leading:.trailing,turn.user ? 30:8)
+    }
+    func replay(_ spanish:String){
+        guard TutorResponse.speakable(spanish),!busy,!voice.capturing else{return}
+        let token=requestID
+        voice.speak(spanish){if active && continuous && phase == .active && requestID==token{voice.start(autoEnd:true)}}
+    }
+    func guidance(_ turn:Turn)->some View {
+        VStack(alignment:.leading,spacing:8){
+            if !turn.feedback.isEmpty {Label("표현 가이드",systemImage:"sparkles").font(.caption.bold()).foregroundStyle(electric);Text(turn.feedback).font(.subheadline).foregroundStyle(ink)}
+            if let suggestion=turn.suggestions?.first {if !turn.feedback.isEmpty{Divider()};Text("이렇게 답해 보세요").font(.caption.bold()).foregroundStyle(electric);HStack{VStack(alignment:.leading,spacing:4){Text(suggestion.spanish).font(.subheadline.bold()).foregroundStyle(ink);Text(suggestion.korean).font(.caption).foregroundStyle(.secondary)};Spacer();Button{replay(suggestion.spanish)}label:{Image(systemName:"speaker.wave.2").foregroundStyle(electric).frame(width:36,height:36)}.disabled(busy || voice.capturing)}}
+        }.padding(14).frame(maxWidth:.infinity,alignment:.leading).background(electric.opacity(0.07),in:RoundedRectangle(cornerRadius:18))
     }
     var overview:some View {
         VStack(alignment:.leading,spacing:10){
@@ -82,10 +184,7 @@ struct Studio: View {
     var chatSetup:some View {
         VStack(alignment:.leading,spacing:10){
             Picker("대화 주제",selection:topic){ForEach(topicChoices,id:\.self){Text($0)}}.disabled(busy || voice.capturing)
-            Toggle("AI 답변 자동 읽기",isOn:$autoVoice).onChange(of:autoVoice){_,v in if !v{continuous=false;voice.stop()}}
-            Toggle("연속 음성 회화",isOn:$continuous).disabled(!autoVoice || !available || busy || voice.capturing)
-            Text(continuous ? "말을 멈추면 자동 전송하고, AI가 말한 뒤 마이크가 다시 열립니다. 소음에 따라 수동 종료가 필요할 수 있습니다.":"마이크로 말한 뒤 인식된 문장을 확인·수정하고 보내세요.").font(.caption)
-            if draft.turns.isEmpty {Button{submit(opening:true)}label:{Label("Lucía와 대화 시작",systemImage:"waveform").cta()}.disabled(!available || busy || voice.capturing)}
+            Text("음성 대화는 발화 종료 후 자동으로 전송하고, AI 음성 재생이 끝나면 다시 듣습니다. 키보드 모드에서는 직접 전송합니다.").font(.subheadline)
             DisclosureGroup("마이크와 음성 인식 점검 · 첫 실행 시 확인"){
                 VoiceDiagnostics(voice:voice)
                 Text("AI 모델과 스페인어 음성 인식 모델은 별개입니다. 음성 모델을 처음 준비할 때 Wi-Fi가 필요하며 녹음은 기기 밖으로 보내지 않습니다.").font(.caption)
@@ -157,13 +256,12 @@ struct Studio: View {
             }
             guard !Task.isCancelled,requestID==token,active,draftKey==key else{return}
             let valid=parsed.reply.filter{TutorResponse.speakable($0.spanish)}
-            if mode != .lesson && !opening && !valid.isEmpty {updated.turns.append(Turn(user:true,text:input,lines:parsed.learner))}
             let speech=valid.map(\.spanish).joined(separator:" ")
-            let display=speech.isEmpty ? response.content:speech
-            updated.turns.append(Turn(user:false,text:display,lines:valid,feedback:parsed.feedback,suggestions:parsed.suggestions.filter{TutorResponse.speakable($0.spanish)}))
-            if !opening && !speech.isEmpty {updated.text=""};save(updated)
-            if speech.isEmpty {error="AI 답변을 스페인어 음성 형식으로 분리하지 못했습니다. 입력을 보존하고 원문을 표시했습니다.";continuous=false}
-            else if mode == .chat && autoVoice {voice.speak(speech){if active && continuous && phase == .active {voice.start(autoEnd:true)}}}
+            guard !speech.isEmpty else{self.error="AI 답변 형식을 처리하지 못했어요. 입력은 유지되므로 다시 보내 주세요.";continuous=false;return}
+            if mode != .lesson && !opening {updated.turns.append(Turn(user:true,text:input,lines:parsed.learner))}
+            updated.turns.append(Turn(user:false,text:speech,lines:valid,feedback:parsed.feedback,suggestions:parsed.suggestions.filter{TutorResponse.speakable($0.spanish)}))
+            if !opening {updated.text=""};save(updated)
+            if mode == .chat && (autoVoice || continuous) {voice.speak(speech){if active && continuous && phase == .active && requestID==token {voice.start(autoEnd:true)}}}
         }catch{if !Task.isCancelled && requestID==token{continuous=false;self.error="AI 생성 오류: \(error.localizedDescription)"}}
     }
 }

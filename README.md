@@ -1,4 +1,4 @@
-# Español Studio 7.0
+# Español Studio 8.0
 
 An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Apple's on-device Foundation Models framework. Designed for Korean-speaking learners progressing from beginner to advanced Spanish.
 
@@ -11,6 +11,14 @@ An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Appl
 - XP, coins, local progress storage, and JSON backup and restoration
 - Speech recognition, text-to-speech, and acoustic pronunciation practice
 - No advertisements, paid content, API subscriptions, or app-imposed usage quotas
+
+## Version 8 changes
+
+- Independent saved checkpoints by curriculum unit and skill, free-practice level/skill, placement and review route. The home resume shelf and skill tiles reopen saved question order and input; legacy v7 checkpoints are migrated on access. Completion removes only the finished route.
+- Simplified navigation and AI studio landing, spring press feedback, shared gradient cards and backgrounds, animated tab selection, question transitions and answer states, and reduced-motion support. All sounds continue to use media volume.
+- Conversation screen uses a single voice control with automatic silence-based end of turn (about 1.8 seconds after speech), automatic local transcription, reply generation, Spanish audio playback, then reopening the microphone. The settings sheet contains diagnostics, and keyboard mode remains optional. Previous feedback is collapsed; latest guidance and Korean translations are visible. Conversation remains turn-based, not a streaming full-duplex audio model. The first microphone activation is explicit; backgrounding stops capture. Silence, noise, model availability and transcription errors may interrupt the cycle.
+- Speaking exercises auto-grade finalized transcripts; pronunciation practice automatically plays the target sentence, records until silence and displays recognition feedback. Audio diagnostics and acoustic analysis remain accessible in a secondary menu. No phoneme-level pronunciation scoring is implied.
+- The previous v7 compile fixes (`SpeechTranscriber.Preset.transcription` and `self.error`) are included. App identity, corpus tooling, curriculum, and data keys are unchanged. Syntax parsing and Foundation-only persistence tests are run locally, not Xcode or physical-device tests.
 
 ## Version 7 changes
 

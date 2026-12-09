@@ -53,6 +53,25 @@ let tutor=TutorResponse("YOU_ES: Me gusta café.\nYOU_KO: 커피를 좋아해요
 precondition(tutor.learner.count==1 && tutor.reply.first?.korean=="커피를 마시니?" && tutor.suggestions.count==1 && !tutor.feedback.isEmpty)
 precondition(TutorResponse.speakable("¿Cómo estás?") && !TutorResponse.speakable("Hola. 안녕"))
 print("Six-skill adaptive placement, branching, skip accounting, tutor reply parsing and Spanish audio filtering: PASS")
+var multi=Progress()
+let vq=unit.questions("단어"),gq=unit.questions("문법")
+let vSession=Session(title:unit.title+" · 단어",questions:vq,unitID:unit.id,routeKey:"unit/"+unit.id+"/단어")
+let gSession=Session(title:unit.title+" · 문법",questions:gq,unitID:unit.id,routeKey:"unit/"+unit.id+"/문법")
+multi.activate(vSession);multi.quiz?.index=2;multi.quiz?.input="draft";multi.quiz?.result=true;multi.quiz?.total=2
+multi.activate(gSession);multi.quiz?.index=1;multi.quiz?.input="grammar draft"
+precondition(multi.resumableQuizzes.count==2)
+multi=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(multi))
+multi.activate(vSession);precondition(multi.quiz?.index==2 && multi.quiz?.input=="draft" && multi.quiz?.result==true && multi.quiz?.total==2)
+multi.activate(gSession);precondition(multi.quiz?.index==1 && multi.quiz?.input=="grammar draft")
+multi.completeActiveQuiz();precondition(multi.resumableQuizzes.count==1 && multi.resumableQuizzes.first?.session.id==vSession.id)
+let oldSkill=Session(title:unit.title+" · 단어",questions:vq,unitID:unit.id)
+precondition(oldSkill.resumeKey==vSession.resumeKey)
+let oldFree=Session(title:"자유 연습 · 단어",questions:vq)
+precondition(oldFree.resumeKey=="free/A1/단어")
+var old=Progress();old.quiz=QuizCheckpoint(session:oldSkill,index:1,input:"legacy")
+old.activate(vSession);precondition(old.quiz?.index==1 && old.quiz?.input=="legacy")
+print("Independent per-skill session switching, persisted answers, legacy route migration, completion isolation: PASS")
+
 '''
 with tempfile.TemporaryDirectory() as d:
     f=pathlib.Path(d)/'main.swift';f.write_text('import Foundation\n'+'\n'.join(parts)+checks)
