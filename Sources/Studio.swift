@@ -79,7 +79,8 @@ struct BackupDocument: FileDocument {
 }
 struct BackupControls:View {
     @EnvironmentObject var store:Store
-    @State private var exporting=false, importing=false
+    @State private var exporting = false
+    @State private var importing = false
     @State private var document=BackupDocument(data:Data())
     @State private var message=""
     @State private var pending:Progress?

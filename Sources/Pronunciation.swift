@@ -36,9 +36,11 @@ struct AcousticReport {
     }
 }
 @MainActor final class PronunciationRecorder: ObservableObject {
-    @Published var recording=false, status="", transcript=""
+    @Published var recording = false
+    @Published var status = ""
+    @Published var transcript = ""
     @Published var report:AcousticReport?
-    @Published var segments:[SFSpeechTranscriptionSegment]=[]
+    @Published var segments:[SFTranscriptionSegment]=[]
     var recorder:AVAudioRecorder?, player:AVAudioPlayer?, task:SFSpeechRecognitionTask?
     let url=FileManager.default.temporaryDirectory.appendingPathComponent("espanol-practice.wav")
     func start(){ guard !recording else{return}; task?.cancel(); player?.stop(); report=nil;transcript="";segments=[]
