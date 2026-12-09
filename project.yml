@@ -12,7 +12,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.personal.espanol
         SWIFT_VERSION: '5.0'
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Español
+        INFOPLIST_KEY_CFBundleDisplayName: Espanol
         INFOPLIST_KEY_NSMicrophoneUsageDescription: 스페인어 말하기 연습을 위해 마이크를 사용합니다.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 말한 스페인어 문장을 텍스트로 변환합니다.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
