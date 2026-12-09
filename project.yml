@@ -10,6 +10,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personal.espanol
+        MARKETING_VERSION: "5.0"
+        CURRENT_PROJECT_VERSION: "5"
         SWIFT_VERSION: '5.0'
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Espanol

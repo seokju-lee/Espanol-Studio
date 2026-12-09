@@ -1,10 +1,10 @@
-# Español Studio
+# Español Studio 5.0
 
 An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Apple's on-device Foundation Models framework. Designed for Korean-speaking learners progressing from beginner to advanced Spanish.
 
 ## Features
 
-- A1–C2 practice and a 24-question preliminary placement test
+- A1–C2 practice and a 48-question preliminary placement test
 - Vocabulary, grammar, reading, writing, listening, and speaking exercises
 - On-device AI conversation, contextual writing feedback, and generated lessons
 - Automatic mistake tracking, spaced repetition, and skill-based recommendations
@@ -12,11 +12,24 @@ An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Appl
 - Speech recognition, text-to-speech, and acoustic pronunciation practice
 - No advertisements, paid content, API subscriptions, or app-imposed usage quotas
 
+## Version 5 changes
+
+- Media audio session for Spanish speech, recording playback and original button/answer sound effects. The ringer/silent switch does not mute media playback; system media volume and audio route still apply.
+- Press animations and selection/answer haptics, with switchable sound effects and automatic pronunciation in the profile tab.
+- Automatic Spanish answer pronunciation after grading; references and license notices remain separately accessible in each answer and in the profile.
+- CEFR-adaptive AI conversation, structured Spanish/Korean sentence pairs, voice auto-send after recording, automatic reply playback and optional continuous voice turns. Continuous mode reopens the microphone after a spoken reply; tap to finish each recording. Stop or leave the view to end it.
+- Korean AI translations for English-only corpus/dictionary answers when the on-device model is available.
+- Saved quiz checkpoints (including placement, question order, draft answer and grading state), AI conversation history and draft text. Existing progress keys remain unchanged. In-flight AI requests are cancelled on backgrounding; the draft remains available to retry. Live microphone capture is not resumed automatically.
+
+## Update an existing installation
+
+Copy the files from the update archive into the existing repository root; keep the existing `.git` directory and corpus tooling. Commit and push the changed files. Download the new IPA after the Actions build succeeds. Back up learning data first. Install the new IPA using the same SideStore account and app identity, without deleting the existing app. If iOS or the signing tool changes the effective bundle identifier, local progress may not carry over.
+
 ## Requirements
 
 - iPhone 17 running iOS 26 or later
 - Apple Intelligence enabled, with its on-device model ready
-- Windows PC with Git and Sideloadly for deployment
+- Windows PC with Git for deployment and SideStore for personal signing (or Sideloadly)
 - GitHub account and a free Apple Account for personal signing
 - Internet access during cloud builds and initial Apple model setup
 
@@ -59,15 +72,9 @@ The workflow downloads educational datasets, generates the Xcode project with Xc
 
 ## Install on iPhone
 
-1. Install [Sideloadly](https://sideloadly.io/) and its required Apple software using the official Windows instructions.
-2. Connect the iPhone via USB and approve the trust prompt.
-3. Select the unsigned IPA in Sideloadly and sign it with your Apple Account.
-4. Enable Developer Mode and trust the developer identity in iOS Settings if required.
-5. Enable Apple Intelligence and allow its model setup to finish.
+Use [SideStore](https://sidestore.io/) and its [official installation guide](https://docs.sidestore.io/). After initial device pairing, connect the required local VPN and select the new IPA in SideStore's My Apps screen. Enable Developer Mode and trust the developer identity if required. Keep Apple Intelligence enabled, allow its models to download, and grant microphone and speech recognition permission when requested.
 
-### Automatic signing renewal
-
-Free personal signing normally expires after seven days. Enable Wi-Fi device sync and Sideloadly Automatic Refresh, and allow its background service to start with Windows. The phone and PC must be reachable during renewal. Successful automatic renewal is not guaranteed. Keep the same signing account and app identifier, and export a backup before deleting or reinstalling the app. The PC is not required for normal learning sessions.
+Free personal signing normally expires after seven days. Use SideStore's refresh feature (or its supported Shortcuts automation) before expiration. Automatic refresh depends on iOS and SideStore compatibility. The computer is not required for normal learning. Disconnect the local VPN after installation or renewal. Keep the same signing account and app identifier, and export a backup before deleting or reinstalling the app.
 
 ## Educational corpus
 
@@ -85,9 +92,9 @@ Records and plays back microphone audio, provides reference speech, and measures
 
 Learning records are stored locally. The AI integration uses Apple Foundation Models rather than an external LLM API or a Windows inference server. On-device speech recognition and AI availability depend on device settings and language support. The placement test is preliminary and does not certify CEFR proficiency.
 
-Swift syntax parsing and limited data conversion checks were performed in the original development environment. Full external corpus import, Apple SDK compilation, IPA signing, physical-device testing, and automatic renewal have not been verified. Inspect GitHub Actions logs if the build fails. No guarantee of native-level proficiency or pronunciation scoring accuracy is made.
+For v5, Swift syntax parsing, the Foundation-only legacy-state migration and round-trip test, and the corpus fixture test passed locally. This environment cannot compile against the Apple SDK or run an iPhone. The modified v5 build, audio routing, recognition, generated translations, IPA installation and automatic renewal still require GitHub Actions and device testing. Inspect GitHub Actions logs if the build fails. No guarantee of native-level proficiency or pronunciation scoring accuracy is made.
 
 ## Data attribution
 
 - [Tatoeba](https://tatoeba.org/en/downloads): CC BY 2.0 FR, https://creativecommons.org/licenses/by/2.0/fr/. Sentence authors and IDs are bundled in `CorpusCredits.json` and exercise explanations. Changes include selection, deduplication, approximate difficulty bands, and exercise formatting.
-- [English Wiktionary](https://en.wiktionary.org/) contributors: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Extracted via [Kaikki](https://kaikki.org/) and Wiktextract (Tatu Ylonen, LREC 2022). Entry links appear in exercise explanations. Adapted dictionary content retains CC BY-SA 4.0.
+- [English Wiktionary](https://en.wiktionary.org/) contributors: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Extracted via [Kaikki](https://kaikki.org/) and Wiktextract (Tatu Ylonen, LREC 2022). Entry links appear in the separate exercise references panel. Adapted dictionary content retains CC BY-SA 4.0.

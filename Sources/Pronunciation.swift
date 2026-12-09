@@ -37,28 +37,64 @@ struct AcousticReport {
 }
 @MainActor final class PronunciationRecorder: ObservableObject {
     @Published var recording = false
+    @Published var preparing = false
+    @Published var analyzing = false
     @Published var status = ""
     @Published var transcript = ""
-    @Published var report:AcousticReport?
-    @Published var segments:[SFTranscriptionSegment]=[]
-    var recorder:AVAudioRecorder?, player:AVAudioPlayer?, task:SFSpeechRecognitionTask?
-    let url=FileManager.default.temporaryDirectory.appendingPathComponent("espanol-practice.wav")
-    func start(){ guard !recording else{return}; task?.cancel(); player?.stop(); report=nil;transcript="";segments=[]
-        AVAudioApplication.requestRecordPermission { allowed in DispatchQueue.main.async { guard allowed else{self.status="마이크 권한이 필요합니다.";return};do{let session=AVAudioSession.sharedInstance();try session.setCategory(.playAndRecord,mode:.measurement,options:[.defaultToSpeaker]);try session.setActive(true);let r=try AVAudioRecorder(url:self.url,settings:[AVFormatIDKey:kAudioFormatLinearPCM,AVSampleRateKey:16000,AVNumberOfChannelsKey:1,AVLinearPCMBitDepthKey:16]);self.recorder=r;guard r.record(forDuration:60) else{throw CocoaError(.fileWriteUnknown)};self.recording=true;self.status="녹음 중 (최대 60초)"}catch{self.status=error.localizedDescription}}}
+    @Published var report: AcousticReport?
+    @Published var segments: [SFTranscriptionSegment] = []
+    private var recorder: AVAudioRecorder?, player: AVAudioPlayer?, task: SFSpeechRecognitionTask?, recognizer:SFSpeechRecognizer?
+    private var timer:Task<Void,Never>?
+    private var generation=UUID()
+    private let owner=UUID()
+    private var url=FileManager.default.temporaryDirectory.appendingPathComponent("espanol-practice-\(UUID()).wav")
+    func start() {
+        guard !recording,!preparing,!analyzing else{return}
+        close();preparing=true;report=nil;transcript="";segments=[];status="마이크 준비 중…"
+        let token=generation
+        url=FileManager.default.temporaryDirectory.appendingPathComponent("espanol-practice-\(UUID()).wav")
+        AVAudioApplication.requestRecordPermission { allowed in DispatchQueue.main.async {
+            guard self.generation==token else{return};self.preparing=false
+            guard allowed else{self.status="마이크 권한이 필요합니다.";return}
+            do {
+                try MediaAudio.shared.capture(self.owner)
+                let r=try AVAudioRecorder(url:self.url,settings:[AVFormatIDKey:kAudioFormatLinearPCM,AVSampleRateKey:16000,AVNumberOfChannelsKey:1,AVLinearPCMBitDepthKey:16])
+                self.recorder=r;guard r.record(forDuration:60) else{throw CocoaError(.fileWriteUnknown)}
+                self.recording=true;self.status="녹음 중 (최대 60초)"
+                self.timer=Task { @MainActor in try? await Task.sleep(for:.seconds(60));if !Task.isCancelled,self.generation==token {self.stop()} }
+            }catch{MediaAudio.shared.release(self.owner);self.status=error.localizedDescription}
+        }}
     }
-    func stop(){guard recording else{return};recorder?.stop();recording=false;status="분석 중…";let path=url
-        Task { do {let value=try await Task.detached{try AcousticReport.analyze(path)}.value; self.report=value;self.status="음향 분석 완료";self.recognize()}catch{self.status=error.localizedDescription} }
+    func stop() {
+        guard recording else{return};timer?.cancel();timer=nil;recorder?.stop();recording=false;MediaAudio.shared.release(owner);status="분석 중…";analyzing=true
+        let path=url, token=generation
+        Task { do {
+            let value=try await Task.detached{try AcousticReport.analyze(path)}.value
+            guard self.generation==token else{return};self.report=value;self.status="음향 분석 완료";self.analyzing=false;self.recognize(token)
+        }catch{if self.generation==token{self.status=error.localizedDescription;self.analyzing=false}} }
     }
-    func recognize(){SFSpeechRecognizer.requestAuthorization{auth in DispatchQueue.main.async{guard auth == .authorized,let recognizer=SFSpeechRecognizer(locale:Locale(identifier:"es-ES")),recognizer.supportsOnDeviceRecognition,recognizer.isAvailable else{self.status="음향 분석 완료 · 오프라인 음성 인식 사용 불가";return};let request=SFSpeechURLRecognitionRequest(url:self.url);request.requiresOnDeviceRecognition=true;request.shouldReportPartialResults=false;self.task=recognizer.recognitionTask(with:request){r,e in DispatchQueue.main.async{if let r{self.transcript=r.bestTranscription.formattedString;self.segments=r.bestTranscription.segments};if e != nil{self.status="음성 인식 실패 · 음향 결과는 유지"}}}}}}
-    func play(){do{player=try AVAudioPlayer(contentsOf:url);player?.play()}catch{status=error.localizedDescription}}
-    func close(){recorder?.stop();recording=false;player?.stop();task?.cancel()}
+    private func recognize(_ token:UUID) {
+        SFSpeechRecognizer.requestAuthorization{auth in DispatchQueue.main.async{
+            guard self.generation==token else{return}
+            guard auth == .authorized,let recognizer=SFSpeechRecognizer(locale:Locale(identifier:"es-ES")),recognizer.supportsOnDeviceRecognition,recognizer.isAvailable else{self.status="음향 분석 완료 · 오프라인 음성 인식 사용 불가";return}
+            self.recognizer=recognizer
+            let request=SFSpeechURLRecognitionRequest(url:self.url);request.requiresOnDeviceRecognition=true;request.shouldReportPartialResults=false
+            self.task=recognizer.recognitionTask(with:request){r,e in DispatchQueue.main.async{
+                guard self.generation==token else{return};if let r{self.transcript=r.bestTranscription.formattedString;self.segments=r.bestTranscription.segments};if e != nil{self.status="음성 인식 실패 · 음향 결과는 유지"}
+            }}
+        }}
+    }
+    func play(){guard !recording,!preparing else{return};do{try MediaAudio.shared.playback();player=try AVAudioPlayer(contentsOf:url);player?.play()}catch{status=error.localizedDescription}}
+    func stopPlayback(){player?.stop()}
+    func close(){generation=UUID();timer?.cancel();timer=nil;recorder?.stop();recording=false;preparing=false;analyzing=false;player?.stop();task?.cancel();task=nil;recognizer=nil;MediaAudio.shared.release(owner);report=nil;transcript="";segments=[];try? FileManager.default.removeItem(at:url)}
 }
 struct PronunciationLab:View {
     @EnvironmentObject var store:Store
     @StateObject private var recorder=PronunciationRecorder()
     @StateObject private var voice=Voice()
-    @State private var target="El perro corre por el parque."
+    @AppStorage("espanol.pronunciationTarget") private var target="El perro corre por el parque."
+    @Environment(\.scenePhase) private var phase
     @State private var saved=false
     let drills=[("pero / perro","혀끝을 윗잇몸 뒤에 대고 짧은 한 번의 접촉과 여러 번의 진동을 구분하세요."),("caro / carro","짧은 R과 굴리는 RR을 구분하세요."),("papa / papá","강세가 첫 음절과 마지막 음절에서 달라집니다."),("público / publico / publicó","세 가지 강세 위치를 구분하세요."),("jardín / gente","목 뒤쪽의 마찰음을 연습하세요."),("casa / caza","지역에 따라 두 단어가 같은 발음일 수 있습니다.")]
-    var body:some View {VStack(alignment:.leading,spacing:14){Text("Pronunciation lab").font(.largeTitle.bold());Text("녹음 기반 음높이·휴지·발화 길이 분석").font(.subheadline);TextField("연습 문장",text:$target,axis:.vertical).panel();HStack{Button{voice.speak(target)}label:{Label("모범 음성",systemImage:"speaker.wave.2")};Spacer();Button{voice.stop();saved=false;recorder.start()}label:{Label("녹음",systemImage:"mic.fill")}.disabled(recorder.recording);Button("종료"){recorder.stop()}.disabled(!recorder.recording)}.panel();Text(recorder.status).font(.caption);if let r=recorder.report{VStack(alignment:.leading,spacing:12){Text("음향 분석 결과").font(.headline);Text(String(format:"녹음 길이 %.2f초 · 내부 휴지 %d회",r.duration,r.pauseCount));Text(String(format:"유성 프레임 %.0f%% · 클리핑 %.1f%%",r.voicedFraction*100,r.clipping*100));Text(r.pitchMedian.map{String(format:"중앙 음높이 %.0f Hz",$0)} ?? "음높이 추정 불가");Text(r.pitchRange.map{String(format:"음높이 범위 %.1f 반음",$0)} ?? "음높이 범위 추정 불가");Canvas{ctx,size in let valid=r.contour.compactMap{$0};guard let lo=valid.min(),let hi=valid.max() else{return};for i in r.contour.indices{if let p=r.contour[i]{let x=size.width*CGFloat(i)/CGFloat(max(1,r.contour.count-1));let y=size.height*(1-CGFloat((p-lo)/max(1,hi-lo)));ctx.fill(Path(ellipseIn:CGRect(x:x,y:y,width:3,height:3)),with:.color(electric))}}}.frame(height:90);Button("내 녹음 듣기"){recorder.play()};if !recorder.transcript.isEmpty{Text("인식: \(recorder.transcript)");ForEach(Array(recorder.segments.enumerated()),id:\.offset){_,s in Text(String(format:"%@ · %.2fs · %.2fs",s.substring,s.timestamp,s.duration)).font(.caption)};Button("복습 목록에 저장"){let q=Question(level:store.p.level,skill:"말하기",prompt:target,answer:target,options:[],explanation:"발음 연습 — 음성 인식 비교 및 녹음 재생",audio:target);store.record(q,false,review:false);saved=true}.disabled(saved)};Text("음향 측정과 음성 인식은 발음의 보조 지표이며 음소별 정확도나 원어민 점수가 아닙니다.").font(.caption)}.panel()};Text("발음 대비 훈련").font(.headline);ForEach(drills,id:\.0){d in Button{target=d.0.replacingOccurrences(of:" / ",with:". ");saved=false}label:{VStack(alignment:.leading){Text(d.0).font(.headline);Text(d.1).font(.caption)}.panel()}.buttonStyle(.plain)}}.onDisappear{recorder.close();voice.stop()}}
+    var body:some View {VStack(alignment:.leading,spacing:14){Text("Pronunciation lab").font(.largeTitle.bold());Text("녹음 기반 음높이·휴지·발화 길이 분석").font(.subheadline);TextField("연습 문장",text:$target,axis:.vertical).panel();HStack{Button{recorder.stopPlayback();voice.speak(target)}label:{Label("모범 음성",systemImage:"speaker.wave.2")}.disabled(recorder.recording || recorder.preparing);Spacer();Button{voice.stop();saved=false;recorder.start()}label:{Label("녹음",systemImage:"mic.fill")}.disabled(recorder.recording || recorder.preparing || recorder.analyzing);Button("종료"){recorder.stop()}.disabled(!recorder.recording)}.panel();Text(recorder.status).font(.caption);if let r=recorder.report{VStack(alignment:.leading,spacing:12){Text("음향 분석 결과").font(.headline);Text(String(format:"녹음 길이 %.2f초 · 내부 휴지 %d회",r.duration,r.pauseCount));Text(String(format:"유성 프레임 %.0f%% · 클리핑 %.1f%%",r.voicedFraction*100,r.clipping*100));Text(r.pitchMedian.map{String(format:"중앙 음높이 %.0f Hz",$0)} ?? "음높이 추정 불가");Text(r.pitchRange.map{String(format:"음높이 범위 %.1f 반음",$0)} ?? "음높이 범위 추정 불가");Canvas{ctx,size in let valid=r.contour.compactMap{$0};guard let lo=valid.min(),let hi=valid.max() else{return};for i in r.contour.indices{if let p=r.contour[i]{let x=size.width*CGFloat(i)/CGFloat(max(1,r.contour.count-1));let y=size.height*(1-CGFloat((p-lo)/max(1,hi-lo)));ctx.fill(Path(ellipseIn:CGRect(x:x,y:y,width:3,height:3)),with:.color(electric))}}}.frame(height:90);Button("내 녹음 듣기"){voice.stop();recorder.play()};if !recorder.transcript.isEmpty{Text("인식: \(recorder.transcript)");ForEach(Array(recorder.segments.enumerated()),id:\.offset){_,s in Text(String(format:"%@ · %.2fs · %.2fs",s.substring,s.timestamp,s.duration)).font(.caption)};Button("복습 목록에 저장"){let q=Question(level:store.p.level,skill:"말하기",prompt:target,answer:target,options:[],explanation:"발음 연습 — 음성 인식 비교 및 녹음 재생",audio:target);store.record(q,false,review:false);saved=true}.disabled(saved)};Text("음향 측정과 음성 인식은 발음의 보조 지표이며 음소별 정확도나 원어민 점수가 아닙니다.").font(.caption)}.panel()};Text("발음 대비 훈련").font(.headline);ForEach(drills,id:\.0){d in Button{target=d.0.replacingOccurrences(of:" / ",with:". ");saved=false}label:{VStack(alignment:.leading){Text(d.0).font(.headline);Text(d.1).font(.caption)}.panel()}.buttonStyle(StudioButtonStyle())}}.onChange(of:phase){_,v in if v == .background {recorder.close();voice.stop()}}.onDisappear{recorder.close();voice.stop()}}
 }
