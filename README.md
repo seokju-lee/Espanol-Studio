@@ -1,4 +1,4 @@
-# Español Studio 5.0
+# Español Studio 6.0
 
 An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Apple's on-device Foundation Models framework. Designed for Korean-speaking learners progressing from beginner to advanced Spanish.
 
@@ -11,6 +11,15 @@ An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Appl
 - XP, coins, local progress storage, and JSON backup and restoration
 - Speech recognition, text-to-speech, and acoustic pronunciation practice
 - No advertisements, paid content, API subscriptions, or app-imposed usage quotas
+
+## Version 6 changes
+
+- A shared 29-unit curriculum (13 A1, 4 A2, 3 each B1–C2) connects vocabulary, grammar, reading, listening, writing, speaking and AI studio. Each unit has four vocabulary items, four model sentences with Korean meanings, a teaching note, and 24 core exercises (696 exercise IDs across all units). Select a beginner path or use the existing placement test. Existing placed users start at their saved level.
+- The first guided session introduces the current unit before practice. The scheduler prioritizes weaker skills and unmastered expressions. Advancement requires all four core expressions in each skill to be attempted, with at least three currently correct; supplemental items never gate advancement. Review of current core items can update mastery. Progress, quiz checkpoints and previous AI conversations remain local and persist across restarts.
+- Original corpus/dictionary/expanded questions remain available. Guided supplemental questions require level, exact vocabulary/phrase and length matches (or explicit grammar pattern matches). A1/A2 favor Korean-supported material; when matches are insufficient the authored practice is available. Corpus CEFR and relevance are heuristic, not certified or exhaustive.
+- New vocabulary prompts are spoken automatically; the replay button remains. Press feedback includes stronger scale, highlight, haptics and the v5 media sound. Correct/incorrect options have distinct visual states. Automatic vocabulary audio can be disabled separately.
+- AI tutoring receives unit context and skill evidence, with conversations stored by unit. Pronunciation lab recommends the same model sentences. The older free-topic tools and original bank remain accessible.
+- This compact curriculum is a foundation and not a complete CEFR course. Controlled writing/speaking exercises use model-answer matching rather than semantic or phoneme assessment. AI explanations can be inaccurate. Existing v5 placement records retain their level, but do not retrospectively acquire detailed mastery scores.
 
 ## Version 5 changes
 
@@ -92,7 +101,7 @@ Records and plays back microphone audio, provides reference speech, and measures
 
 Learning records are stored locally. The AI integration uses Apple Foundation Models rather than an external LLM API or a Windows inference server. On-device speech recognition and AI availability depend on device settings and language support. The placement test is preliminary and does not certify CEFR proficiency.
 
-For v5, Swift syntax parsing, the Foundation-only legacy-state migration and round-trip test, and the corpus fixture test passed locally. This environment cannot compile against the Apple SDK or run an iPhone. The modified v5 build, audio routing, recognition, generated translations, IPA installation and automatic renewal still require GitHub Actions and device testing. Inspect GitHub Actions logs if the build fails. No guarantee of native-level proficiency or pronunciation scoring accuracy is made.
+For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and legacy persistence tests passed. Full iOS SDK compilation and device behavior are not verified here. For v5, Swift syntax parsing, the Foundation-only legacy-state migration and round-trip test, and the corpus fixture test passed locally. This environment cannot compile against the Apple SDK or run an iPhone. The modified v5 build, audio routing, recognition, generated translations, IPA installation and automatic renewal still require GitHub Actions and device testing. Inspect GitHub Actions logs if the build fails. No guarantee of native-level proficiency or pronunciation scoring accuracy is made.
 
 ## Data attribution
 

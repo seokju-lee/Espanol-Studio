@@ -1,0 +1,1452 @@
+[
+  {
+    "id": "a1-01",
+    "level": "A1",
+    "title": "첫 인사와 소리",
+    "note": "스페인어 모음 a, e, i, o, u는 짧고 분명하게 발음해요. hola의 h는 발음하지 않아요. 인사와 감사 표현을 통째로 익혀요.",
+    "vocabulary": [
+      {
+        "spanish": "hola",
+        "korean": "안녕하세요"
+      },
+      {
+        "spanish": "gracias",
+        "korean": "감사합니다"
+      },
+      {
+        "spanish": "adiós",
+        "korean": "안녕히 가세요"
+      },
+      {
+        "spanish": "perdón",
+        "korean": "실례합니다"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Hola, Ana.",
+        "korean": "안녕, 아나.",
+        "blank": "___, Ana.",
+        "answer": "Hola"
+      },
+      {
+        "spanish": "Muchas gracias.",
+        "korean": "정말 감사합니다.",
+        "blank": "Muchas ___.",
+        "answer": "gracias"
+      },
+      {
+        "spanish": "Adiós, Pablo.",
+        "korean": "잘 가, 파블로.",
+        "blank": "___, Pablo.",
+        "answer": "Adiós"
+      },
+      {
+        "spanish": "Perdón, señor.",
+        "korean": "실례합니다, 선생님.",
+        "blank": "___, señor.",
+        "answer": "Perdón"
+      }
+    ]
+  },
+  {
+    "id": "a1-02",
+    "level": "A1",
+    "title": "나를 소개하기",
+    "note": "me llamo는 내 이름을 말하는 표현이에요. ser의 yo 형태는 soy, tú 형태는 eres, él/ella 형태는 es예요.",
+    "vocabulary": [
+      {
+        "spanish": "nombre",
+        "korean": "이름"
+      },
+      {
+        "spanish": "estudiante",
+        "korean": "학생"
+      },
+      {
+        "spanish": "profesor",
+        "korean": "교사"
+      },
+      {
+        "spanish": "Corea",
+        "korean": "한국"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Me llamo Ana.",
+        "korean": "제 이름은 아나입니다.",
+        "blank": "Me ___ Ana.",
+        "answer": "llamo"
+      },
+      {
+        "spanish": "Soy estudiante.",
+        "korean": "저는 학생입니다.",
+        "blank": "___ estudiante.",
+        "answer": "Soy"
+      },
+      {
+        "spanish": "¿Eres de Corea?",
+        "korean": "너는 한국 출신이니?",
+        "blank": "¿___ de Corea?",
+        "answer": "Eres"
+      },
+      {
+        "spanish": "Ella es profesora.",
+        "korean": "그녀는 교사입니다.",
+        "blank": "Ella ___ profesora.",
+        "answer": "es"
+      }
+    ]
+  },
+  {
+    "id": "a1-03",
+    "level": "A1",
+    "title": "사물과 관사",
+    "note": "명사에는 문법적 성이 있어요. 단수 정관사는 el/la, 부정관사는 un/una예요. 명사와 관사를 함께 외워요.",
+    "vocabulary": [
+      {
+        "spanish": "libro",
+        "korean": "책"
+      },
+      {
+        "spanish": "mesa",
+        "korean": "탁자"
+      },
+      {
+        "spanish": "silla",
+        "korean": "의자"
+      },
+      {
+        "spanish": "puerta",
+        "korean": "문"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "El libro es rojo.",
+        "korean": "그 책은 빨간색이에요.",
+        "blank": "___ libro es rojo.",
+        "answer": "El"
+      },
+      {
+        "spanish": "La mesa es blanca.",
+        "korean": "그 탁자는 흰색이에요.",
+        "blank": "___ mesa es blanca.",
+        "answer": "La"
+      },
+      {
+        "spanish": "Tengo un libro.",
+        "korean": "책 한 권이 있어요.",
+        "blank": "Tengo ___ libro.",
+        "answer": "un"
+      },
+      {
+        "spanish": "Hay una silla.",
+        "korean": "의자 하나가 있어요.",
+        "blank": "Hay ___ silla.",
+        "answer": "una"
+      }
+    ]
+  },
+  {
+    "id": "a1-04",
+    "level": "A1",
+    "title": "숫자와 가족",
+    "note": "tener는 소유와 나이를 표현해요. tengo는 내가 가지고 있다, tienes는 네가 가지고 있다, tiene는 그가 가지고 있다는 뜻이에요.",
+    "vocabulary": [
+      {
+        "spanish": "uno",
+        "korean": "하나"
+      },
+      {
+        "spanish": "dos",
+        "korean": "둘"
+      },
+      {
+        "spanish": "hermano",
+        "korean": "남자 형제"
+      },
+      {
+        "spanish": "hermana",
+        "korean": "여자 형제"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Tengo dos hermanos.",
+        "korean": "저는 남자 형제가 두 명 있어요.",
+        "blank": "___ dos hermanos.",
+        "answer": "Tengo"
+      },
+      {
+        "spanish": "¿Tienes una hermana?",
+        "korean": "여자 형제가 한 명 있니?",
+        "blank": "¿___ una hermana?",
+        "answer": "Tienes"
+      },
+      {
+        "spanish": "Ana tiene veinte años.",
+        "korean": "아나는 스무 살이에요.",
+        "blank": "Ana ___ veinte años.",
+        "answer": "tiene"
+      },
+      {
+        "spanish": "Tenemos un hermano.",
+        "korean": "우리에게는 남자 형제가 한 명 있어요.",
+        "blank": "___ un hermano.",
+        "answer": "Tenemos"
+      }
+    ]
+  },
+  {
+    "id": "a1-05",
+    "level": "A1",
+    "title": "현재형과 일상",
+    "note": "규칙동사 -ar/-er/-ir는 주어에 따라 어미가 바뀌어요. yo는 hablo, como, vivo처럼 끝나요. tú는 hablas, comes, vives예요.",
+    "vocabulary": [
+      {
+        "spanish": "hablar",
+        "korean": "말하다"
+      },
+      {
+        "spanish": "comer",
+        "korean": "먹다"
+      },
+      {
+        "spanish": "vivir",
+        "korean": "살다"
+      },
+      {
+        "spanish": "estudiar",
+        "korean": "공부하다"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Yo hablo español.",
+        "korean": "저는 스페인어를 말해요.",
+        "blank": "Yo ___ español.",
+        "answer": "hablo"
+      },
+      {
+        "spanish": "Tú comes pan.",
+        "korean": "너는 빵을 먹어요.",
+        "blank": "Tú ___ pan.",
+        "answer": "comes"
+      },
+      {
+        "spanish": "Ella vive en Madrid.",
+        "korean": "그녀는 마드리드에 살아요.",
+        "blank": "Ella ___ en Madrid.",
+        "answer": "vive"
+      },
+      {
+        "spanish": "Nosotros estudiamos español.",
+        "korean": "우리는 스페인어를 공부해요.",
+        "blank": "Nosotros ___ español.",
+        "answer": "estudiamos"
+      }
+    ]
+  },
+  {
+    "id": "a1-06",
+    "level": "A1",
+    "title": "위치와 상태",
+    "note": "estar는 위치와 상태에 자주 사용돼요. hay는 무엇이 존재한다고 말할 때 사용해요. estar의 형태는 estoy, estás, está, están 등이에요.",
+    "vocabulary": [
+      {
+        "spanish": "casa",
+        "korean": "집"
+      },
+      {
+        "spanish": "escuela",
+        "korean": "학교"
+      },
+      {
+        "spanish": "parque",
+        "korean": "공원"
+      },
+      {
+        "spanish": "cansado",
+        "korean": "피곤한"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Estoy en casa.",
+        "korean": "저는 집에 있어요.",
+        "blank": "___ en casa.",
+        "answer": "Estoy"
+      },
+      {
+        "spanish": "La escuela está cerca.",
+        "korean": "학교가 가까이 있어요.",
+        "blank": "La escuela ___ cerca.",
+        "answer": "está"
+      },
+      {
+        "spanish": "Hay un parque aquí.",
+        "korean": "여기에 공원이 하나 있어요.",
+        "blank": "___ un parque aquí.",
+        "answer": "Hay"
+      },
+      {
+        "spanish": "Ellos están cansados.",
+        "korean": "그들은 피곤해요.",
+        "blank": "Ellos ___ cansados.",
+        "answer": "están"
+      }
+    ]
+  },
+  {
+    "id": "a1-07",
+    "level": "A1",
+    "title": "좋아하는 것과 주문",
+    "note": "gustar는 좋아하는 대상에 맞춰 gusta(단수/부정사), gustan(복수)을 써요. quiero는 원하는 것을 말할 때 사용해요.",
+    "vocabulary": [
+      {
+        "spanish": "café",
+        "korean": "커피"
+      },
+      {
+        "spanish": "agua",
+        "korean": "물"
+      },
+      {
+        "spanish": "pan",
+        "korean": "빵"
+      },
+      {
+        "spanish": "leche",
+        "korean": "우유"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Me gusta el café.",
+        "korean": "저는 커피를 좋아해요.",
+        "blank": "Me ___ el café.",
+        "answer": "gusta"
+      },
+      {
+        "spanish": "Me gustan los libros.",
+        "korean": "저는 책을 좋아해요.",
+        "blank": "Me ___ los libros.",
+        "answer": "gustan"
+      },
+      {
+        "spanish": "Quiero agua, por favor.",
+        "korean": "물 주세요.",
+        "blank": "___ agua, por favor.",
+        "answer": "Quiero"
+      },
+      {
+        "spanish": "No me gusta la leche.",
+        "korean": "저는 우유를 좋아하지 않아요.",
+        "blank": "No me ___ la leche.",
+        "answer": "gusta"
+      }
+    ]
+  },
+  {
+    "id": "a1-08",
+    "level": "A1",
+    "title": "질문과 기본 이동",
+    "note": "qué는 무엇, dónde는 어디, cuánto는 얼마, cómo는 어떻게라는 질문 표현이에요. 질문에는 ¿와 ?를 사용해요.",
+    "vocabulary": [
+      {
+        "spanish": "dónde",
+        "korean": "어디"
+      },
+      {
+        "spanish": "cuánto",
+        "korean": "얼마"
+      },
+      {
+        "spanish": "estación",
+        "korean": "역"
+      },
+      {
+        "spanish": "billete",
+        "korean": "표"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "¿Dónde está la estación?",
+        "korean": "역은 어디에 있나요?",
+        "blank": "¿___ está la estación?",
+        "answer": "Dónde"
+      },
+      {
+        "spanish": "¿Cuánto cuesta el billete?",
+        "korean": "표는 얼마인가요?",
+        "blank": "¿___ cuesta el billete?",
+        "answer": "Cuánto"
+      },
+      {
+        "spanish": "¿Cómo vas a casa?",
+        "korean": "집에 어떻게 가니?",
+        "blank": "¿___ vas a casa?",
+        "answer": "Cómo"
+      },
+      {
+        "spanish": "¿Qué quieres comer?",
+        "korean": "무엇을 먹고 싶니?",
+        "blank": "¿___ quieres comer?",
+        "answer": "Qué"
+      }
+    ]
+  },
+  {
+    "id": "a1-09",
+    "level": "A1",
+    "title": "시간과 날짜",
+    "note": "시간을 물을 때 ¿Qué hora es?를 쓰고 한 시는 es la una, 두 시부터는 son las ...를 써요. 요일 앞에는 보통 el을 써요.",
+    "vocabulary": [
+      {
+        "spanish": "hora",
+        "korean": "시간"
+      },
+      {
+        "spanish": "lunes",
+        "korean": "월요일"
+      },
+      {
+        "spanish": "hoy",
+        "korean": "오늘"
+      },
+      {
+        "spanish": "tarde",
+        "korean": "오후"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "¿Qué hora es?",
+        "korean": "몇 시인가요?",
+        "blank": "¿Qué hora ___?",
+        "answer": "es"
+      },
+      {
+        "spanish": "Son las dos.",
+        "korean": "두 시입니다.",
+        "blank": "___ las dos.",
+        "answer": "Son"
+      },
+      {
+        "spanish": "Es la una.",
+        "korean": "한 시입니다.",
+        "blank": "Es ___ una.",
+        "answer": "la"
+      },
+      {
+        "spanish": "Nos vemos el lunes.",
+        "korean": "월요일에 만나요.",
+        "blank": "Nos vemos ___ lunes.",
+        "answer": "el"
+      }
+    ]
+  },
+  {
+    "id": "a1-10",
+    "level": "A1",
+    "title": "복수와 색깔",
+    "note": "모음으로 끝나는 명사는 보통 -s를 붙여 복수를 만들어요. 정관사는 los/las, 형용사도 명사의 성과 수에 일치시켜요.",
+    "vocabulary": [
+      {
+        "spanish": "rojo",
+        "korean": "빨간"
+      },
+      {
+        "spanish": "azul",
+        "korean": "파란"
+      },
+      {
+        "spanish": "verde",
+        "korean": "초록"
+      },
+      {
+        "spanish": "blanco",
+        "korean": "흰"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Los libros son rojos.",
+        "korean": "책들은 빨간색이에요.",
+        "blank": "Los libros son ___.",
+        "answer": "rojos"
+      },
+      {
+        "spanish": "Las mesas son blancas.",
+        "korean": "탁자들은 흰색이에요.",
+        "blank": "Las mesas son ___.",
+        "answer": "blancas"
+      },
+      {
+        "spanish": "Tengo dos camisas.",
+        "korean": "셔츠가 두 벌 있어요.",
+        "blank": "Tengo dos ___.",
+        "answer": "camisas"
+      },
+      {
+        "spanish": "La puerta es verde.",
+        "korean": "문은 초록색이에요.",
+        "blank": "La puerta es ___.",
+        "answer": "verde"
+      }
+    ]
+  },
+  {
+    "id": "a1-11",
+    "level": "A1",
+    "title": "하루 일과와 재귀동사",
+    "note": "levantarse나 acostarse처럼 자신의 일과를 나타내는 재귀동사는 me, te, se 등을 주어에 맞춰 사용해요.",
+    "vocabulary": [
+      {
+        "spanish": "levantarse",
+        "korean": "일어나다"
+      },
+      {
+        "spanish": "desayunar",
+        "korean": "아침을 먹다"
+      },
+      {
+        "spanish": "dormir",
+        "korean": "자다"
+      },
+      {
+        "spanish": "acostarse",
+        "korean": "잠자리에 들다"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Me levanto a las siete.",
+        "korean": "저는 일곱 시에 일어나요.",
+        "blank": "___ levanto a las siete.",
+        "answer": "Me"
+      },
+      {
+        "spanish": "¿A qué hora te acuestas?",
+        "korean": "몇 시에 잠자리에 드니?",
+        "blank": "¿A qué hora ___ acuestas?",
+        "answer": "te"
+      },
+      {
+        "spanish": "Ella se levanta temprano.",
+        "korean": "그녀는 일찍 일어나요.",
+        "blank": "Ella ___ levanta temprano.",
+        "answer": "se"
+      },
+      {
+        "spanish": "Yo desayuno en casa.",
+        "korean": "저는 집에서 아침을 먹어요.",
+        "blank": "Yo ___ en casa.",
+        "answer": "desayuno"
+      }
+    ]
+  },
+  {
+    "id": "a1-12",
+    "level": "A1",
+    "title": "할 수 있는 일과 쇼핑",
+    "note": "puedo는 할 수 있다, necesito는 필요하다, busco는 찾고 있다는 뜻이에요. 동사 뒤에 동사원형을 붙여 말할 수 있어요.",
+    "vocabulary": [
+      {
+        "spanish": "tienda",
+        "korean": "가게"
+      },
+      {
+        "spanish": "precio",
+        "korean": "가격"
+      },
+      {
+        "spanish": "zapatos",
+        "korean": "신발"
+      },
+      {
+        "spanish": "dinero",
+        "korean": "돈"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "¿Puedo pagar con tarjeta?",
+        "korean": "카드로 결제할 수 있나요?",
+        "blank": "¿___ pagar con tarjeta?",
+        "answer": "Puedo"
+      },
+      {
+        "spanish": "Necesito unos zapatos.",
+        "korean": "신발이 필요해요.",
+        "blank": "___ unos zapatos.",
+        "answer": "Necesito"
+      },
+      {
+        "spanish": "Busco una tienda.",
+        "korean": "가게를 찾고 있어요.",
+        "blank": "___ una tienda.",
+        "answer": "Busco"
+      },
+      {
+        "spanish": "No tengo dinero.",
+        "korean": "저는 돈이 없어요.",
+        "blank": "No ___ dinero.",
+        "answer": "tengo"
+      }
+    ]
+  },
+  {
+    "id": "a1-13",
+    "level": "A1",
+    "title": "길 찾기와 전치사",
+    "note": "a la derecha는 오른쪽에, a la izquierda는 왼쪽에, cerca de는 가까이에라는 뜻이에요. estar와 함께 위치를 표현해요.",
+    "vocabulary": [
+      {
+        "spanish": "derecha",
+        "korean": "오른쪽"
+      },
+      {
+        "spanish": "izquierda",
+        "korean": "왼쪽"
+      },
+      {
+        "spanish": "calle",
+        "korean": "거리"
+      },
+      {
+        "spanish": "cerca",
+        "korean": "가까이"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "La tienda está a la derecha.",
+        "korean": "가게는 오른쪽에 있어요.",
+        "blank": "La tienda está ___ la derecha.",
+        "answer": "a"
+      },
+      {
+        "spanish": "El banco está cerca de aquí.",
+        "korean": "은행은 여기 가까이에 있어요.",
+        "blank": "El banco está cerca ___ aquí.",
+        "answer": "de"
+      },
+      {
+        "spanish": "La estación está en esta calle.",
+        "korean": "역은 이 거리에 있어요.",
+        "blank": "La estación está ___ esta calle.",
+        "answer": "en"
+      },
+      {
+        "spanish": "Gira a la izquierda.",
+        "korean": "왼쪽으로 돌아가세요.",
+        "blank": "Gira a la ___.",
+        "answer": "izquierda"
+      }
+    ]
+  },
+  {
+    "id": "a2-01",
+    "level": "A2",
+    "title": "지난 일 이야기",
+    "note": "단순과거는 완료된 과거 사건을 말해요. ayer와 el lunes pasado 같은 표현과 함께 연습해요.",
+    "vocabulary": [
+      {
+        "spanish": "ayer",
+        "korean": "어제"
+      },
+      {
+        "spanish": "viaje",
+        "korean": "여행"
+      },
+      {
+        "spanish": "mercado",
+        "korean": "시장"
+      },
+      {
+        "spanish": "película",
+        "korean": "영화"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Ayer compré pan.",
+        "korean": "어제 빵을 샀어요.",
+        "blank": "Ayer ___ pan.",
+        "answer": "compré"
+      },
+      {
+        "spanish": "Ana visitó Madrid.",
+        "korean": "아나는 마드리드를 방문했어요.",
+        "blank": "Ana ___ Madrid.",
+        "answer": "visitó"
+      },
+      {
+        "spanish": "Vimos una película.",
+        "korean": "우리는 영화를 봤어요.",
+        "blank": "___ una película.",
+        "answer": "Vimos"
+      },
+      {
+        "spanish": "Ellos comieron en casa.",
+        "korean": "그들은 집에서 식사했어요.",
+        "blank": "Ellos ___ en casa.",
+        "answer": "comieron"
+      }
+    ]
+  },
+  {
+    "id": "a2-02",
+    "level": "A2",
+    "title": "과거의 습관",
+    "note": "불완료과거는 과거의 반복적인 습관이나 배경을 설명해요. -ar는 -aba, -er/-ir는 -ía 형태를 연습해요.",
+    "vocabulary": [
+      {
+        "spanish": "antes",
+        "korean": "예전에"
+      },
+      {
+        "spanish": "infancia",
+        "korean": "어린 시절"
+      },
+      {
+        "spanish": "siempre",
+        "korean": "항상"
+      },
+      {
+        "spanish": "cada día",
+        "korean": "매일"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Antes vivía en Sevilla.",
+        "korean": "예전에는 세비야에 살았어요.",
+        "blank": "Antes ___ en Sevilla.",
+        "answer": "vivía"
+      },
+      {
+        "spanish": "De niño jugaba mucho.",
+        "korean": "어릴 때 많이 놀았어요.",
+        "blank": "De niño ___ mucho.",
+        "answer": "jugaba"
+      },
+      {
+        "spanish": "Siempre comíamos juntos.",
+        "korean": "우리는 항상 함께 식사했어요.",
+        "blank": "Siempre ___ juntos.",
+        "answer": "comíamos"
+      },
+      {
+        "spanish": "Ella era muy tímida.",
+        "korean": "그녀는 매우 수줍음이 많았어요.",
+        "blank": "Ella ___ muy tímida.",
+        "answer": "era"
+      }
+    ]
+  },
+  {
+    "id": "a2-03",
+    "level": "A2",
+    "title": "계획과 약속",
+    "note": "ir a + 동사원형은 가까운 미래의 계획을 말해요. poder는 가능 여부, tener que는 해야 할 일을 나타내요.",
+    "vocabulary": [
+      {
+        "spanish": "mañana",
+        "korean": "내일"
+      },
+      {
+        "spanish": "semana",
+        "korean": "주"
+      },
+      {
+        "spanish": "plan",
+        "korean": "계획"
+      },
+      {
+        "spanish": "reunión",
+        "korean": "회의"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Mañana voy a estudiar.",
+        "korean": "내일 공부할 거예요.",
+        "blank": "Mañana ___ a estudiar.",
+        "answer": "voy"
+      },
+      {
+        "spanish": "¿Puedes venir mañana?",
+        "korean": "내일 올 수 있니?",
+        "blank": "¿___ venir mañana?",
+        "answer": "Puedes"
+      },
+      {
+        "spanish": "Tenemos que salir pronto.",
+        "korean": "우리는 곧 나가야 해요.",
+        "blank": "Tenemos ___ salir pronto.",
+        "answer": "que"
+      },
+      {
+        "spanish": "Ellos van a viajar.",
+        "korean": "그들은 여행할 예정이에요.",
+        "blank": "Ellos ___ a viajar.",
+        "answer": "van"
+      }
+    ]
+  },
+  {
+    "id": "a2-04",
+    "level": "A2",
+    "title": "비교와 생활",
+    "note": "más/menos ... que는 비교, tan ... como는 동등 비교에 사용돼요. mejor는 더 좋다는 뜻이에요.",
+    "vocabulary": [
+      {
+        "spanish": "barato",
+        "korean": "저렴한"
+      },
+      {
+        "spanish": "caro",
+        "korean": "비싼"
+      },
+      {
+        "spanish": "rápido",
+        "korean": "빠른"
+      },
+      {
+        "spanish": "lento",
+        "korean": "느린"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Este libro es más barato que aquel.",
+        "korean": "이 책은 저 책보다 저렴해요.",
+        "blank": "Este libro es ___ barato que aquel.",
+        "answer": "más"
+      },
+      {
+        "spanish": "El tren es menos lento que el autobús.",
+        "korean": "기차는 버스보다 덜 느려요.",
+        "blank": "El tren es ___ lento que el autobús.",
+        "answer": "menos"
+      },
+      {
+        "spanish": "Ana es tan alta como Luis.",
+        "korean": "아나는 루이스만큼 키가 커요.",
+        "blank": "Ana es tan alta ___ Luis.",
+        "answer": "como"
+      },
+      {
+        "spanish": "Hoy estoy mejor.",
+        "korean": "오늘은 상태가 더 좋아요.",
+        "blank": "Hoy estoy ___.",
+        "answer": "mejor"
+      }
+    ]
+  },
+  {
+    "id": "b1-01",
+    "level": "B1",
+    "title": "의견과 이유",
+    "note": "porque는 이유, por eso는 결과, aunque는 양보, sin embargo는 대조를 나타내요.",
+    "vocabulary": [
+      {
+        "spanish": "opinión",
+        "korean": "의견"
+      },
+      {
+        "spanish": "motivo",
+        "korean": "이유"
+      },
+      {
+        "spanish": "acuerdo",
+        "korean": "동의"
+      },
+      {
+        "spanish": "ventaja",
+        "korean": "장점"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Estudio español porque me interesa.",
+        "korean": "흥미가 있어서 스페인어를 공부해요.",
+        "blank": "Estudio español ___ me interesa.",
+        "answer": "porque"
+      },
+      {
+        "spanish": "Llueve, por eso me quedo en casa.",
+        "korean": "비가 와서 집에 있어요.",
+        "blank": "Llueve, ___ me quedo en casa.",
+        "answer": "por eso"
+      },
+      {
+        "spanish": "Aunque llueve, salgo.",
+        "korean": "비가 오지만 나가요.",
+        "blank": "___ llueve, salgo.",
+        "answer": "Aunque"
+      },
+      {
+        "spanish": "Es difícil; sin embargo, vale la pena.",
+        "korean": "어렵지만 그럴 가치가 있어요.",
+        "blank": "Es difícil; ___, vale la pena.",
+        "answer": "sin embargo"
+      }
+    ]
+  },
+  {
+    "id": "b1-02",
+    "level": "B1",
+    "title": "희망과 권유",
+    "note": "esperar que, recomendar que, querer que 뒤에 다른 주어의 희망이나 권유를 표현할 때 현재 접속법을 사용해요.",
+    "vocabulary": [
+      {
+        "spanish": "consejo",
+        "korean": "조언"
+      },
+      {
+        "spanish": "deseo",
+        "korean": "소망"
+      },
+      {
+        "spanish": "ayuda",
+        "korean": "도움"
+      },
+      {
+        "spanish": "oportunidad",
+        "korean": "기회"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Espero que estés bien.",
+        "korean": "잘 지내기를 바라요.",
+        "blank": "Espero que ___ bien.",
+        "answer": "estés"
+      },
+      {
+        "spanish": "Te recomiendo que descanses.",
+        "korean": "쉬기를 권해요.",
+        "blank": "Te recomiendo que ___.",
+        "answer": "descanses"
+      },
+      {
+        "spanish": "Quiero que vengas mañana.",
+        "korean": "내일 네가 오기를 원해요.",
+        "blank": "Quiero que ___ mañana.",
+        "answer": "vengas"
+      },
+      {
+        "spanish": "Es importante que practiquemos.",
+        "korean": "우리가 연습하는 것이 중요해요.",
+        "blank": "Es importante que ___.",
+        "answer": "practiquemos"
+      }
+    ]
+  },
+  {
+    "id": "b1-03",
+    "level": "B1",
+    "title": "경험과 변화",
+    "note": "llevar + 기간 + 동명사로 지속된 활동을, desde hace로 지금까지 이어지는 기간을 표현해요. acabar de는 방금 한 일을 뜻해요.",
+    "vocabulary": [
+      {
+        "spanish": "experiencia",
+        "korean": "경험"
+      },
+      {
+        "spanish": "cambio",
+        "korean": "변화"
+      },
+      {
+        "spanish": "mes",
+        "korean": "달"
+      },
+      {
+        "spanish": "progreso",
+        "korean": "진전"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Llevo un año estudiando español.",
+        "korean": "스페인어를 공부한 지 일 년 됐어요.",
+        "blank": "Llevo un año ___ español.",
+        "answer": "estudiando"
+      },
+      {
+        "spanish": "Vivo aquí desde hace dos meses.",
+        "korean": "여기서 산 지 두 달 됐어요.",
+        "blank": "Vivo aquí desde ___ dos meses.",
+        "answer": "hace"
+      },
+      {
+        "spanish": "Acabo de llegar.",
+        "korean": "방금 도착했어요.",
+        "blank": "Acabo ___ llegar.",
+        "answer": "de"
+      },
+      {
+        "spanish": "He aprendido mucho.",
+        "korean": "많이 배웠어요.",
+        "blank": "He ___ mucho.",
+        "answer": "aprendido"
+      }
+    ]
+  },
+  {
+    "id": "b2-01",
+    "level": "B2",
+    "title": "가정과 조건",
+    "note": "si + 불완료 접속법, 조건법은 현재의 가정적 상황에 사용해요. 과거 반사실은 si hubiera + 과거분사와 habría + 과거분사를 사용해요.",
+    "vocabulary": [
+      {
+        "spanish": "hipótesis",
+        "korean": "가설"
+      },
+      {
+        "spanish": "alternativa",
+        "korean": "대안"
+      },
+      {
+        "spanish": "consecuencia",
+        "korean": "결과"
+      },
+      {
+        "spanish": "riesgo",
+        "korean": "위험"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Si tuviera tiempo, viajaría más.",
+        "korean": "시간이 있다면 더 여행할 텐데요.",
+        "blank": "Si tuviera tiempo, ___ más.",
+        "answer": "viajaría"
+      },
+      {
+        "spanish": "Si pudiera, te ayudaría.",
+        "korean": "할 수 있다면 도와줄 텐데요.",
+        "blank": "Si ___, te ayudaría.",
+        "answer": "pudiera"
+      },
+      {
+        "spanish": "Si lo hubiera sabido, te habría llamado.",
+        "korean": "알았더라면 전화했을 텐데요.",
+        "blank": "Si lo hubiera sabido, te habría ___.",
+        "answer": "llamado"
+      },
+      {
+        "spanish": "Si hubieras venido, lo habrías visto.",
+        "korean": "왔더라면 그것을 봤을 텐데요.",
+        "blank": "Si ___ venido, lo habrías visto.",
+        "answer": "hubieras"
+      }
+    ]
+  },
+  {
+    "id": "b2-02",
+    "level": "B2",
+    "title": "확실성과 가능성",
+    "note": "es posible que, dudo que, no creo que 뒤에는 보통 접속법을 사용해요. creo que의 긍정문에는 보통 직설법을 사용해요.",
+    "vocabulary": [
+      {
+        "spanish": "certeza",
+        "korean": "확실성"
+      },
+      {
+        "spanish": "duda",
+        "korean": "의심"
+      },
+      {
+        "spanish": "posibilidad",
+        "korean": "가능성"
+      },
+      {
+        "spanish": "evidencia",
+        "korean": "증거"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Es posible que llueva.",
+        "korean": "비가 올 수도 있어요.",
+        "blank": "Es posible que ___.",
+        "answer": "llueva"
+      },
+      {
+        "spanish": "Dudo que sea cierto.",
+        "korean": "그것이 사실인지 의심스러워요.",
+        "blank": "Dudo que ___ cierto.",
+        "answer": "sea"
+      },
+      {
+        "spanish": "No creo que tengan razón.",
+        "korean": "그들이 옳다고 생각하지 않아요.",
+        "blank": "No creo que ___ razón.",
+        "answer": "tengan"
+      },
+      {
+        "spanish": "Creo que tienen razón.",
+        "korean": "그들이 옳다고 생각해요.",
+        "blank": "Creo que ___ razón.",
+        "answer": "tienen"
+      }
+    ]
+  },
+  {
+    "id": "b2-03",
+    "level": "B2",
+    "title": "논증과 대조",
+    "note": "a pesar de는 명사나 부정사 앞에, a pesar de que는 절 앞에 사용해요. por lo tanto는 결론, en cambio는 대조를 표현해요.",
+    "vocabulary": [
+      {
+        "spanish": "argumento",
+        "korean": "논거"
+      },
+      {
+        "spanish": "medida",
+        "korean": "조치"
+      },
+      {
+        "spanish": "impacto",
+        "korean": "영향"
+      },
+      {
+        "spanish": "perspectiva",
+        "korean": "관점"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "A pesar de las dificultades, seguimos.",
+        "korean": "어려움에도 불구하고 계속해요.",
+        "blank": "A pesar ___ las dificultades, seguimos.",
+        "answer": "de"
+      },
+      {
+        "spanish": "A pesar de que es caro, lo compré.",
+        "korean": "비싸지만 샀어요.",
+        "blank": "A pesar de ___ es caro, lo compré.",
+        "answer": "que"
+      },
+      {
+        "spanish": "No hay pruebas; por lo tanto, no podemos concluir nada.",
+        "korean": "증거가 없으므로 아무 결론도 내릴 수 없어요.",
+        "blank": "No hay pruebas; ___, no podemos concluir nada.",
+        "answer": "por lo tanto"
+      },
+      {
+        "spanish": "Él prefiere esperar; yo, en cambio, quiero actuar.",
+        "korean": "그는 기다리길 선호하지만 저는 행동하고 싶어요.",
+        "blank": "Él prefiere esperar; yo, ___, quiero actuar.",
+        "answer": "en cambio"
+      }
+    ]
+  },
+  {
+    "id": "c1-01",
+    "level": "C1",
+    "title": "격식 있는 논증",
+    "note": "conviene + 부정사, cabe + 부정사 등으로 신중한 판단을 표현해요. de ahí que는 접속법을 취해요.",
+    "vocabulary": [
+      {
+        "spanish": "matizar",
+        "korean": "단서를 달다"
+      },
+      {
+        "spanish": "rigor",
+        "korean": "엄밀성"
+      },
+      {
+        "spanish": "alcance",
+        "korean": "범위"
+      },
+      {
+        "spanish": "premisa",
+        "korean": "전제"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Conviene matizar esa afirmación.",
+        "korean": "그 주장에 단서를 다는 것이 좋습니다.",
+        "blank": "Conviene ___ esa afirmación.",
+        "answer": "matizar"
+      },
+      {
+        "spanish": "No cabe descartar esa posibilidad.",
+        "korean": "그 가능성을 배제할 수 없습니다.",
+        "blank": "No cabe ___ esa posibilidad.",
+        "answer": "descartar"
+      },
+      {
+        "spanish": "De ahí que sea necesario actuar.",
+        "korean": "그렇기에 행동하는 것이 필요합니다.",
+        "blank": "De ahí que ___ necesario actuar.",
+        "answer": "sea"
+      },
+      {
+        "spanish": "La propuesta adolece de falta de rigor.",
+        "korean": "그 제안은 엄밀성이 부족합니다.",
+        "blank": "La propuesta adolece ___ falta de rigor.",
+        "answer": "de"
+      }
+    ]
+  },
+  {
+    "id": "c1-02",
+    "level": "C1",
+    "title": "양보와 뉘앙스",
+    "note": "por más que, por muy ... que 등으로 양보를 강조해요. 가정적인 양보절에서는 접속법을 연습해요.",
+    "vocabulary": [
+      {
+        "spanish": "obstáculo",
+        "korean": "장애물"
+      },
+      {
+        "spanish": "esfuerzo",
+        "korean": "노력"
+      },
+      {
+        "spanish": "criterio",
+        "korean": "기준"
+      },
+      {
+        "spanish": "postura",
+        "korean": "입장"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Por más que lo intentes, no cambiará.",
+        "korean": "아무리 시도해도 그것은 바뀌지 않을 거예요.",
+        "blank": "Por más que lo ___, no cambiará.",
+        "answer": "intentes"
+      },
+      {
+        "spanish": "Por muy difícil que sea, lo haré.",
+        "korean": "아무리 어려워도 할 거예요.",
+        "blank": "Por muy difícil que ___, lo haré.",
+        "answer": "sea"
+      },
+      {
+        "spanish": "Sea cual sea tu postura, te escucharé.",
+        "korean": "네 입장이 어떻든 들어줄게요.",
+        "blank": "Sea ___ sea tu postura, te escucharé.",
+        "answer": "cual"
+      },
+      {
+        "spanish": "Aun cuando hubiera errores, el resultado sería útil.",
+        "korean": "설령 오류가 있어도 결과는 유용할 것입니다.",
+        "blank": "Aun ___ hubiera errores, el resultado sería útil.",
+        "answer": "cuando"
+      }
+    ]
+  },
+  {
+    "id": "c1-03",
+    "level": "C1",
+    "title": "학술적 요약",
+    "note": "poner de manifiesto, dar cuenta de, a la luz de 등으로 근거와 해석을 정확하게 연결해요.",
+    "vocabulary": [
+      {
+        "spanish": "hallazgo",
+        "korean": "발견"
+      },
+      {
+        "spanish": "sesgo",
+        "korean": "편향"
+      },
+      {
+        "spanish": "validez",
+        "korean": "타당성"
+      },
+      {
+        "spanish": "enfoque",
+        "korean": "접근법"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Los datos ponen de manifiesto un sesgo.",
+        "korean": "데이터는 편향을 드러냅니다.",
+        "blank": "Los datos ponen ___ manifiesto un sesgo.",
+        "answer": "de"
+      },
+      {
+        "spanish": "El modelo da cuenta de los resultados.",
+        "korean": "모델은 결과를 설명합니다.",
+        "blank": "El modelo da cuenta ___ los resultados.",
+        "answer": "de"
+      },
+      {
+        "spanish": "A la luz de los hallazgos, revisamos la hipótesis.",
+        "korean": "발견에 비추어 가설을 수정합니다.",
+        "blank": "A la ___ de los hallazgos, revisamos la hipótesis.",
+        "answer": "luz"
+      },
+      {
+        "spanish": "Es preciso delimitar el alcance del estudio.",
+        "korean": "연구 범위를 한정할 필요가 있습니다.",
+        "blank": "Es preciso ___ el alcance del estudio.",
+        "answer": "delimitar"
+      }
+    ]
+  },
+  {
+    "id": "c2-01",
+    "level": "C2",
+    "title": "관용적 표현",
+    "note": "표현을 구성 단어 그대로 해석하지 말고 맥락 속 의미와 사용되는 상황을 익혀요.",
+    "vocabulary": [
+      {
+        "spanish": "borrajas",
+        "korean": "보리지(식물)"
+      },
+      {
+        "spanish": "meollo",
+        "korean": "핵심"
+      },
+      {
+        "spanish": "polémica",
+        "korean": "논란"
+      },
+      {
+        "spanish": "trasfondo",
+        "korean": "배경"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Todo quedó en agua de borrajas.",
+        "korean": "모든 일이 흐지부지됐어요.",
+        "blank": "Todo quedó en agua de ___.",
+        "answer": "borrajas"
+      },
+      {
+        "spanish": "Vamos al meollo de la cuestión.",
+        "korean": "문제의 핵심으로 들어갑시다.",
+        "blank": "Vamos al ___ de la cuestión.",
+        "answer": "meollo"
+      },
+      {
+        "spanish": "Sus palabras avivaron la polémica.",
+        "korean": "그의 말은 논란을 부추겼어요.",
+        "blank": "Sus palabras avivaron la ___.",
+        "answer": "polémica"
+      },
+      {
+        "spanish": "No se puede pasar por alto ese detalle.",
+        "korean": "그 세부 사항을 간과할 수 없어요.",
+        "blank": "No se puede pasar por ___ ese detalle.",
+        "answer": "alto"
+      }
+    ]
+  },
+  {
+    "id": "c2-02",
+    "level": "C2",
+    "title": "수사와 정밀한 표현",
+    "note": "lejos de + 부정사는 예상과 반대되는 결과, no hacer sino + 부정사는 한 행동을 강조해요. de no ser por는 반사실적 조건 표현이에요.",
+    "vocabulary": [
+      {
+        "spanish": "soslayar",
+        "korean": "회피하다"
+      },
+      {
+        "spanish": "aquilatar",
+        "korean": "정밀하게 평가하다"
+      },
+      {
+        "spanish": "menoscabar",
+        "korean": "훼손하다"
+      },
+      {
+        "spanish": "refutar",
+        "korean": "반박하다"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Lejos de resolver el problema, lo agravó.",
+        "korean": "문제를 해결하기는커녕 악화시켰어요.",
+        "blank": "Lejos de ___ el problema, lo agravó.",
+        "answer": "resolver"
+      },
+      {
+        "spanish": "No hizo sino avivar la polémica.",
+        "korean": "그는 논란을 부추겼을 뿐이에요.",
+        "blank": "No hizo sino ___ la polémica.",
+        "answer": "avivar"
+      },
+      {
+        "spanish": "De no ser por su ayuda, habría fracasado.",
+        "korean": "그의 도움 없이는 실패했을 거예요.",
+        "blank": "De no ___ por su ayuda, habría fracasado.",
+        "answer": "ser"
+      },
+      {
+        "spanish": "Conviene aquilatar el valor de la propuesta.",
+        "korean": "제안의 가치를 정밀하게 평가할 필요가 있어요.",
+        "blank": "Conviene ___ el valor de la propuesta.",
+        "answer": "aquilatar"
+      }
+    ]
+  },
+  {
+    "id": "c2-03",
+    "level": "C2",
+    "title": "미묘한 동의와 반론",
+    "note": "eso no quita que로 앞의 사실과 양립하는 다른 사실을 인정하고, poner en tela de juicio로 의문을 제기해요.",
+    "vocabulary": [
+      {
+        "spanish": "réplica",
+        "korean": "반론"
+      },
+      {
+        "spanish": "matiz",
+        "korean": "미묘한 차이"
+      },
+      {
+        "spanish": "plausible",
+        "korean": "그럴듯한"
+      },
+      {
+        "spanish": "contundente",
+        "korean": "설득력 있고 단호한"
+      }
+    ],
+    "examples": [
+      {
+        "spanish": "Eso no quita que tenga razón.",
+        "korean": "그렇다고 그가 옳다는 사실이 달라지지는 않아요.",
+        "blank": "Eso no quita que ___ razón.",
+        "answer": "tenga"
+      },
+      {
+        "spanish": "Puso en tela de juicio su buena fe.",
+        "korean": "그의 선의를 의심했어요.",
+        "blank": "Puso en tela de ___ su buena fe.",
+        "answer": "juicio"
+      },
+      {
+        "spanish": "No es que carezca de mérito.",
+        "korean": "가치가 없다는 뜻은 아니에요.",
+        "blank": "No es que ___ de mérito.",
+        "answer": "carezca"
+      },
+      {
+        "spanish": "Dicho sea de paso, el argumento es plausible.",
+        "korean": "덧붙이자면 그 논거는 그럴듯합니다.",
+        "blank": "Dicho sea de ___, el argumento es plausible.",
+        "answer": "paso"
+      }
+    ]
+  }
+]

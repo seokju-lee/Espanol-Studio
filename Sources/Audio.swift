@@ -52,8 +52,9 @@ struct StudioButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.78 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
+            .overlay { RoundedRectangle(cornerRadius:16).strokeBorder(electric.opacity(configuration.isPressed && enabled ? 0.52 : 0),lineWidth:2).allowsHitTesting(false) }
+            .opacity(configuration.isPressed ? 0.74 : 1)
             .animation(reduceMotion ? nil : .spring(response: 0.23, dampingFraction: 0.72), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed && enabled {

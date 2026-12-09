@@ -44,7 +44,8 @@ extension Question {
 struct SoundPreferences:View {
     @AppStorage("espanol.effects") private var effects=true
     @AppStorage("espanol.autoPronounce") private var autoPronounce=true
-    var body:some View { VStack(alignment:.leading,spacing:14){Text("음성 및 효과").font(.headline);Toggle("버튼 및 정답 효과음",isOn:$effects);Toggle("채점 후 발음 자동 재생",isOn:$autoPronounce);Text("음성 및 효과음은 무음 모드와 별개로 미디어 음량을 따릅니다.").font(.caption).foregroundStyle(.secondary)}.panel() }
+    @AppStorage("espanol.autoVocabulary") private var autoVocabulary=true
+    var body:some View { VStack(alignment:.leading,spacing:14){Text("음성 및 효과").font(.headline);Toggle("버튼 및 정답 효과음",isOn:$effects);Toggle("단어가 나오면 자동 발음",isOn:$autoVocabulary);Toggle("채점 후 발음 자동 재생",isOn:$autoPronounce);Text("음성 및 효과음은 무음 모드와 별개로 미디어 음량을 따릅니다.").font(.caption).foregroundStyle(.secondary)}.panel() }
 }
 struct CreditsControls: View {
     @State private var showing=false
