@@ -146,7 +146,7 @@ struct StudioButtonStyle: ButtonStyle {
         let spain=await SpeechTranscriber.supportedLocale(equivalentTo:Locale(identifier:"es-ES"))
         let mexico=await SpeechTranscriber.supportedLocale(equivalentTo:Locale(identifier:"es-MX"))
         guard let locale=spain ?? mexico else{throw SpeechFailure.unsupported}
-        let module=SpeechTranscriber(locale:locale,preset:.offlineTranscription)
+        let module=SpeechTranscriber(locale:locale,preset:.transcription)
         if let download=try await AssetInventory.assetInstallationRequest(supporting:[module]) {status="스페인어 음성 모델 다운로드 중 · Wi-Fi 필요";try await download.downloadAndInstall()}
         try Task.checkCancellation();return module
     }

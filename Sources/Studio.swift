@@ -164,7 +164,7 @@ struct Studio: View {
             if !opening && !speech.isEmpty {updated.text=""};save(updated)
             if speech.isEmpty {error="AI 답변을 스페인어 음성 형식으로 분리하지 못했습니다. 입력을 보존하고 원문을 표시했습니다.";continuous=false}
             else if mode == .chat && autoVoice {voice.speak(speech){if active && continuous && phase == .active {voice.start(autoEnd:true)}}}
-        }catch{if !Task.isCancelled && requestID==token{continuous=false;error="AI 생성 오류: \(error.localizedDescription)"}}
+        }catch{if !Task.isCancelled && requestID==token{continuous=false;self.error="AI 생성 오류: \(error.localizedDescription)"}}
     }
 }
 
