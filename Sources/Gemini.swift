@@ -40,7 +40,7 @@ enum GeminiClient {
         var req=URLRequest(url:url,timeoutInterval:35);req.httpMethod="POST";req.setValue("application/json",forHTTPHeaderField:"Content-Type");req.setValue(key,forHTTPHeaderField:"x-goog-api-key");req.httpBody=try JSONSerialization.data(withJSONObject:body)
         let (data,response)=try await URLSession.shared.data(for:req);try Task.checkCancellation()
         guard let http=response as? HTTPURLResponse else{throw GeminiFailure(message:"Gemini 연결 실패")}
-        guard (200..<300).contains(http.statusCode) else {let msg:String;switch http.statusCode{case 429:msg="Gemini 요청 한도에 도달했어요. 무료 한도를 확인하세요.";case 401,403:msg="Gemini API 키 또는 프로젝트 권한을 확인하세요.";case 404:msg="현재 모델을 사용할 수 없어요. AI Studio에서 모델 ID를 확인하세요.";case 503:msg="Gemini 서버가 혼잡해요. 잠시 후 직접 다시 시도하세요.";default:msg="Gemini 요청 실패 (HTTP \(http.statusCode))"};throw GeminiFailure(message:msg)}
+        guard (200..<300).contains(http.statusCode) else {let msg:String;switch http.statusCode{case 429:msg="Gemini 요청 한도에 도달했어요. 무료 한도를 확인하세요.";case 400:msg="Gemini 요청을 처리할 수 없어요. API 키와 모델 ID를 확인하세요.";case 401,403:msg="Gemini 인증 실패 (HTTP \(http.statusCode)). AI Studio에서 활성화된 인증 키와 프로젝트 권한을 확인하세요.";case 404:msg="현재 모델을 사용할 수 없어요. AI Studio에서 모델 ID를 확인하세요.";case 503:msg="Gemini 서버가 혼잡해요. 잠시 후 직접 다시 시도하세요.";default:msg="Gemini 요청 실패 (HTTP \(http.statusCode))"};throw GeminiFailure(message:msg)}
 
         let envelope=try JSONDecoder().decode(Envelope.self,from:data)
         let raw=envelope.candidates?.first?.content?.parts?.filter{$0.thought != true}.compactMap(\.text).joined() ?? ""
@@ -52,16 +52,44 @@ struct GeminiSettingsView:View {
     @AppStorage("espanol.chatEngine") private var engine="gemini"
     @AppStorage("espanol.geminiModel") private var model=GeminiClient.defaultModel
     @State private var key=""
+    @State private var hasKey=false
     @State private var status=""
     @State private var testing=false
-    var body:some View {VStack(alignment:.leading,spacing:12){Label("AI 회화 모델",systemImage:"sparkles").font(.headline);Picker("모델 엔진",selection:$engine){Text("Gemini").tag("gemini");Text("Apple AI").tag("apple")}.pickerStyle(.segmented)
-        if engine=="gemini" {
-            Text("Gemini에 회화 텍스트만 전송합니다. 음성 인식과 재생은 아이폰에서 처리합니다. 무료 프로젝트(결제 비활성화)를 사용하세요. 무료 서비스 데이터가 모델 개선에 사용될 수 있습니다.").font(.caption).foregroundStyle(.secondary)
-            SecureField("Gemini API 키",text:$key).textInputAutocapitalization(.never).autocorrectionDisabled().padding(10).background(electric.opacity(0.06),in:RoundedRectangle(cornerRadius:12))
-            TextField("모델 ID",text:$model).textInputAutocapitalization(.never).autocorrectionDisabled().font(.caption.monospaced()).padding(10).background(electric.opacity(0.06),in:RoundedRectangle(cornerRadius:12))
-            HStack{Button("키 저장"){status=GeminiKey.save(key) ? "키 저장 완료":"키 저장 실패"};Spacer();Button(testing ? "확인 중…":"연결 테스트"){testing=true;Task{@MainActor in defer{testing=false};do{let result=try await GeminiClient.json(GeminiHint.self,model:model,instructions:"Return JSON only with spanish, korean, idea strings.",prompt:"Say hola and translate it into Korean.",key:GeminiKey.read());status=result.spanish.isEmpty ? "빈 응답":"연결 성공"}catch{status=error.localizedDescription}}}.disabled(testing || GeminiKey.read().isEmpty)}.font(.subheadline.bold())
-            Link("API 키 만들기",destination:URL(string:"https://aistudio.google.com/apikey")!);Link("무료 사용 한도 확인",destination:URL(string:"https://aistudio.google.com/rate-limit")!)
-            if !status.isEmpty{Text(status).font(.caption).foregroundStyle(.secondary)}
+    @State private var confirmDelete=false
+    var body:some View {
+        VStack(alignment:.leading,spacing:12){
+            Label("AI 회화 모델",systemImage:"sparkles").font(.headline)
+            Picker("모델 엔진",selection:$engine){Text("Gemini").tag("gemini");Text("Apple AI").tag("apple")}.pickerStyle(.segmented)
+            if engine=="gemini" {
+                Text("Gemini에 회화 텍스트만 전송합니다. 음성 인식과 재생은 아이폰에서 처리합니다. 무료 프로젝트(결제 비활성화)를 사용하세요. 무료 서비스 데이터가 모델 개선에 사용될 수 있습니다.").font(.caption).foregroundStyle(.secondary)
+                Label(hasKey ? "API 키 저장됨":"API 키 등록 필요",systemImage:hasKey ? "lock.shield.fill":"key").font(.caption.bold()).foregroundStyle(hasKey ? Color.green:Color.secondary)
+                SecureField(hasKey ? "새 키로 교체하려면 붙여넣기":"Gemini API 키 붙여넣기",text:$key)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().padding(10).background(electric.opacity(0.06),in:RoundedRectangle(cornerRadius:12))
+                TextField("모델 ID",text:$model).textInputAutocapitalization(.never).autocorrectionDisabled().font(.caption.monospaced()).padding(10).background(electric.opacity(0.06),in:RoundedRectangle(cornerRadius:12))
+                Button {saveAndTest()} label:{Label(testing ? "연결 확인 중…":(key.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty ? "연결 테스트":"키 저장 및 연결 테스트"),systemImage:"checkmark.shield").frame(maxWidth:.infinity)}
+                    .buttonStyle(.borderedProminent).tint(electric).disabled(testing || (!hasKey && key.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty))
+                if !status.isEmpty{Text(status).font(.caption).foregroundStyle(.secondary)}
+                Link("API 키 만들기 / 교체",destination:URL(string:"https://aistudio.google.com/apikey")!)
+                Link("무료 사용 한도 확인",destination:URL(string:"https://aistudio.google.com/rate-limit")!)
+                if hasKey {Button("저장된 키 삭제",role:.destructive){confirmDelete=true}.font(.caption).disabled(testing)}
+            }
+        }.panel().onAppear{hasKey = !GeminiKey.read().isEmpty}
+         .alert("저장된 API 키를 삭제할까요?",isPresented:$confirmDelete){Button("삭제",role:.destructive){if GeminiKey.save(""){hasKey=false;key="";status="키 삭제 완료"}else{status="키 삭제 실패"}};Button("취소",role:.cancel){}} message:{Text("아이폰에 저장된 키만 삭제됩니다. Google 프로젝트의 키는 AI Studio에서 별도로 폐기하세요.")}
+    }
+    @MainActor private func saveAndTest(){
+        let candidate=key.trimmingCharacters(in:.whitespacesAndNewlines)
+        if !candidate.isEmpty {
+            guard GeminiKey.save(candidate) else{status="키 저장 실패";return}
+            key="";hasKey=true
         }
-    }.panel().onAppear{key=GeminiKey.read()}}
+        let selectedModel=model.trimmingCharacters(in:.whitespacesAndNewlines)
+        model=selectedModel.isEmpty ? GeminiClient.defaultModel:selectedModel
+        let modelID=model
+        testing=true;status="연결 확인 중…"
+        Task{@MainActor in
+            defer{testing=false}
+            do{let result=try await GeminiClient.json(GeminiHint.self,model:modelID,instructions:"Return JSON only with spanish, korean, idea strings.",prompt:"Say hola and translate it into Korean.",key:GeminiKey.read());status=result.spanish.isEmpty ? "빈 응답":"연결 성공 · 회화를 시작할 수 있어요."}
+            catch{status=error.localizedDescription}
+        }
+    }
 }

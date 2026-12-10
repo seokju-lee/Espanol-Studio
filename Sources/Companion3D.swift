@@ -25,22 +25,18 @@ import UIKit
     }
     static func pet(_ state:CompanionState)->SCNNode {
         let root=SCNNode(),fur=material(palette(state)),cream=material(0xfff2e1),inner=material(0xe9a9ae),dark=material(0x292638,rough:0.18),white=material(0xffffff),orange=material(0xf2ae5b)
-        let penguin=state.animal == .penguin
+        let penguin=state.animal == .penguin, face=PetFaceGeometry(state.animal)
         if penguin {
             // A penguin has a continuous egg-shaped torso, short feet, tapered
             // flippers and a real projecting beak, not the mammal head/body rig.
             ball(root,fur,0,1.15,0,0.78,1.08,0.66)
             ball(root,white,0,0.91,0.48,0.57,0.70,0.22)
-            ball(root,fur,0,1.96,-0.03,0.65,0.56,0.56)
+            renderFace(face,animal:state.animal,root:root,fur:fur,cream:white,inner:inner,dark:dark,white:white,orange:orange)
             for side:Float in [-1,1] {
-                ball(root,white,side*0.25,1.93,0.42,0.34,0.35,0.20)
                 let flipper=ball(root,fur,side*0.73,1.06,0.02,0.18,0.54,0.21);flipper.eulerAngles.z=side*0.42
                 ball(root,orange,side*0.32,0.13,0.37,0.30,0.13,0.35)
-                ball(root,dark,side*0.235,1.99,0.592,0.064,0.083,0.031)
-                ball(root,white,side*0.235-0.014,2.018,0.619,0.017,0.019,0.009)
             }
-            let beak=shape(root,SCNCone(topRadius:0.035,bottomRadius:0.13,height:0.27),orange,0,1.82,0.65,1,1,0.78);beak.eulerAngles.x=Float.pi/2
-            if let id=state.equipped["accessory"]{let a=SCNNode();accessory(id,root:a,head:2.48);a.position.y=0.08;root.addChildNode(a)}
+            if let id=state.equipped["accessory"]{accessory(id,root:root,face:face)}
             return root
         }
         let bodySize:(Float,Float,Float)
@@ -67,26 +63,32 @@ import UIKit
             for side:Float in [-1,1] {ball(root,fur,side*0.62,2.22,-0.02,0.29,0.30,0.21);ball(root,inner,side*0.62,2.23,0.15,0.17,0.18,0.075)}
         case .penguin:break
         }
-        let headSize:(Float,Float,Float)
-        switch state.animal {case .fox:headSize=(0.69,0.62,0.57);case .rabbit:headSize=(0.63,0.70,0.60);case .cat:headSize=(0.82,0.56,0.60);case .bear:headSize=(0.83,0.71,0.66);case .penguin:headSize=(0.77,0.66,0.61)}
-        ball(root,fur,0,1.82,0,headSize.0,headSize.1,headSize.2)
-        if penguin {for side:Float in [-1,1]{ball(root,cream,side*0.26,1.79,0.44,0.38,0.42,0.19)}}
-        else if state.animal == .fox {for side:Float in [-1,1]{let cheek=ball(root,cream,side*0.25,1.61,0.40,0.45,0.27,0.23);cheek.eulerAngles.z=side*0.22}}
-        else {ball(root,cream,0,1.58,0.47,0.40,0.27,0.20)}
-        for side:Float in [-1,1] {
-            ball(root,dark,side*0.285,1.87,0.55,0.080,0.112,0.050)
-            ball(root,white,side*0.285-0.018,1.906,0.591,0.022,0.025,0.012)
-            ball(root,inner,side*0.46,1.67,0.47,0.105,0.045,0.028)
-        }
-        ball(root,penguin ? orange:dark,0,1.67,0.66,penguin ? 0.15:0.09,penguin ? 0.085:0.06,penguin ? 0.13:0.055)
-        if state.animal == .cat {for side:Float in [-1,1] {for i in 0..<3 {let whisker=ball(root,dark,side*0.55,1.60+Float(i)*0.065,0.61,0.19,0.012,0.013);whisker.eulerAngles.z=side*Float(i-1)*0.13}}}
-        if state.animal == .rabbit {shape(root,SCNBox(width:0.065,height:0.10,length:0.05,chamferRadius:0.013),white,-0.037,1.48,0.67);shape(root,SCNBox(width:0.065,height:0.10,length:0.05,chamferRadius:0.013),white,0.037,1.48,0.67)}
-        if state.animal == .bear {ball(root,cream,0,1.60,0.60,0.32,0.23,0.15);ball(root,dark,0,1.68,0.74,0.12,0.08,0.06)}
-        if !penguin {for side:Float in [-1,1] {let smile=ball(root,dark,side*0.055,1.55,0.655,0.058,0.018,0.015);smile.eulerAngles.z=side*0.24}}
-        if let id=state.equipped["accessory"] {accessory(id,root:root,head:state.animal == .rabbit ? 2.36:2.40)}
+        renderFace(face,animal:state.animal,root:root,fur:fur,cream:cream,inner:inner,dark:dark,white:white,orange:orange)
+        if let id=state.equipped["accessory"] {accessory(id,root:root,face:face)}
         return root
     }
-    static func accessory(_ id:String,root:SCNNode,head:Float=2.40) {
+    static func renderFace(_ face:PetFaceGeometry,animal:CompanionSpecies,root:SCNNode,fur:SCNMaterial,cream:SCNMaterial,inner:SCNMaterial,dark:SCNMaterial,white:SCNMaterial,orange:SCNMaterial){
+        func ellipsoid(_ e:PetFaceGeometry.Ellipsoid,_ m:SCNMaterial){ball(root,m,e.x,e.y,e.z,e.rx,e.ry,e.rz)}
+        ellipsoid(face.head,fur);for patch in face.patches{ellipsoid(patch,cream)}
+        // Dark eyes and highlights are positioned relative to each actual face.
+        for side:Float in [-1,1] {
+            let eye=ball(root,dark,side*face.eyeX,face.eyeY,face.eyeZ(side),face.eyeRX,face.eyeRY,0.066);eye.name="eye-\(side)"
+            let (x,y,z)=face.glint(side);let highlight=ball(root,white,x,y,z,0.022,0.025,0.013);highlight.name="glint-\(side)"
+            let cx=side*face.cheekX,cy=face.cheekY
+            if animal != .penguin {ball(root,inner,cx,cy,face.front(cx,cy)+0.006,0.080,0.036,0.028)}
+        }
+        let nz=face.front(0,face.noseY)
+        if animal == .penguin {
+            let beak=shape(root,SCNCone(topRadius:0.025,bottomRadius:0.13,height:0.25),orange,0,face.noseY,nz+0.075,1,1,0.70);beak.eulerAngles.x=Float.pi/2;beak.name="beak"
+            return
+        }
+        let nose=ball(root,animal == .rabbit ? inner:dark,0,face.noseY,nz+0.016,animal == .bear ? 0.125:0.085,animal == .bear ? 0.078:0.059,0.060);nose.name="nose"
+        for i in -5...5 {let x=Float(i)*0.016,y=face.mouthY+0.032*pow(abs(Float(i))/5,2);ball(root,dark,x,y,face.front(x,y)+0.009,0.013,0.013,0.017)}
+        if animal == .rabbit {for x:Float in [-0.035,0.035]{let y=face.mouthY-0.048;shape(root,SCNBox(width:0.060,height:0.086,length:0.055,chamferRadius:0.013),white,x,y,face.front(x,y)+0.028)}}
+        if animal == .cat {for side:Float in [-1,1] {for i in 0..<3 {let x=side*0.49,y=1.57+Float(i)*0.060;let whisker=ball(root,dark,x,y,face.front(x,y)+0.06,0.17,0.009,0.012);whisker.eulerAngles.z=side*Float(i-1)*0.14}}}
+    }
+    static func accessory(_ id:String,root:SCNNode,face:PetFaceGeometry) {
+        let head=face.top+0.035
         let gold=material(0xf0be5d,metal:0.72,rough:0.26),red=material(0xc85868),purple=material(0x8c77cc),black=material(0x38364d,metal:0.15,rough:0.32),sage=material(0x759d8a)
         switch id {
         case "scarf":
@@ -99,8 +101,9 @@ import UIKit
             shape(root,SCNTorus(ringRadius:0.30,pipeRadius:0.065),gold,0,head,0.05)
             for i in 0..<7 {let a=Float(i)*2*Float.pi/7;shape(root,SCNCone(topRadius:0.025,bottomRadius:0.13,height:0.26),gold,0.30*sin(a),head+0.14,0.05+0.30*cos(a));ball(root,material(0xe38aa4,metal:0.15,rough:0.2),0.30*sin(a),head+0.28,0.05+0.30*cos(a),0.045,0.045,0.045)}
         case "glasses":
-            for side:Float in [-1,1] {let n=shape(root,SCNTorus(ringRadius:0.178,pipeRadius:0.026),black,side*0.285,1.86,0.66);n.eulerAngles.x=Float.pi/2}
-            shape(root,SCNBox(width:0.21,height:0.045,length:0.04,chamferRadius:0.02),black,0,1.89,0.66)
+            let radius=CGFloat(max(face.eyeRX,face.eyeRY)+0.071)
+            for side:Float in [-1,1] {let n=shape(root,SCNTorus(ringRadius:radius,pipeRadius:0.021),black,side*face.eyeX,face.eyeY,face.glassesZ);n.eulerAngles.x=Float.pi/2}
+            shape(root,SCNBox(width:CGFloat(max(0.05,2*face.eyeX-2*Float(radius)+0.04)),height:0.035,length:0.04,chamferRadius:0.015),black,0,face.eyeY+0.025,face.glassesZ)
         case "headphones":
             let hoop=shape(root,SCNTorus(ringRadius:0.75,pipeRadius:0.055),black,0,1.91,-0.04,1,1,1);hoop.eulerAngles.x=Float.pi/2
             for side:Float in [-1,1] {ball(root,purple,side*0.77,1.81,0.04,0.12,0.25,0.24);ball(root,black,side*0.83,1.81,0.04,0.075,0.19,0.18)}
@@ -117,7 +120,7 @@ import UIKit
         shape(root,SCNTorus(ringRadius:1.18,pipeRadius:0.014),material(0xffffff,rough:0.42),0,0.087,0)
         let avatar=pet(state);root.addChildNode(avatar);avatar.position.y=0.085
         if animated {avatar.runAction(.repeatForever(.sequence([.moveBy(x:0,y:0.045,z:0,duration:1.4),.moveBy(x:0,y:-0.045,z:0,duration:1.4)])))}
-        let cam=SCNNode();cam.camera=SCNCamera();cam.camera?.fieldOfView=34;cam.camera?.wantsHDR=false;cam.camera?.wantsExposureAdaptation=false;cam.camera?.exposureOffset=0;cam.position=SCNVector3(3.2,2.7,7.7);cam.look(at:SCNVector3(0,1.45,0));root.addChildNode(cam)
+        let cam=SCNNode();cam.camera=SCNCamera();cam.camera?.fieldOfView=34;cam.camera?.wantsHDR=false;cam.camera?.wantsExposureAdaptation=false;cam.camera?.exposureOffset=0;cam.position=SCNVector3(1.35,2.45,7.9);cam.look(at:SCNVector3(0,1.45,0));root.addChildNode(cam)
         func light(_ type:SCNLight.LightType,_ intensity:CGFloat,_ tint:UInt32,_ x:Float,_ y:Float,_ z:Float,shadow:Bool=false){let n=SCNNode(),l=SCNLight();l.type=type;l.intensity=intensity;l.color=color(tint);if shadow{l.castsShadow=true;l.shadowRadius=6;l.shadowSampleCount=24;l.shadowMapSize=CGSize(width:1024,height:1024);l.shadowColor=UIColor.black.withAlphaComponent(0.24)};n.light=l;n.position=SCNVector3(x,y,z);n.look(at:SCNVector3(0,1.2,0));root.addChildNode(n)}
         light(.ambient,800,0xffffff,0,0,0);light(.directional,850,0xfff0dc,-3,6,4,shadow:true);light(.directional,500,0xd9e5ff,3,2,4);light(.directional,500,0xffffff,0,4,-5)
         return scene

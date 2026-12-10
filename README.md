@@ -245,3 +245,8 @@ For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and l
 
 - 2단계 첫 글자 힌트의 점 표시를 연보라색 라운드 슬롯(글자당 짧은 밑줄 하나)으로 변경. 말하기와 발음 연습에도 동일한 렌더러 적용. 3단계 답안은 옅은 실제 글씨로 표시.
 - 타이핑한 접두사, 커서, 여러 줄 입력 및 오타 안내 유지. 기존 힌트 사용 횟수, 복습/즐겨찾기, 보상 정책 변경 없음.
+
+## v13.1 — character facial geometry and Gemini setup
+
+- Species-specific face surfaces drive eye, highlight, muzzle, mouth, and glasses positions. The initial camera is closer to a front view. Run `python3 Tests/test_pet_face.py` for the Swift geometric visibility checks; this is not a SceneKit render test.
+- Gemini settings provide one save-and-test action, accept AI Studio authorization keys via `x-goog-api-key`, show only saved-key status, and allow explicit replacement/deletion. Never put keys in source, ZIPs, backups or Git. For personal use, enter your own key on the phone; a public production app should use a secured backend. Rotate any shared key via Google AI Studio and verify the replacement. Live API and device rendering require an actual device test.
