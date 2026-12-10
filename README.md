@@ -1,3 +1,17 @@
+# Español Studio v13.0 — Unified learning path and Gemini conversation
+
+## Current release
+- One active non-conversation checkpoint, one curriculum mastery ledger for all six skills. Mixed batches of up to 18 questions; all required questions must be correct and required independent review cleared. Review, vocabulary book and favorites share the same question identity and checkpoint. The separate free-practice and non-chat AI Studio entry points are removed, while their source/data are retained for compatibility.
+- No locked curriculum units after placement/beginner setup. Browsing a unit does not move the recommended progression. Switching the active study session requires confirmation; the old input draft is discarded but mastery and pending review records remain. Migration consolidates suspended v12 checkpoints; old 75% completion flags are recalculated from saved question marks. XP, coins, wardrobe, names and earned records are retained.
+- Editable learner name (profile) and companion name (studio), adjustable XP target (30/50/100/150/200). Five procedural 3D characters with distinct proportions; penguin uses a separate egg-shaped model, flippers and beak. Fixed exposure, HDR disabled, matte lighting for a brighter predictable render. Physical rendering must be checked on device.
+- Independent AI chat uses Gemini by default (gemini-3.5-flash), optional Apple AI. Enter a personal API key in AI Studio; it is stored in Keychain only, not source or backups. Use an unbilled Free Tier project to avoid charges. The user may edit the model ID. The REST request passes conversation history and asks for one JSON object with Spanish reply, Korean translations, correction and hint. A rejected response may use one extra request. No audio is sent to Gemini; text and history are sent to Google. No silent paid fallback. Rate-limit errors retain the learner input. The hint is a non-modal panel, so the microphone remains usable.
+- Keep bundle ID and existing macOS runner/data build workflow. Copy Sources, Tests, project.yml and README.md over an existing v10+ checkout. Previous release notes below are historical, not current behavior.
+
+## Validation
+Actual Swift Codable/mastery/review state tests and the 400-unit synthetic fixture pass on Linux; source parsing and the framework-independent Gemini HTTP/JSON client type-check pass. No Apple SDK, iPhone rendering, Keychain, or authenticated Google API test was available. Actual corpus size depends on the build. Do not commit credentials or synthetic curriculum data.
+
+---
+
 # Español Studio v10.0 – Frequency-based curriculum expansion
 
 This release preserves the 65 authored v9 units and their question IDs, then adds a separate, explicitly labeled corpus-derived practice track interleaved with those units. The six CEFR bands remain official labels; ten internal substages per band are app-specific and are not calibrated proficiency levels.

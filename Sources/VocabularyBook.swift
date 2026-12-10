@@ -32,7 +32,7 @@ struct VocabularyBook:View {
     func learned(_ e:VocabularyEntry)->Bool {records[e.id]?.learned==true || store.p.curriculum?.marks[e.id] != nil}
     var filtered:[VocabularyEntry] {vocabularyEntries.filter{e in
         let r=records[e.id];let ok:Bool
-        switch filter {case "배운 단어":ok=learned(e);case "즐겨찾기":ok=r?.bookmarked==true;case "현재 단원":ok=e.unit.id==store.p.currentUnit?.id;default:ok=true}
+        switch filter {case "배운 단어":ok=learned(e);case "즐겨찾기":ok=r?.bookmarked==true;case "현재 단원":ok=e.unit.id==(store.p.quiz?.session.unitID ?? store.p.selectedUnitID ?? store.p.currentUnit?.id);default:ok=true}
         let text=search.trimmingCharacters(in:.whitespacesAndNewlines)
         return ok && (level=="전체" || e.unit.level==level) && (text.isEmpty || spellingKey(e.word.spanish,ignoreAccents:true).contains(spellingKey(text,ignoreAccents:true)) || e.word.korean.localizedCaseInsensitiveContains(text))
     }}
@@ -63,9 +63,9 @@ struct CurriculumRoadmap:View {
             let group=curriculumUnits.filter{$0.level==active && $0.stage==stage}
             VStack(alignment:.leading,spacing:8){HStack{Text("\(active).\(stage)").font(.headline).foregroundStyle(electric);Spacer();Text("\(group.filter{plan.completed.contains($0.id)}.count)/\(group.count)").font(.caption).foregroundStyle(.secondary)};ForEach(group){u in
                 let complete=plan.completed.contains(u.id);let now=u.id==unit.id;let earlier=(curriculumUnits.firstIndex(where:{$0.id==u.id}) ?? Int.max)<currentIndex
-                Button{showing=u}label:{HStack(spacing:10){Image(systemName:complete ? "checkmark.circle.fill":now ? "play.circle.fill":earlier ? "book.circle":"lock.circle").foregroundStyle(now || complete ? electric:.secondary);Text(u.title).font(.subheadline.weight(now ? .bold:.medium));Spacer();Text(complete ? "완료":now ? "현재":earlier ? "보충":"다음").font(.caption).foregroundStyle(.secondary)}.padding(12).background(now ? electric.opacity(0.09):Color.white,in:RoundedRectangle(cornerRadius:14))}.disabled(!complete && !earlier && !now)
+                Button{showing=u}label:{HStack(spacing:10){Image(systemName:complete ? "checkmark.circle.fill":now ? "play.circle.fill":"book.circle").foregroundStyle(now || complete ? electric:.secondary);Text(u.title).font(.subheadline.weight(now ? .bold:.medium));Spacer();Text(complete ? "완료":now ? "추천":"선택 가능").font(.caption).foregroundStyle(.secondary)}.padding(12).background(now ? electric.opacity(0.09):Color.white,in:RoundedRectangle(cornerRadius:14))}
             }}.panel()
         }
-    }.sheet(item:$showing,onDismiss:{if let u=pendingReview{pendingReview=nil;onReview(u)}}){u in NavigationStack{ScrollView{VStack(alignment:.leading,spacing:14){UnitOverview(unit:u,plan:plan);Button{pendingReview=u;showing=nil}label:{Text("보충 연습 · 현재 진도 유지").cta()};if u.id != unit.id && !plan.completed.contains(u.id){Button{showing=nil;onStart(u)}label:{Text("이 단원부터 학습 경로 이어가기").panel()}}}.padding(20)}.background(StudioBackdrop()).navigationTitle(u.stageLabel).toolbar{ToolbarItem(placement:.confirmationAction){Button("닫기"){showing=nil}}}}}
+    }.sheet(item:$showing,onDismiss:{if let u=pendingReview{pendingReview=nil;onReview(u)}}){u in NavigationStack{ScrollView{VStack(alignment:.leading,spacing:14){UnitOverview(unit:u,plan:plan);Button{pendingReview=u;showing=nil}label:{Text("이 단원 선택하기").cta()}}.padding(20)}.background(StudioBackdrop()).navigationTitle(u.stageLabel).toolbar{ToolbarItem(placement:.confirmationAction){Button("닫기"){showing=nil}}}}}
     }
 }

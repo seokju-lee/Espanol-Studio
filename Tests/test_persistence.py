@@ -57,20 +57,23 @@ var multi=Progress()
 let vq=unit.questions("단어"),gq=unit.questions("문법")
 let vSession=Session(title:unit.title+" · 단어",questions:vq,unitID:unit.id,routeKey:"unit/"+unit.id+"/단어")
 let gSession=Session(title:unit.title+" · 문법",questions:gq,unitID:unit.id,routeKey:"unit/"+unit.id+"/문법")
-multi.activate(vSession);multi.quiz?.index=2;multi.quiz?.input="draft";multi.quiz?.result=true;multi.quiz?.total=2
+multi.activate(vSession);multi.quiz?.index=2;multi.quiz?.input="draft";multi.quiz?.missedPositions=[0]
+multi.activate(vSession);precondition(multi.quiz?.index==2 && multi.quiz?.input=="draft")
 multi.activate(gSession);multi.quiz?.index=1;multi.quiz?.input="grammar draft"
-precondition(multi.resumableQuizzes.count==2)
+precondition(multi.resumableQuizzes.count==1 && multi.reviews.contains(where:{$0.id==vq[0].id && $0.requiresIndependent==true}))
 multi=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(multi))
-multi.activate(vSession);precondition(multi.quiz?.index==2 && multi.quiz?.input=="draft" && multi.quiz?.result==true && multi.quiz?.total==2)
 multi.activate(gSession);precondition(multi.quiz?.index==1 && multi.quiz?.input=="grammar draft")
-multi.completeActiveQuiz();precondition(multi.resumableQuizzes.count==1 && multi.resumableQuizzes.first?.session.id==vSession.id)
+multi.activate(vSession);precondition(multi.quiz?.index==0 && multi.quiz?.input=="")
+multi.completeActiveQuiz();precondition(multi.resumableQuizzes.isEmpty)
+var oldMultiple=Progress();oldMultiple.quiz=QuizCheckpoint(session:gSession);var suspended=QuizCheckpoint(session:vSession);suspended.missedPositions=[0];oldMultiple.savedQuizzes=[vSession.resumeKey:suspended];oldMultiple.consolidateStudy();precondition(oldMultiple.resumableQuizzes.count==1 && oldMultiple.savedQuizzes==nil && oldMultiple.needsIndependent(vq[0]))
+oldMultiple.learnerName="Ana";oldMultiple.dailyXPGoal=100;let profileRestored=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(oldMultiple));precondition(profileRestored.learnerName=="Ana" && profileRestored.dailyXPGoal==100)
 let oldSkill=Session(title:unit.title+" · 단어",questions:vq,unitID:unit.id)
 precondition(oldSkill.resumeKey==vSession.resumeKey)
 let oldFree=Session(title:"자유 연습 · 단어",questions:vq)
 precondition(oldFree.resumeKey=="free/A1/단어")
 var old=Progress();old.quiz=QuizCheckpoint(session:oldSkill,index:1,input:"legacy")
 old.activate(vSession);precondition(old.quiz?.index==1 && old.quiz?.input=="legacy")
-print("Independent per-skill session switching, persisted answers, legacy route migration, completion isolation: PASS")
+print("Single active session, pending-review migration, profile and daily goal persistence: PASS")
 let base=try JSONDecoder().decode([CurriculumUnit].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[2])))
 precondition(Set(units.map(\.stageLabel)).count==18)
 for old in base {
@@ -93,11 +96,12 @@ let spoken=Question(level:"A1",skill:"말하기",prompt:"¿Cómo estás?",answer
 precondition(assessAnswer("como estas",spoken).correct && assessAnswer("como estas",spoken).advice==nil)
 var vocab=VocabularyRecord();let t=Date(timeIntervalSince1970:1234567890);vocab.bookmarked=true;vocab.review(true,now:t);precondition(vocab.learned && vocab.streak==1 && vocab.due>t);vocab.review(false,now:t);precondition(vocab.streak==0 && vocab.due==t)
 var vp=Progress();vp.vocabularyBook=["a1-01/단어/0":vocab];let vr=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(vp));precondition(vr.vocabularyBook==vp.vocabularyBook)
-let entry=VocabularyEntry(unit:unit,index:0);precondition(entry.question.id=="wordbook/a1-01/단어/0" && entry.word.spanish==unit.vocabulary[0].spanish)
+let entry=VocabularyEntry(unit:unit,index:0);precondition(entry.question.id=="a1-01/단어/0" && entry.word.spanish==unit.vocabulary[0].spanish)
+var combined=Progress();combined.reviews=[Review(question:entry.question),Review(question:unit.questions("단어")[0],misses:2,requiresIndependent:true)];combined.questionFavorites=["wordbook/"+entry.id:entry.question,entry.id:unit.questions("단어")[0]];combined.consolidateStudy();precondition(combined.reviews.count==1 && combined.reviews.first?.misses==3 && combined.favoriteQuestions.count==1 && combined.needsIndependent(entry.question))
 let scenarios=units.filter{$0.scenario != nil};precondition(scenarios.count==18 && Set(scenarios.map(\.stageLabel)).count==18)
 for u in scenarios {let r=u.questions("읽기").last!,l=u.questions("듣기").last!;precondition(r.prompt.contains(u.scenario!.spanish) && !l.prompt.contains(u.scenario!.spanish) && r.audio==l.audio)}
-var oldComplete=CurriculumProgress(start:unit.id);oldComplete.completed=[unit.id];precondition(oldComplete.mastered(unit) && oldComplete.status(unit,"단어").correct==0)
-print("18 substages, original IDs/content preserved, accent/punctuation grading, vocabulary review schedule, contextual comprehension, legacy completion: PASS")
+var oldComplete=CurriculumProgress(start:unit.id);oldComplete.completed=[unit.id];precondition(!oldComplete.mastered(unit) && oldComplete.status(unit,"단어").correct==0);oldComplete.reconcileCompletion(units);precondition(!oldComplete.completed.contains(unit.id));let later=units[2];for skill in skills{for q in later.questions(skill){oldComplete.recordPractice(q,true,unitID:later.id)}};oldComplete.refreshCompletion(later);oldComplete.recommendNext(units);precondition(oldComplete.completed.contains(later.id) && oldComplete.unitID==unit.id)
+print("18 substages, original IDs/content preserved, accent/punctuation grading, vocabulary review schedule, contextual comprehension, strict mastery and out-of-order completion: PASS")
 
 let dialogue=[Turn(user:false,text:"¿Cómo te llamas?"),Turn(user:true,text:"Me llamo Ana."),Turn(user:false,text:"¿Dónde vives?")]
 let history=conversationHistory(dialogue)
@@ -178,7 +182,7 @@ precondition(retry.total==3 && retry.missedPositions==Set([1,4]))
 precondition(retry.startRetryIfNeeded() && retry.roundNumber==1 && retry.activeQuestions==[rq[1],rq[4]] && retry.firstPassCorrect==3 && retry.result==nil)
 let token=retry.questionToken
 retry.registerAnswer("si",correct:true);retry.registerAnswer("si",correct:true);precondition(retry.total==4 && retry.missedPositions==Set([4]))
-var rr=Progress();rr.quiz=retry;rr.activate(Session(title:"another",questions:[q],routeKey:"other"))
+var rr=Progress();rr.quiz=retry;rr.quizOpen=false
 rr=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(rr));rr.activate(retry.session)
 retry=rr.quiz!;precondition(retry.questionToken==token && retry.result==true && retry.activeQuestions==[rq[1],rq[4]])
 retry.index=1;retry.result=nil;retry.registerAnswer("no",correct:false)

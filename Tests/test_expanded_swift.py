@@ -21,7 +21,7 @@ for old in base {
 let generated=units.first{$0.generated==true}!
 let vocab=generated.questions("단어")[0]
 precondition(vocab.needsKoreanTranslation && vocab.sourceReference != nil)
-let word=VocabularyEntry(unit:generated,index:0);precondition(word.id==vocab.id && word.question.id=="wordbook/"+vocab.id)
+let word=VocabularyEntry(unit:generated,index:0);precondition(word.id==vocab.id && word.question.id==vocab.id)
 var progress=CurriculumProgress(start:generated.id,strength:["단어":0.1]);precondition(!progress.mastered(generated))
 for skill in skills {for q in generated.questions(skill){progress.record(q,true)}}
 precondition(progress.mastered(generated));let idx=units.firstIndex{$0.id==generated.id}!;precondition(progress.advanceIfReady(units) && progress.unitID==units[idx+1].id)

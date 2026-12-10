@@ -54,14 +54,17 @@ struct CurriculumMark: Codable, Equatable { var attempts=0; var correct=false }
 struct CurriculumProgress: Codable {
     var startUnitID: String; var unitID: String; var marks:[String:CurriculumMark]=[:]; var completed:[String]=[]; var placementStrength:[String:Double]=[:]
     init(start:String, strength:[String:Double]=[:]) { startUnitID=start;unitID=start;placementStrength=strength }
-    mutating func record(_ q:Question,_ ok:Bool) {guard !completed.contains(unitID) else{return};recordPractice(q,ok,unitID:unitID)}
+    mutating func record(_ q:Question,_ ok:Bool) {recordPractice(q,ok,unitID:unitID)}
     mutating func recordPractice(_ q:Question,_ ok:Bool,unitID:String) {guard let key=q.curriculumKey,key.hasPrefix(unitID+"/") else{return};var mark=marks[key] ?? CurriculumMark();mark.attempts+=1;mark.correct=ok;marks[key]=mark}
     func status(_ unit:CurriculumUnit,_ skill:String)->(seen:Int,correct:Int,total:Int) {
         let keys=unit.questions(skill).compactMap(\.curriculumKey);return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.correct == true}.count,keys.count)
     }
-    func mastered(_ unit:CurriculumUnit,_ skill:String)->Bool { if completed.contains(unit.id){return true};let s=status(unit,skill);return s.total>0 && s.seen==s.total && s.correct*4>=s.total*3 }
+    func mastered(_ unit:CurriculumUnit,_ skill:String)->Bool { let s=status(unit,skill);return s.total>0 && s.correct==s.total }
     var finished:Bool {guard let i=curriculumUnits.firstIndex(where:{$0.id==unitID}) else{return false};return curriculumUnits.dropFirst(i).allSatisfy{completed.contains($0.id)}}
     func mastered(_ unit:CurriculumUnit)->Bool { skills.allSatisfy{mastered(unit,$0)} }
+    mutating func refreshCompletion(_ unit:CurriculumUnit){if mastered(unit){if !completed.contains(unit.id){completed.append(unit.id)}}else{completed.removeAll{$0==unit.id}}}
+    mutating func reconcileCompletion(_ units:[CurriculumUnit]){let known=Set(units.map(\.id));completed=completed.filter{!known.contains($0)};let marked=Set(marks.keys.compactMap{$0.split(separator:"/").first.map(String.init)});for u in units where marked.contains(u.id){refreshCompletion(u)};recommendNext(units)}
+    mutating func recommendNext(_ units:[CurriculumUnit]){guard let start=units.firstIndex(where:{$0.id==startUnitID}) else{return};if let next=units.dropFirst(start).first(where:{!completed.contains($0.id)}){unitID=next.id}}
     func nextQuestions(_ unit:CurriculumUnit,_ skill:String,limit:Int=2)->[Question] {
         let pending=unit.questions(skill).filter{marks[$0.curriculumKey ?? ""]?.correct != true}
         let sorted=pending.sorted { a,b in
