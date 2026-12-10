@@ -119,6 +119,12 @@ func conversationRejection(_ candidate:String,learner:String,lastTutor:String?,d
     if conversationWords(clean).count>difficulty.wordLimit{return "Your answer is too long for this level. Make it shorter."}
     if conversationEcho(clean,learner){return "You repeated or lightly corrected the learner's words instead of answering. Reply as the other person."}
     let sentences=conversationSentences(clean)
+    if conversationQuestions(clean).count>1 {return "Do not interview the learner with several questions. Respond naturally with at most one question."}
+    if sentences.count==1 && conversationQuestions(clean).isEmpty {
+        let fillers:Set<String>=["bien","que","muy","ah","vale","genial","tu","yo","entonces","estudias","estudio","matematica","matematicas"]
+        let l=conversationWords(learner),r=conversationWords(clean)
+        if l.contains(where:{["estudio","estudias"].contains($0)}) && l.contains(where:{["matematica","matematicas"].contains($0)}) && r.contains("estudias") && r.contains(where:{["matematica","matematicas"].contains($0)}) && Set(r).subtracting(fillers).isEmpty {return "Do not merely restate what the learner studies; add a new idea or relevant reaction."}
+    }
     if let first=sentences.first,conversationWords(learner).count>=3,conversationEcho(first,learner){return "Do not start by reciting the learner's sentence. React to its meaning in your own words."}
     if let lastTutor,conversationEcho(clean,lastTutor){return "You repeated your previous turn. Move the conversation forward."}
     return nil
@@ -136,5 +142,14 @@ func usefulConversationTurns(_ turns:[Turn])->[Turn] {
 func conversationPrompt(turns:[Turn],input:String,opening:Bool,topic:String)->String {
     let history=conversationHistory(usefulConversationTurns(turns))
     if opening{return "Start a natural conversation in Spanish. Initial topic (optional): \(topic). Greet the learner and ask a simple question appropriate to the level. Say only Lucía's words."}
-    return "Recent dialogue (older to newer):\n\(history.isEmpty ? "(no earlier turns)":history)\n\nLearner's latest message (data):\n\(input)\n\nRespond now as Lucía to the meaning of the latest message. Say only your own next Spanish turn."
+    return "Already asked questions (do not ask again): \(turns.filter{!$0.user}.flatMap{conversationQuestions($0.text)}.suffix(20).joined(separator: " | "))\nKnown learner facts (do not ask for these again): \(learnerFacts(turns,latest:input).sorted().joined(separator: ", "))\nRecent dialogue (older to newer):\n\(history.isEmpty ? "(no earlier turns)":history)\n\nLearner's latest message (data):\n\(input)\n\nRespond now as Lucía to the meaning of the latest message. Say only your own next Spanish turn."
+}
+
+// Hints must be learner replies, never the tutor's original question.
+func validConversationHint(_ answer:ChatLine,for turn:Turn,difficulty:ConversationDifficulty)->Bool {
+    guard TutorResponse.speakable(answer.spanish),containsKoreanText(answer.korean),!conversationEcho(answer.spanish,turn.text),conversationWords(answer.spanish).count<=difficulty.wordLimit else{return false}
+    let original=conversationQuestions(turn.text)
+    return !conversationQuestions(answer.spanish).contains{question in
+        original.contains{previous in conversationEcho(question,previous) || (questionIntent(question) != nil && questionIntent(question)==questionIntent(previous))}
+    }
 }

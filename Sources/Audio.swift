@@ -76,6 +76,7 @@ struct StudioButtonStyle: ButtonStyle {
     private var liveFinish: Task<Void,Never>?
     private var liveFinal = ""
     private var liveFailed = false
+    private var expectedSentence: String?
     private var cachedLocale: Locale?
     @Published private(set) var liveText = ""
     private func closeLiveInput() {
@@ -129,8 +130,8 @@ struct StudioButtonStyle: ButtonStyle {
         speechCompletion=nil;activeUtterance=nil;speaking=false;synth.stopSpeaking(at:.immediate);MediaAudio.shared.release(owner)
     }
     func discardClip(){stop();if let clip {try? FileManager.default.removeItem(at:clip)};clip=nil;hasClip=false;transcript="";status="";seconds=0}
-    func start(autoEnd:Bool=false) {
-        discardClip();status="마이크 준비 중…";preparing=true;let token=generation
+    func start(autoEnd:Bool=false,expectedSentence:String?=nil) {
+        discardClip();self.expectedSentence=expectedSentence;status="마이크 준비 중…";preparing=true;let token=generation
         AVAudioApplication.requestRecordPermission {allowed in DispatchQueue.main.async {
             guard self.generation==token else{return};guard allowed else{self.stop();self.status="마이크 권한 거부 · 설정에서 Espanol 마이크를 허용하세요.";return}
             self.work=Task { @MainActor in
@@ -189,7 +190,8 @@ struct StudioButtonStyle: ButtonStyle {
             while !Task.isCancelled,generation==token,recording {
                 try? await Task.sleep(for:.milliseconds(100));guard !Task.isCancelled,generation==token,recording else{return}
                 let db=level(),elapsed=ProcessInfo.processInfo.systemUptime-began;seconds=elapsed;inputLevel=max(0,min(1,(db+60)/60))
-                switch endpoint.update(db:db,elapsed:elapsed,partial:liveText,autoEnd:autoEnd){
+                let pause=practiceSilencePause(target:expectedSentence,partial:liveText)
+                switch endpoint.update(db:db,elapsed:elapsed,partial:liveText,autoEnd:autoEnd,pause:pause){
                 case .keepListening:break
                 case .noSpeech:stop();status="음성이 감지되지 않았어요. 마이크를 눌러 다시 말해 주세요.";return
                 case .finish:finish();return
@@ -203,6 +205,14 @@ struct StudioButtonStyle: ButtonStyle {
         recorder?.stop();recorder=nil;closeLiveInput();recording=false;inputLevel=0;MediaAudio.shared.release(owner);hasClip=clip != nil
         guard live,let a=analyzer else{retryRecognition();return}
         finishing=true;status="문장 마무리 중…";let token=generation
+        // A finalized ASR segment already contains the complete answer. Do not
+        // wait for another recognition pass. Provisional text is never graded.
+        if !liveFailed,let target=expectedSentence,spokenSentenceMatches(liveFinal,target:target) {
+            let verified=liveFinal
+            liveResults?.cancel();liveResults=nil
+            Task {await a.cancelAndFinishNow()}
+            completeLive(token,output:verified);return
+        }
         liveFinish=Task { @MainActor in
             do {try await a.finalizeAndFinishThroughEndOfInput();await liveResults?.value
                 guard !Task.isCancelled,generation==token,finishing else{return}

@@ -10,8 +10,20 @@ struct ConversationGuidance {
     var learnerKorean:String
     @Guide(description: "Brief Korean correction or natural usage tip on the learner's actual message. Empty if correct or opening. Do not correct speech punctuation or accents.")
     var feedbackKorean:String
+    @Guide(description: "Corrected natural Spanish version of the learner actual message, preserving meaning. Empty if already correct or opening. Never supply an answer to the tutor question here.")
+    var correctedSpanish:String
     @Guide(description: "One short possible Spanish response the learner could give to the tutor's final question, or empty if there is no question.")
     var suggestedAnswer:String
     @Guide(description: "Korean meaning of suggestedAnswer, or empty.")
     var suggestedKorean:String
+}
+
+@Generable
+struct ConversationHintOutput {
+    @Guide(description: "A short Korean strategy for replying to Lucía, without giving the complete Spanish answer.")
+    var idea:String
+    @Guide(description: "One plausible Spanish example reply from the learner's perspective at the requested level, not Lucía's question or a translation of it.")
+    var spanish:String
+    @Guide(description: "Accurate Korean translation of the example Spanish reply.")
+    var korean:String
 }

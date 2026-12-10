@@ -4,7 +4,7 @@ With no argument, use a synthetic fixture that is never packaged into the app.
 import pathlib, subprocess, tempfile, sys, json
 root=pathlib.Path(__file__).resolve().parents[1]
 a=(root/'Sources/App.swift').read_text(); s=(root/'Sources/Studio.swift').read_text(); r=(root/'Sources/References.swift').read_text()
-parts=[a[a.index('struct Question:'):a.index('let ink =')],a[a.index('struct Session:'):a.index('struct Quiz:')],s[s.index('enum StudioMode:'):s.index('import UIKit')],r[r.index('extension Question {'):r.index('struct SoundPreferences:')],a[a.index('func normalize('):a.index('@MainActor final class Store:')],'let bank: [Question] = []',(root/'Sources/Curriculum.swift').read_text(),(root/'Sources/VocabularyBook.swift').read_text().split('struct VocabularyBook:View')[0].replace('import SwiftUI','')]
+parts=[a[a.index('struct Question:'):a.index('let ink =')],a[a.index('struct Session:'):a.index('struct Quiz:')],s[s.index('enum StudioMode:'):s.index('import UIKit')],r[r.index('extension Question {'):r.index('struct SoundPreferences:')],a[a.index('func normalize('):a.index('@MainActor final class Store:')],'let bank: [Question] = []',(root/'Sources/Curriculum.swift').read_text(),(root/'Sources/VocabularyBook.swift').read_text().split('struct VocabularyBook:View')[0].replace('import SwiftUI',''), (root/'Sources/ConversationSession.swift').read_text(), (root/'Sources/CompanionState.swift').read_text(), (root/'Sources/TutorResponse.swift').read_text()]
 checks=r'''
 let units=try JSONDecoder().decode([CurriculumUnit].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1])))
 let base=try JSONDecoder().decode([CurriculumUnit].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[2])))

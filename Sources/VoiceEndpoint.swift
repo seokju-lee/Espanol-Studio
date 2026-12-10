@@ -19,3 +19,10 @@ struct VoiceEndpoint {
         return .keepListening
     }
 }
+
+// Allow a learner more time to self-correct an incomplete answer, but close
+// the microphone promptly after the complete sentence appears and goes quiet.
+func practiceSilencePause(target:String?,partial:String)->Double {
+    guard let target else{return 1.35}
+    return spokenSentenceMatches(partial,target:target) ? 0.60:1.85
+}

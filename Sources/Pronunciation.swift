@@ -48,9 +48,13 @@ struct PronunciationLab:View {
     @State private var settings=false
     @State private var custom=false
     @State private var customText=""
+    @State private var hintStage=0
+    @State private var attemptFinished=false
+    @State private var pendingIndependent=false
+    var practiceQuestion:Question {Question(level:store.p.level,skill:"말하기",prompt:target,answer:target,options:[],explanation:"발음 연습",audio:target)}
     var examples:[String]{store.p.currentUnit?.examples.map(\.spanish) ?? ["Hola. ¿Cómo estás?","Me llamo Lucía.","Muchas gracias.","El perro corre por el parque."]}
     var meaning:String{store.p.currentUnit?.examples.first(where:{$0.spanish==target})?.korean ?? ""}
-    var matches:Bool{spellingKey(target,ignoreAccents:true)==spellingKey(voice.transcript,ignoreAccents:true)}
+    var matches:Bool{spokenSentenceMatches(voice.transcript,target:target)}
     var body:some View {
         VStack(alignment:.leading,spacing:18){
             HStack{VStack(alignment:.leading,spacing:5){Text("따라 말하기").font(.largeTitle.bold());Text(store.p.currentUnit?.title ?? "기초 발음").font(.subheadline).foregroundStyle(.secondary)};Spacer();Button{voice.stop();settings=true}label:{Image(systemName:"ellipsis").font(.title2).frame(width:44,height:44).background(.white,in:Circle())}.accessibilityLabel("발음 연습 옵션")}
@@ -60,19 +64,28 @@ struct PronunciationLab:View {
                 if !meaning.isEmpty{Text(meaning).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)}
                 Button{voice.speak(target)}label:{Label("다시 듣기",systemImage:"speaker.wave.2.fill").font(.subheadline.bold()).padding(.horizontal,18).padding(.vertical,12).background(electric.opacity(0.10),in:Capsule()).foregroundStyle(electric)}.disabled(voice.capturing)
                 if voice.recording{VoiceMeter(level:voice.inputLevel,active:true);if !voice.liveText.isEmpty{Text(voice.liveText).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(3)}}
-                Button{if voice.recording{voice.finish()}else{reset();voice.start(autoEnd:true)}}label:{VoiceOrb(recording:voice.recording,speaking:voice.speaking,busy:voice.preparing || voice.finishing)}.disabled(voice.preparing || voice.finishing || target.isEmpty).accessibilityLabel(voice.recording ? "녹음 종료":"따라 말하기")
+                Button{if voice.recording{voice.finish()}else{reset();voice.start(autoEnd:true,expectedSentence:target)}}label:{VoiceOrb(recording:voice.recording,speaking:voice.speaking,busy:voice.preparing || voice.finishing)}.disabled(voice.preparing || voice.finishing || target.isEmpty).accessibilityLabel(voice.recording ? "녹음 종료":"따라 말하기")
                 Text(voice.recording ? "듣고 있어요 · 잠시 쉬면 자동 인식":voice.finishing ? "발화를 확인하는 중…":voice.preparing ? "준비 중…":voice.speaking ? "모범 발음을 듣고 있어요":voice.transcript.isEmpty ? "마이크를 눌러 따라 말하세요":"다시 말해 볼까요?").font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
             }.frame(maxWidth:.infinity).panel()
+            FixedPracticeHints(question:practiceQuestion,stage:$hintStage,disabled:voice.capturing || (attemptFinished && matches && !pendingIndependent),replay:{voice.speak(target)})
+            FixedPracticeFavorite(question:practiceQuestion)
             if !voice.transcript.isEmpty {
-                VStack(alignment:.leading,spacing:10){Label(matches ? "문장이 일치해요":"다시 비교해 보세요",systemImage:matches ? "checkmark.circle.fill":"waveform").font(.headline).foregroundStyle(matches ? Color.green:electric);Text("내가 말한 문장").font(.caption).foregroundStyle(.secondary);Text(voice.transcript).font(.title3.bold());Text(matches ? "말한 내용이 목표 문장과 일치했습니다.":"목표 문장을 다시 듣고 다르게 인식된 단어를 천천히 연습하세요.").font(.subheadline);Text("음성 인식 일치 결과이며 발음 정확도 점수는 아닙니다.").font(.caption).foregroundStyle(.secondary);if voice.hasClip{Button{voice.playClip()}label:{Label("내 녹음 듣기",systemImage:"play.circle").font(.subheadline.bold())}}}.panel().transition(.opacity.combined(with:.offset(y:reduceMotion ? 0:10)))
+                VStack(alignment:.leading,spacing:10){Label(matches ? "문장이 일치해요":"다시 비교해 보세요",systemImage:matches ? "checkmark.circle.fill":"waveform").font(.headline).foregroundStyle(matches ? Color.green:electric);Text("내가 말한 문장").font(.caption).foregroundStyle(.secondary);Text(voice.transcript).font(.title3.bold());Text(matches ? "발화에 목표 문장 전체가 포함되어 있습니다.":"목표 문장을 다시 듣고 다르게 인식된 단어를 천천히 연습하세요.").font(.subheadline);Text("음성 인식 일치 결과이며 발음 정확도 점수는 아닙니다.").font(.caption).foregroundStyle(.secondary);if voice.hasClip{Button{voice.playClip()}label:{Label("내 녹음 듣기",systemImage:"play.circle").font(.subheadline.bold())}}}.panel().transition(.opacity.combined(with:.offset(y:reduceMotion ? 0:10)))
             }else if !voice.status.isEmpty && !voice.capturing && !voice.speaking{Text(voice.status).font(.caption).foregroundStyle(.secondary)}
             if voice.hasClip && !voice.capturing && voice.transcript.isEmpty{Menu("음성 인식 문제 해결"){Button("내 녹음 듣기"){voice.playClip()};Button("다시 인식"){voice.retryRecognition()};Button("마이크 점검"){settings=true}}.font(.subheadline)}
-            Button{nextExample()}label:{Label("다음 문장",systemImage:"arrow.right").cta()}.disabled(voice.capturing || examples.isEmpty)
-        }.animation(reduceMotion ? nil:.spring(response:0.38,dampingFraction:0.88),value:voice.transcript)
+            if pendingIndependent || store.p.needsIndependent(practiceQuestion) {
+                Text("이 문장은 힌트를 사용하지 않고 맞힐 때까지 연습해요.").font(.caption.bold()).foregroundStyle(electric)
+                Button{reset();voice.start(autoEnd:true,expectedSentence:target)}label:{Label("다시 말하기",systemImage:"mic.fill").cta()}.disabled(voice.capturing)
+            } else {Button{nextExample()}label:{Label("다음 문장",systemImage:"arrow.right").cta()}.disabled(voice.capturing || examples.isEmpty)}
+        }.fontDesign(.rounded).animation(reduceMotion ? nil:.spring(response:0.38,dampingFraction:0.88),value:voice.transcript)
         .onAppear{if let unit=store.p.currentUnit,targetUnit != unit.id{target=unit.examples.first?.spanish ?? target;targetUnit=unit.id}}
         .task(id:target){try? await Task.sleep(for:.milliseconds(250));if !Task.isCancelled && !voice.capturing{voice.speak(target)}}
-        .onChange(of:voice.completedRecording){_,_ in MediaAudio.shared.feedback(matches)}
-        .onChange(of:target){_,_ in saved=false;report=nil}
+         .onChange(of:voice.completedRecording){_,_ in
+            guard !voice.transcript.isEmpty,!attemptFinished else{return}
+            let ok=matches;var p=store.p;p.recordFixedPractice(practiceQuestion,correct:ok,stage:hintStage);store.p=p
+            pendingIndependent=p.needsIndependent(practiceQuestion);hintStage=0;attemptFinished=true;saved=true;MediaAudio.shared.feedback(ok)
+        }
+        .onChange(of:target){_,_ in saved=false;report=nil;hintStage=0;attemptFinished=false;pendingIndependent=store.p.needsIndependent(practiceQuestion)}
         .onChange(of:phase){_,v in if v == .background{voice.discardClip()}}
         .onDisappear{voice.discardClip()}
         .sheet(isPresented:$settings){NavigationStack{ScrollView{VStack(alignment:.leading,spacing:18){
@@ -86,5 +99,5 @@ struct PronunciationLab:View {
         }.padding(20)}.background(StudioBackdrop()).navigationTitle("발음 설정").navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement:.confirmationAction){Button("완료"){settings=false}}}.alert("연습 문장",isPresented:$custom){TextField("스페인어",text:$customText);Button("저장"){let cleaned=customText.trimmingCharacters(in:.whitespacesAndNewlines);if !cleaned.isEmpty{reset();target=cleaned;settings=false}};Button("취소",role:.cancel){}}}}
     }
     func nextExample(){guard !examples.isEmpty else{return};reset();if let i=examples.firstIndex(of:target){target=examples[(i+1)%examples.count]}else{target=examples[0]}}
-    func reset(){voice.discardClip();report=nil;analysisError="";saved=false}
+    func reset(){voice.discardClip();report=nil;analysisError="";saved=false;attemptFinished=false}
 }
