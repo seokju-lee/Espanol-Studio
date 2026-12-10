@@ -108,3 +108,30 @@ func commonLearnerCorrection(_ input:String)->(spanish:String,tip:String)? {
     }
     return nil
 }
+
+// At the beginning of a beginner conversation, answering a reciprocal greeting
+// without offering a new conversational hook leaves the learner stranded.
+func greetingNeedsNextTopic(learner:String,reply:String,turns:[Turn],difficulty:ConversationDifficulty,remaining:Int)->Bool {
+    guard ["A1","A2"].contains(difficulty.level),remaining>30,turns.filter(\.user).count<=2,conversationQuestions(reply).isEmpty else{return false}
+    let words=conversationWords(learner)
+    let reciprocal=words.suffix(2).elementsEqual(["y","tu"]) || words.suffix(2).elementsEqual(["y","usted"])
+    let mood=words.contains("bien") || words.contains("mal") || words.contains("regular") || words.contains("cansado") || words.contains("cansada")
+    let last=turns.last(where:{!$0.user})?.text ?? ""
+    return reciprocal && mood && (conversationQuestions(last).contains{questionIntent($0)=="mood"} || words.contains("hola"))
+}
+
+// Safe local response hints for a few common conversational moves. Never reuse
+// the preceding learner message; when no specific match exists, ask the model.
+func immediateConversationHint(for tutor:Turn,history:[Turn],difficulty:ConversationDifficulty)->ChatLine? {
+    let question=conversationQuestions(tutor.text).last ?? ""
+    let q=conversationWords(question).joined(separator:" ")
+    let options:[ChatLine]
+    if q.contains("que haces hoy") || q.contains("que vas a hacer hoy") || q.contains("que haces esta tarde") {
+        options=[ChatLine(spanish:"Hoy estudio español.",korean:"오늘은 스페인어를 공부해요."),ChatLine(spanish:"Hoy descanso.",korean:"오늘은 쉬어요.")]
+    } else if q.contains("que haces en tu tiempo libre") || q.contains("que te gusta hacer") {
+        options=[ChatLine(spanish:"Me gusta escuchar música.",korean:"음악을 듣는 것을 좋아해요."),ChatLine(spanish:"Me gusta leer.",korean:"책 읽기를 좋아해요.")]
+    } else if question.isEmpty && (conversationWords(tutor.text).contains("bien") || conversationWords(tutor.text).contains("alegro")) {
+        options=[ChatLine(spanish:"¡Me alegro! ¿Qué haces hoy?",korean:"기쁘네요! 오늘 뭐 해요?"),ChatLine(spanish:"¿Qué te gusta hacer en tu tiempo libre?",korean:"여가 시간에 무엇을 하는 걸 좋아해요?")]
+    } else {return nil}
+    return options.first{validConversationHint($0,for:tutor,difficulty:difficulty,history:history)}
+}

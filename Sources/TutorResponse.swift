@@ -146,10 +146,24 @@ func conversationPrompt(turns:[Turn],input:String,opening:Bool,topic:String)->St
 }
 
 // Hints must be learner replies, never the tutor's original question.
-func validConversationHint(_ answer:ChatLine,for turn:Turn,difficulty:ConversationDifficulty)->Bool {
+func validConversationHint(_ answer:ChatLine,for turn:Turn,difficulty:ConversationDifficulty,history:[Turn]=[])->Bool {
     guard TutorResponse.speakable(answer.spanish),containsKoreanText(answer.korean),!conversationEcho(answer.spanish,turn.text),conversationWords(answer.spanish).count<=difficulty.wordLimit else{return false}
-    let original=conversationQuestions(turn.text)
+    let prior=history.filter(\.user).suffix(8)
+    // A hint is the NEXT learner turn, never a replay of an earlier utterance.
+    let candidateSentences=conversationSentences(answer.spanish)
+    let candidateWords=conversationWords(answer.spanish)
+    if candidateWords.first=="hola" && prior.contains(where:{conversationWords($0.text).first=="hola"}) {return false}
+    for old in prior {
+        if conversationEcho(answer.spanish,old.text) {return false}
+        if candidateSentences.contains(where:{sentence in
+            conversationWords(sentence).count>=3 && conversationSentences(old.text).contains{conversationEcho(sentence,$0)}
+        }) {return false}
+    }
+    let original=conversationQuestions(turn.text)+prior.flatMap{conversationQuestions($0.text)}
+    let repeatedReciprocal=prior.contains{let w=conversationWords($0.text);return w.suffix(2).elementsEqual(["y","tu"]) || w.suffix(2).elementsEqual(["y","usted"])}
     return !conversationQuestions(answer.spanish).contains{question in
-        original.contains{previous in conversationEcho(question,previous) || (questionIntent(question) != nil && questionIntent(question)==questionIntent(previous))}
+        let w=conversationWords(question)
+        if repeatedReciprocal && (w==["y","tu"] || w==["y","usted"]) {return true}
+        return original.contains{previous in conversationEcho(question,previous) || (questionIntent(question) != nil && questionIntent(question)==questionIntent(previous))}
     }
 }

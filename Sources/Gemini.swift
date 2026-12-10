@@ -24,16 +24,17 @@ struct GeminiHint:Decodable {let spanish:String;let korean:String;let idea:Strin
 enum GeminiClient {
     struct Part:Decodable{var text:String?;var thought:Bool?};struct Content:Decodable{var parts:[Part]?};struct Candidate:Decodable{var content:Content?};struct Envelope:Decodable{var candidates:[Candidate]?}
     static let defaultModel="gemini-3.5-flash"
-    static func json<T:Decodable>(_ type:T.Type,model:String,instructions:String,history:[Turn]=[],prompt:String,key:String) async throws -> T {
+    static let fastModel="gemini-3.5-flash-lite"
+    static func json<T:Decodable>(_ type:T.Type,model:String,instructions:String,history:[Turn]=[],prompt:String,key:String,maxTokens:Int=1536) async throws -> T {
         guard !key.isEmpty else{throw GeminiFailure(message:"Gemini API 키를 먼저 저장하세요.")}
         guard model.hasPrefix("gemini-"),model.allSatisfy({$0.isASCII && ($0.isLetter || $0.isNumber || $0=="-" || $0==".")}),let url=URL(string:"https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent") else{throw GeminiFailure(message:"모델 ID를 확인하세요.")}
         var contents:[[String:Any]]=[]
         // Use real model/user roles, not a flat imitation transcript. Historical
         // model turns contain only the actual Spanish spoken by the tutor.
-        for turn in history.suffix(24) {let role=turn.user ? "user":"model";let value=String(turn.text.prefix(1200));if !value.isEmpty {contents.append(["role":role,"parts":[["text":value]]])}}
+        for turn in history.suffix(16) {let role=turn.user ? "user":"model";let value=String(turn.text.prefix(1200));if !value.isEmpty {contents.append(["role":role,"parts":[["text":value]]])}}
         if contents.first?["role"] as? String == "model" {contents.insert(["role":"user","parts":[["text":"Hola, quiero practicar español."]]],at:0)}
         contents.append(["role":"user","parts":[["text":prompt]]])
-        var config:[String:Any]=["temperature":0.7,"maxOutputTokens":1536,"responseMimeType":"application/json"]
+        var config:[String:Any]=["temperature":0.7,"maxOutputTokens":maxTokens,"responseMimeType":"application/json"]
         if model.hasPrefix("gemini-2.5-flash"){config["thinkingConfig"]=["thinkingBudget":0]}
         else if model.hasPrefix("gemini-3.5-flash"){config["thinkingConfig"]=["thinkingLevel":"MINIMAL"]}
         let body:[String:Any]=["systemInstruction":["parts":[["text":instructions]]],"contents":contents,"generationConfig":config]
@@ -65,6 +66,7 @@ struct GeminiSettingsView:View {
                 Label(hasKey ? "API 키 저장됨":"API 키 등록 필요",systemImage:hasKey ? "lock.shield.fill":"key").font(.caption.bold()).foregroundStyle(hasKey ? Color.green:Color.secondary)
                 SecureField(hasKey ? "새 키로 교체하려면 붙여넣기":"Gemini API 키 붙여넣기",text:$key)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().padding(10).background(electric.opacity(0.06),in:RoundedRectangle(cornerRadius:12))
+                HStack{Button("균형 · Flash"){model=GeminiClient.defaultModel;status="모델 변경됨 · 연결 테스트 가능"}.buttonStyle(.bordered).tint(model==GeminiClient.defaultModel ? electric:Color.gray);Button("빠른 회화 · Flash-Lite"){model=GeminiClient.fastModel;status="모델 변경됨 · 연결 테스트 가능"}.buttonStyle(.bordered).tint(model==GeminiClient.fastModel ? electric:Color.gray)}.font(.caption)
                 TextField("모델 ID",text:$model).textInputAutocapitalization(.never).autocorrectionDisabled().font(.caption.monospaced()).padding(10).background(electric.opacity(0.06),in:RoundedRectangle(cornerRadius:12))
                 Button {saveAndTest()} label:{Label(testing ? "연결 확인 중…":(key.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty ? "연결 테스트":"키 저장 및 연결 테스트"),systemImage:"checkmark.shield").frame(maxWidth:.infinity)}
                     .buttonStyle(.borderedProminent).tint(electric).disabled(testing || (!hasKey && key.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty))

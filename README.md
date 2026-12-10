@@ -250,3 +250,10 @@ For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and l
 
 - Species-specific face surfaces drive eye, highlight, muzzle, mouth, and glasses positions. The initial camera is closer to a front view. Run `python3 Tests/test_pet_face.py` for the Swift geometric visibility checks; this is not a SceneKit render test.
 - Gemini settings provide one save-and-test action, accept AI Studio authorization keys via `x-goog-api-key`, show only saved-key status, and allow explicit replacement/deletion. Never put keys in source, ZIPs, backups or Git. For personal use, enter your own key on the phone; a public production app should use a secured backend. Rotate any shared key via Google AI Studio and verify the replacement. Live API and device rendering require an actual device test.
+
+## v13.2 — Conversation flow and responsiveness
+
+- In a voice conversation the central recording button now finalizes and submits the current recording immediately instead of cancelling the whole conversation. ASR still needs to finish recognition; tapping during AI playback skips playback and starts listening. The explicit End Conversation control remains separate.
+- Reject hints copied from previous learner turns, including old cached suggestions. For a common beginner greeting dead-end, add a new everyday question and use a matching example answer. Validate new suggestions against the actual latest tutor message and learner history. Hints remain visible during speech, and validated hints are cached.
+- Gemini receives the actual latest learner utterance as the user role; instructional metadata stays in the system instruction. Limit history to 16 turns, request concise JSON (768 tokens A1/A2, 1280 higher levels), and offer Flash-Lite in settings. The minimum thinking setting remains unchanged. A valid greeting reply can be advanced locally without another network request. No automatic switch to a paid model.
+- These are code-level changes; iOS device recognition and remote API latency still require real-device measurement.
