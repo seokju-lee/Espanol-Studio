@@ -36,7 +36,7 @@ struct VocabularyBook:View {
         let text=search.trimmingCharacters(in:.whitespacesAndNewlines)
         return ok && (level=="전체" || e.unit.level==level) && (text.isEmpty || spellingKey(e.word.spanish,ignoreAccents:true).contains(spellingKey(text,ignoreAccents:true)) || e.word.korean.localizedCaseInsensitiveContains(text))
     }}
-    var due:[VocabularyEntry] {vocabularyEntries.filter{(learned($0) || records[$0.id]?.bookmarked==true) && (records[$0.id]?.due ?? .distantPast)<=Date()}}
+    var due:[VocabularyEntry] {let dates=Dictionary(store.p.reviews.map{($0.id,$0.due)},uniquingKeysWith:min);return vocabularyEntries.filter{(learned($0) || records[$0.id]?.bookmarked==true) && (dates[$0.id] ?? records[$0.id]?.due ?? .distantPast)<=Date()}}
     var body:some View {NavigationStack{
         ScrollView{VStack(alignment:.leading,spacing:16){
             VStack(alignment:.leading,spacing:12){Text("MI VOCABULARIO").font(.caption.monospaced().bold()).tracking(2);Text("나의 단어장").font(.largeTitle.bold());Text("배운 표현을 모으고, 듣고, 다시 기억하세요.").font(.subheadline);HStack{Text("\(vocabularyEntries.filter{learned($0)}.count)개 학습");Spacer();Text("\(due.count)개 복습 가능")}.font(.headline);Button{voice.stop();onPractice(Array(due.prefix(12)).map(\.question))}label:{Text("오늘의 단어 복습").cta()}.disabled(due.isEmpty).opacity(due.isEmpty ? 0.45:1)}.panel()
@@ -64,7 +64,7 @@ struct CurriculumRoadmap:View {
             let group=curriculumUnits.filter{$0.level==active && $0.stage==stage}
             VStack(alignment:.leading,spacing:8){HStack{Text("\(active).\(stage)").font(.headline).foregroundStyle(electric);Spacer();Text("\(group.filter{plan.completed.contains($0.id)}.count)/\(group.count)").font(.caption).foregroundStyle(.secondary)};ForEach(group){u in
                 let complete=plan.completed.contains(u.id);let now=u.id==unit.id;let earlier=(curriculumUnits.firstIndex(where:{$0.id==u.id}) ?? Int.max)<currentIndex
-                Button{showing=u}label:{HStack(spacing:10){Image(systemName:complete ? "checkmark.circle.fill":now ? "play.circle.fill":"book.circle").foregroundStyle(now || complete ? electric:.secondary);Text(u.title).font(.subheadline.weight(now ? .bold:.medium));Spacer();Text(complete ? "완료":now ? "추천":"선택 가능").font(.caption).foregroundStyle(.secondary)}.padding(12).background(now ? electric.opacity(0.09):Color.white,in:RoundedRectangle(cornerRadius:14))}
+                Button{showing=u}label:{HStack(spacing:10){Image(systemName:complete ? "checkmark.circle.fill":now ? "play.circle.fill":"book.circle").foregroundStyle(now || complete ? electric:.secondary);Text(u.title).font(.subheadline.weight(now ? .bold:.medium));Spacer();Text(complete ? "1차 완료":now ? "추천":"선택 가능").font(.caption).foregroundStyle(.secondary)}.padding(12).background(now ? electric.opacity(0.09):Color.white,in:RoundedRectangle(cornerRadius:14))}
             }}.panel()
         }
     }.sheet(item:$showing,onDismiss:{if let u=pendingReview{pendingReview=nil;onReview(u)}}){u in NavigationStack{ScrollView{VStack(alignment:.leading,spacing:14){UnitOverview(unit:u,plan:plan);Button{pendingReview=u;showing=nil}label:{Text("이 단원 선택하기").cta()}}.padding(20)}.background(StudioBackdrop()).navigationTitle(u.stageLabel).toolbar{ToolbarItem(placement:.confirmationAction){Button("닫기"){showing=nil}}}}}

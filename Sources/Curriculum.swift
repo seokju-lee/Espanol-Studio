@@ -55,12 +55,35 @@ struct CurriculumUnit: Codable, Identifiable, Hashable {
         return questions
     }
 }
-struct CurriculumMark: Codable, Equatable { var attempts=0; var correct=false }
+struct CurriculumMark: Codable, Equatable {
+    var attempts=0; var correct=false
+    // Optional for backward-compatible decoding. Legacy correctness is exposure, not retention evidence.
+    var learned:Bool? = nil
+    var confirmations:Int? = nil
+    var lastConfirmation:Date? = nil
+    var hasLearned:Bool {learned ?? correct}
+    var isMastered:Bool {(confirmations ?? 0)>=3 && correct}
+    var nextCheck:Date? {
+        guard let last=lastConfirmation,let n=confirmations,n>0 else{return nil}
+        let days=[1,3,7,14,30,60][min(n-1,5)]
+        return last.addingTimeInterval(Double(days)*86400)
+    }
+    mutating func migrateEvidence(){if confirmations==nil{learned=hasLearned;confirmations=0;lastConfirmation=nil;correct=false}}
+    mutating func invalidateEvidence(){migrateEvidence();confirmations=0;lastConfirmation=nil;correct=false}
+    mutating func submit(_ ok:Bool,independent:Bool,now:Date){
+        migrateEvidence();attempts+=1
+        guard ok && independent else{invalidateEvidence();return}
+        learned=true
+        // Early reviews never count as additional confirmations or postpone the next check.
+        if let next=nextCheck,now<next{return}
+        confirmations=min(6,(confirmations ?? 0)+1);lastConfirmation=now;correct=(confirmations ?? 0)>=3
+    }
+}
 struct CurriculumProgress: Codable {
     var startUnitID: String; var unitID: String; var marks:[String:CurriculumMark]=[:]; var completed:[String]=[]; var placementStrength:[String:Double]=[:]
     init(start:String, strength:[String:Double]=[:]) { startUnitID=start;unitID=start;placementStrength=strength }
-    mutating func record(_ q:Question,_ ok:Bool) {recordPractice(q,ok,unitID:unitID)}
-    mutating func recordPractice(_ q:Question,_ ok:Bool,unitID:String) {guard let key=q.curriculumKey,key.hasPrefix(unitID+"/") else{return};var mark=marks[key] ?? CurriculumMark();mark.attempts+=1;mark.correct=ok;marks[key]=mark}
+    mutating func record(_ q:Question,_ ok:Bool,now:Date=Date()) {recordPractice(q,ok,unitID:unitID,now:now)}
+    mutating func recordPractice(_ q:Question,_ ok:Bool,unitID:String,independent:Bool=true,now:Date=Date()) {guard let key=q.curriculumKey,key.hasPrefix(unitID+"/") else{return};var mark=marks[key] ?? CurriculumMark();mark.submit(ok,independent:independent,now:now);marks[key]=mark}
     func status(_ unit:CurriculumUnit,_ skill:String)->(seen:Int,correct:Int,total:Int) {
         return masteryStatus(units:[unit],selectedSkills:[skill])
     }
@@ -68,22 +91,27 @@ struct CurriculumProgress: Codable {
     // The stage includes every available unit with the same CEFR sublevel.
     func masteryStatus(units:[CurriculumUnit],selectedSkills:[String]=skills)->(seen:Int,correct:Int,total:Int) {
         let keys=Set(units.flatMap{u in selectedSkills.flatMap{skill in u.questions(skill).filter(roundEligible).compactMap(\.curriculumKey)}})
-        return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.correct == true}.count,keys.count)
+        return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.isMastered == true}.count,keys.count)
     }
     func stageStatus(_ stageLabel:String,skill:String?=nil,units:[CurriculumUnit])->(seen:Int,correct:Int,total:Int) {
         masteryStatus(units:units.filter{$0.stageLabel==stageLabel},selectedSkills:skill.map{[$0]} ?? skills)
     }
+    func learnedStatus(units:[CurriculumUnit],selectedSkills:[String]=skills)->(learned:Int,total:Int) {
+        let keys=Set(units.flatMap{u in selectedSkills.flatMap{skill in u.questions(skill).filter(roundEligible).compactMap(\.curriculumKey)}})
+        return (keys.filter{marks[$0]?.hasLearned == true}.count,keys.count)
+    }
+    func learningComplete(_ unit:CurriculumUnit)->Bool {skills.allSatisfy{skill in let s=learnedStatus(units:[unit],selectedSkills:[skill]);return s.total>0 && s.learned==s.total}}
     func mastered(_ unit:CurriculumUnit,_ skill:String)->Bool { let s=status(unit,skill);return s.total>0 && s.correct==s.total }
     var finished:Bool {guard let i=curriculumUnits.firstIndex(where:{$0.id==unitID}) else{return false};return curriculumUnits.dropFirst(i).allSatisfy{completed.contains($0.id)}}
-    func mastered(_ unit:CurriculumUnit)->Bool { skills.allSatisfy{mastered(unit,$0)} }
-    mutating func refreshCompletion(_ unit:CurriculumUnit){if mastered(unit){if !completed.contains(unit.id){completed.append(unit.id)}}else{completed.removeAll{$0==unit.id}}}
+    func mastered(_ unit:CurriculumUnit)->Bool {skills.allSatisfy{mastered(unit,$0)}}
+    mutating func refreshCompletion(_ unit:CurriculumUnit){if learningComplete(unit){if !completed.contains(unit.id){completed.append(unit.id)}}else{completed.removeAll{$0==unit.id}}}
     mutating func reconcileCompletion(_ units:[CurriculumUnit]){let known=Set(units.map(\.id));completed=completed.filter{!known.contains($0)};let marked=Set(marks.keys.compactMap{$0.split(separator:"/").first.map(String.init)});for u in units where marked.contains(u.id){refreshCompletion(u)};recommendNext(units)}
     mutating func recommendNext(_ units:[CurriculumUnit]){guard let start=units.firstIndex(where:{$0.id==startUnitID}) else{return};if let next=units.dropFirst(start).first(where:{!completed.contains($0.id)}){unitID=next.id}}
     // Different entry points use the same question IDs and mastery ledger.
     func recommendedSkill(_ unit:CurriculumUnit)->String? {
-        skills.filter{!mastered(unit,$0) && status(unit,$0).total>0}.min {a,b in
-            let x=status(unit,a),y=status(unit,b)
-            let ar=Double(x.correct)/Double(max(1,x.total)),br=Double(y.correct)/Double(max(1,y.total))
+        skills.filter{let s=learnedStatus(units:[unit],selectedSkills:[$0]);return s.learned<s.total}.min {a,b in
+            let x=learnedStatus(units:[unit],selectedSkills:[a]),y=learnedStatus(units:[unit],selectedSkills:[b])
+            let ar=Double(x.learned)/Double(max(1,x.total)),br=Double(y.learned)/Double(max(1,y.total))
             return ar==br ? (skills.firstIndex(of:a) ?? 0)<(skills.firstIndex(of:b) ?? 0):ar<br
         }
     }
@@ -91,14 +119,14 @@ struct CurriculumProgress: Codable {
         guard limit>0 else{return []}
         let selected=skill.map{[$0]} ?? skills
         let all=selected.map{unit.questions($0)}
-        let pending=all.map{$0.filter{marks[$0.curriculumKey ?? ""]?.correct != true}}
+        let pending=all.map{$0.filter{marks[$0.curriculumKey ?? ""]?.hasLearned != true}}
         let groups=pending.allSatisfy{$0.isEmpty} ? all:pending
         var result:[Question]=[]
         for i in 0..<(groups.map(\.count).max() ?? 0) {for group in groups where group.indices.contains(i) {result.append(group[i]);if result.count==limit{return result}}}
         return result
     }
     func nextQuestions(_ unit:CurriculumUnit,_ skill:String,limit:Int=2)->[Question] {
-        let pending=unit.questions(skill).filter{marks[$0.curriculumKey ?? ""]?.correct != true}
+        let pending=unit.questions(skill).filter{marks[$0.curriculumKey ?? ""]?.hasLearned != true}
         let sorted=pending.sorted { a,b in
             let am=marks[a.curriculumKey ?? ""],bm=marks[b.curriculumKey ?? ""]
             if (am == nil) != (bm == nil) {return am == nil}
@@ -112,7 +140,7 @@ struct CurriculumProgress: Codable {
         return Double(s.correct)/Double(max(1,s.seen))
     }
     mutating func advanceIfReady(_ units:[CurriculumUnit])->Bool {
-        guard let index=units.firstIndex(where:{$0.id==unitID}),mastered(units[index]) else{return false}
+        guard let index=units.firstIndex(where:{$0.id==unitID}),learningComplete(units[index]) else{return false}
         if !completed.contains(unitID) {completed.append(unitID)}
         if let next=units.dropFirst(index+1).first(where:{!completed.contains($0.id)}) {unitID=next.id}
         return true
@@ -270,9 +298,47 @@ extension Progress {
         if var plan=curriculum {
             if !units.contains(where:{$0.id==plan.startUnitID}) {plan.startUnitID=units.first(where:{$0.level==level})?.id ?? units[0].id}
             if !units.contains(where:{$0.id==plan.unitID}) {plan.unitID=units.first(where:{$0.level==level && !plan.completed.contains($0.id)})?.id ?? plan.startUnitID}
-            plan.reconcileCompletion(units);curriculum=plan
+            curriculum=plan
+            reconcileMasteryEvidence(units:units)
+            plan=curriculum ?? plan;plan.reconcileCompletion(units);curriculum=plan
             if let u=units.first(where:{$0.id==plan.unitID}) {level=u.level}
             if let selected=selectedUnitID,!units.contains(where:{$0.id==selected}){selectedUnitID=plan.unitID}
         }
+    }
+}
+
+// The same evidence ledger drives every curriculum route, including wordbook and old-unit review.
+extension Progress {
+    @discardableResult mutating func recordCurriculumReview(_ q:Question,ok:Bool,independent:Bool,assisted:Bool,units:[CurriculumUnit]=curriculumUnits,now:Date=Date())->Bool {
+        guard q.curriculumKey != nil,let unitID=q.id.split(separator:"/").first.map(String.init),let u=units.first(where:{$0.id==unitID}),var canonical=u.questions(q.skill).first(where:{$0.id==q.id}),roundEligible(canonical) else{return false}
+        guard var plan=curriculum ?? (placed ? CurriculumProgress(start:units.first(where:{$0.level==level})?.id ?? u.id):nil) else{return false}
+        canonical.curriculumKey=q.id
+        plan.recordPractice(canonical,ok,unitID:unitID,independent:independent && !assisted,now:now);plan.refreshCompletion(u);curriculum=plan
+        guard let mark=plan.marks[q.id] else{return false}
+        let index=reviews.firstIndex(where:{$0.id==q.id})
+        var r=index.map{reviews[$0]} ?? Review(question:canonical,misses:0)
+        r.question=canonical;r.streak=mark.confirmations ?? 0;r.due=mark.nextCheck ?? now
+        if !ok{r.misses+=1;r.requiresIndependent=true}
+        else if assisted{r.hinted=true;r.requiresIndependent=true}
+        else if independent{r.requiresIndependent=false}
+        if let index{reviews[index]=r}else{reviews.append(r)}
+        var seen=seenStudyIDs ?? [];seen.insert(q.id);seenStudyIDs=seen
+        return true
+    }
+    // Old attempt counters and same-day streaks cannot prove delayed recall. Keep exposure,
+    // XP and history, but require fresh confirmation. Seed even legacy items without a Review.
+    mutating func reconcileMasteryEvidence(units:[CurriculumUnit],now:Date=Date()) {
+        guard var plan=curriculum else{return}
+        let oldKeys=Set(plan.marks.filter{$0.value.confirmations==nil}.keys)
+        let markedUnits=Set(oldKeys.compactMap{$0.split(separator:"/").first.map(String.init)})
+        var byID=Dictionary(reviews.enumerated().map{($0.element.id,$0.offset)},uniquingKeysWith:{a,_ in a})
+        for u in units where markedUnits.contains(u.id) {
+            for q in skills.flatMap({u.questions($0)}).filter(roundEligible) where oldKeys.contains(q.id) {
+                plan.marks[q.id]?.migrateEvidence()
+                if let i=byID[q.id] {reviews[i].question=q;reviews[i].streak=0;reviews[i].due=now}
+                else{byID[q.id]=reviews.count;reviews.append(Review(question:q,due:now,streak:0,misses:0))}
+            }
+        }
+        curriculum=plan
     }
 }

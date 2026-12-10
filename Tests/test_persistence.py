@@ -32,7 +32,7 @@ precondition(!plan.advanceIfReady(units))
 for skill in skills {let questions=unit.questions(skill);for (i,q) in questions.enumerated(){plan.record(q,i<2)}}
 precondition(!plan.mastered(unit) && !plan.advanceIfReady(units))
 for skill in skills {let questions=unit.questions(skill);let retry=plan.nextQuestions(unit,skill);precondition(retry.count==2 && retry.allSatisfy{plan.marks[$0.id]?.correct==false});for item in questions {plan.record(item,true)}}
-precondition(plan.mastered(unit) && plan.advanceIfReady(units) && plan.unitID==units[1].id)
+precondition(!plan.mastered(unit) && plan.learningComplete(unit) && plan.advanceIfReady(units) && plan.unitID==units[1].id)
 let before=plan.marks;plan.record(unit.questions("단어")[3],true);precondition(plan.marks==before)
 p.curriculum=plan;let restored=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(p));precondition(restored.curriculum?.unitID==units[1].id && restored.curriculum?.marks==plan.marks)
 let matching=Question(level:"A1",skill:"읽기",prompt:"Hola, María.",answer:"안녕, 마리아.",options:[],explanation:"안녕, 마리아.",audio:"Hola, María.")
@@ -416,18 +416,50 @@ precondition(v171_baseStatus.total>=v171_target.questions("단어").count && v17
 let v171_item=v171_target.questions("단어").first(where:roundEligible)!
 for _ in 0..<133 {v171_mastery.record(v171_item,true)}
 let v171_repeated=v171_mastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits)
-precondition(v171_repeated.total==v171_baseStatus.total && v171_repeated.correct==1 && v171_repeated.seen==1)
+precondition(v171_repeated.total==v171_baseStatus.total && v171_repeated.correct==0 && v171_repeated.seen==1)
 v171_mastery.record(v171_item,false)
 let v171_missed=v171_mastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits)
 precondition(v171_missed.total==v171_baseStatus.total && v171_missed.correct==0 && v171_missed.seen==1)
 v171_mastery.record(v171_item,true)
 let v171_restoredMastery=try JSONDecoder().decode(CurriculumProgress.self,from:JSONEncoder().encode(v171_mastery))
-precondition(v171_restoredMastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits).correct==1)
+precondition(v171_restoredMastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits).correct==0)
 precondition(v171_restoredMastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits+[v171_target]).total==v171_baseStatus.total)
 let v171_other=v171_readyUnits.first{$0.stageLabel != v171_stage}!
 var v171_across=v171_restoredMastery;v171_across.recordPractice(v171_other.questions("단어").first(where:roundEligible)!,true,unitID:v171_other.id)
-precondition(v171_across.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits).correct==1)
+precondition(v171_across.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits).correct==0)
 print("V17.1: fixed stage denominators, repeats, errors, other levels, duplicate IDs and persistence: PASS")
+// v17.2: deterministic elapsed-time tests.
+let t0=Date(timeIntervalSince1970:1800000000), day:TimeInterval=86400
+var spaced=Progress();spaced.placed=true;spaced.curriculum=CurriculumProgress(start:v171_target.id)
+let uq=v171_item
+func confirm(_ time:Date,_ ok:Bool=true,_ independent:Bool=true) {
+    precondition(spaced.recordCurriculumReview(uq,ok:ok,independent:independent,assisted:!independent,units:v171_readyUnits,now:time))
+}
+confirm(t0)
+precondition(spaced.curriculum!.marks[uq.id]!.confirmations==1 && spaced.reviews.first!.due==t0.addingTimeInterval(day))
+for _ in 0..<133 {confirm(t0.addingTimeInterval(100))}
+precondition(spaced.curriculum!.marks[uq.id]!.confirmations==1 && spaced.reviews.first!.due==t0.addingTimeInterval(day))
+confirm(t0.addingTimeInterval(day));precondition(spaced.curriculum!.marks[uq.id]!.confirmations==2 && spaced.reviews.first!.due==t0.addingTimeInterval(4*day))
+confirm(t0.addingTimeInterval(3*day));precondition(!spaced.curriculum!.marks[uq.id]!.isMastered)
+confirm(t0.addingTimeInterval(4*day));precondition(spaced.curriculum!.marks[uq.id]!.isMastered && spaced.reviews.first!.due==t0.addingTimeInterval(11*day))
+spaced=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(spaced))
+precondition(spaced.curriculum!.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits).correct==1)
+let otherLevel=v171_readyUnits.first{$0.level != v171_target.level}!
+let crossPool=spaced.studyRoundPool(unit:otherLevel,skill:"단어",units:v171_readyUnits,now:t0.addingTimeInterval(12*day))
+precondition(crossPool.review.first?.id==uq.id && crossPool.dueCount==1 && crossPool.select(total:3,reviews:1)!.contains(where:{$0.id==uq.id}))
+confirm(t0.addingTimeInterval(11*day));precondition(spaced.reviews.first!.due==t0.addingTimeInterval(25*day))
+confirm(t0.addingTimeInterval(25*day),false);precondition(!spaced.curriculum!.marks[uq.id]!.isMastered && spaced.curriculum!.marks[uq.id]!.hasLearned && spaced.reviews.first!.requiresIndependent==true)
+confirm(t0.addingTimeInterval(25*day));precondition(spaced.curriculum!.marks[uq.id]!.confirmations==1)
+confirm(t0.addingTimeInterval(26*day),true,false);precondition(spaced.curriculum!.marks[uq.id]!.confirmations==0)
+var legacyMastery=Progress();legacyMastery.placed=true;legacyMastery.xp=123;legacyMastery.curriculum=CurriculumProgress(start:v171_target.id);legacyMastery.curriculum!.marks[uq.id]=CurriculumMark(attempts:99,correct:true)
+legacyMastery.reconcileMasteryEvidence(units:v171_readyUnits,now:t0)
+precondition(legacyMastery.xp==123 && legacyMastery.curriculum!.marks[uq.id]!.hasLearned && !legacyMastery.curriculum!.marks[uq.id]!.isMastered && legacyMastery.reviews.first!.due==t0)
+legacyMastery.reconcileMasteryEvidence(units:v171_readyUnits,now:t0.addingTimeInterval(day));precondition(legacyMastery.reviews.count==1 && legacyMastery.reviews.first!.due==t0)
+var coverage=CurriculumProgress(start:v171_target.id)
+for skill in skills {for item in v171_target.questions(skill).filter(roundEligible){coverage.record(item,true,now:t0)}}
+coverage.refreshCompletion(v171_target);precondition(coverage.completed.contains(v171_target.id) && !coverage.mastered(v171_target))
+coverage.record(uq,false,now:t0.addingTimeInterval(day));coverage.refreshCompletion(v171_target);precondition(coverage.completed.contains(v171_target.id))
+print("V17.2: delayed confirmations, lapse, hint, cross-level review, migration, coverage and persistence: PASS")
 print("V16: per-skill persistent preferences, temporary capacity adjustment, backup/restore and reset: PASS")
 print("V15: 65 enriched units, stable legacy IDs, exact 30-question quotas, unit-first fallback, grammar tiles and persistent review mix: PASS")
 

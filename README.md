@@ -299,3 +299,9 @@ For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and l
 ## v17.1 — Fixed mastery denominators
 - Profile now displays unique mastered eligible curriculum question IDs against all eligible IDs in the current recommended sublevel (e.g. A1.1), not cumulative correct submissions / attempts. The denominator is independent of study rounds, repeats and review scheduling. Every skill uses the same mastery ledger as unit completion. No progress reset.
 - Study dashboard shows selected unit mastery separately from recommended sublevel. Repeated correct answers do not increase mastery; losing a previously mastered mark reduces only the numerator. Totals can change when the level or installed curriculum changes, not when answering questions. Empty content is labeled unavailable.
+
+## v17.2 — Delayed-recall mastery
+- First unaided success is coverage; mastery requires three independent confirmations separated by at least 24 and 72 hours. Subsequent checks: 7, 14, 30, 60 days; no early-review interval extension. A wrong/assisted response resets confirmation, not prior learning coverage.
+- All curriculum review routes share the same ledger. Old units remain eligible across CEFR bands, with overdue/independent-recovery items prioritized. User-selected review quotas remain unchanged.
+- Legacy correct flags retain first-pass coverage and XP but do not prove retention; legacy attempts are scheduled for re-confirmation.
+- Unit completion is coverage rather than long-term mastery so advancing does not require waiting days for every item. This is an app heuristic, not a validated CEFR assessment.

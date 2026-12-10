@@ -53,7 +53,7 @@ func interleavedStudyQuestions(_ u:CurriculumUnit,selected:[String])->[Question]
 }
 extension Progress {
     func preferredRound(_ request:StudyRoundRequest)->StudyRoundPreferences {
-        (roundPreferences?[request.key] ?? StudyRoundPreferences()).normalized(reviewOnly:request.reviewOnly)
+        (roundPreferences?[request.key] ?? StudyRoundPreferences(count:30,reviewCount:min(10,reviews.filter{request.skill==nil || $0.question.skill==request.skill}.count))).normalized(reviewOnly:request.reviewOnly)
     }
     mutating func rememberRound(_ preference:StudyRoundPreferences,request:StudyRoundRequest) {
         var values=roundPreferences ?? [:];values[request.key]=preference.normalized(reviewOnly:request.reviewOnly);roundPreferences=values
@@ -78,10 +78,10 @@ extension Progress {
         var past:[Question]=[];var pastIDs=Set<String>();var due=0
         let scheduled=reviews.filter{selected.contains($0.question.skill)}.sorted{a,b in
             let ar=a.requiresIndependent==true,br=b.requiresIndependent==true
-            if ar != br{return ar};return a.due==b.due ? a.id<b.id:a.due<b.due
+            if ar != br{return ar};let ad=a.due<=now,bd=b.due<=now;if ad != bd{return ad};return a.due==b.due ? a.id<b.id:a.due<b.due
         }
         for r in scheduled {
-            let q=byID[r.id] ?? studyQuestionFormat(r.question,units:units)
+            let q=byID[r.id] ?? (localizedStudyQuestion(r.question,units:units) ?? r.question)
             guard roundEligible(q) else{continue}
             if pastIDs.insert(q.id).inserted {past.append(q);if r.due<=now || r.requiresIndependent==true{due+=1}}
         }

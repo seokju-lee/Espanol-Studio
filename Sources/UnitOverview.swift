@@ -21,8 +21,8 @@ struct UnitOverview: View {
                 ForEach(unit.examples,id:\.spanish){e in VStack(alignment:.leading,spacing:4){Text(e.spanish).font(.headline);Text(e.meaningLabel).font(.subheadline).foregroundStyle(.secondary);Button{voice.speak(e.spanish)}label:{Label("듣기",systemImage:"speaker.wave.2").font(.caption.bold())}}}
             }.padding(.top,12)}
             if let sc=unit.scenario {VStack(alignment:.leading,spacing:8){Label("실전 표현 과제",systemImage:"bubble.left.and.bubble.right").font(.headline).foregroundStyle(electric);Text(sc.task).font(.subheadline);Text("읽기·듣기 문제에서 문맥 이해를 연습하고, AI 스튜디오에서 표현을 자유롭게 써 보세요.").font(.caption).foregroundStyle(.secondary)}.padding(12).background(electric.opacity(0.06),in:RoundedRectangle(cornerRadius:14))}
-            if plan.completed.contains(unit.id) {Text("모든 필수 문항을 숙달했습니다.").font(.caption).foregroundStyle(.secondary)}
-            Text("단어부터 말하기까지 하나의 학습 흐름입니다. 모든 필수 문항을 맞히고 힌트·오답 복습을 마치면 단원이 완료됩니다.").font(.caption).foregroundStyle(.secondary)
+            if plan.completed.contains(unit.id) {Text("1차 학습을 완료했습니다. 이전 문항은 계속 복습해요.").font(.caption).foregroundStyle(.secondary)}
+            Text("모든 필수 문항을 도움 없이 한 번 맞히면 다음 단원으로 이동합니다. 24시간 후, 다시 72시간 후 독립 정답을 확인해야 장기 숙달로 인정됩니다.").font(.caption).foregroundStyle(.secondary)
         }.panel().id(unit.id).onDisappear{voice.stop()}
     }
 }
