@@ -1,0 +1,29 @@
+a1-01|buenos días=좋은 아침; buenas tardes=좋은 오후; buenas noches=좋은 저녁/밤; hasta luego=나중에 봐요|[Buenos] días, señora.=좋은 아침이에요, 부인.;Hasta [luego], Luis.=나중에 봐, 루이스.
+a1-02|apellido=성;edad=나이;amigo=친구;ingeniero=엔지니어|¿Cómo te [llamas]?=이름이 뭐니?;Somos [amigos].=우리는 친구예요.
+a1-03|cuaderno=공책;bolígrafo=볼펜;mochila=가방;reloj=시계|Tengo [una] mochila.=가방 하나가 있어요.;[El] reloj es pequeño.=그 시계는 작아요.
+a1-04|madre=어머니;padre=아버지;hijo=아들;diez=열|Mi madre [tiene] cuarenta años.=어머니는 마흔 살이에요.;[Tengo] diez euros.=저는 10유로가 있어요.
+a1-05|trabajar=일하다;leer=읽다;beber=마시다;abrir=열다|Ella [trabaja] en casa.=그녀는 집에서 일해요.;Nosotros [leemos] libros.=우리는 책을 읽어요.
+a1-06|hospital=병원;tienda=가게;aquí=여기;contento=기쁜|Mis amigos [están] aquí.=제 친구들은 여기 있어요.;[Hay] una tienda cerca.=근처에 가게가 있어요.
+a1-07|té=차;jugo=주스;queso=치즈;cuenta=계산서|Me [gusta] el té.=저는 차를 좋아해요.;La [cuenta], por favor.=계산서 주세요.
+a1-08|quién=누구;cuándo=언제;por qué=왜;autobús=버스|¿[Quién] es ella?=그녀는 누구니?;¿[Cuándo] sale el autobús?=버스는 언제 출발하나요?
+a1-09|martes=화요일;viernes=금요일;minuto=분;medianoche=자정|Son las tres y [media].=세 시 반이에요.;Hoy es [martes].=오늘은 화요일이에요.
+a1-10|negro=검은;amarillo=노란;gris=회색의;marrón=갈색의|Las puertas son [amarillas].=문들은 노란색이에요.;Los zapatos son [negros].=신발들은 검은색이에요.
+a1-11|ducharse=샤워하다;vestirse=옷을 입다;peinarse=머리를 빗다;lavarse=씻다|Me [ducho] por la mañana.=저는 아침에 샤워해요.;Ella se [viste] a las ocho.=그녀는 여덟 시에 옷을 입어요.
+a1-12|tarjeta=카드;barato=저렴한;caro=비싼;efectivo=현금|¿[Puedo] pagar en efectivo?=현금으로 결제할 수 있나요?;Busco algo más [barato].=더 저렴한 것을 찾고 있어요.
+a1-13|avenida=대로;esquina=모퉁이;puente=다리;semáforo=신호등|La tienda está al lado [del] puente.=가게는 다리 옆에 있어요.;Gira a la [derecha] en la esquina.=모퉁이에서 오른쪽으로 도세요.
+a2-01|anteayer=그저께;salir=나가다;llegar=도착하다;hacer=하다|Ayer [hice] la compra.=어제 장을 봤어요.;El viernes [salimos] temprano.=금요일에 우리는 일찍 나갔어요.
+a2-02|verano=여름;costumbre=습관;soler=~하곤 하다;a menudo=자주|De niña [jugaba] en el parque.=어릴 때 저는 공원에서 놀곤 했어요.;Antes [íbamos] al mar cada verano.=예전에는 여름마다 바다에 가곤 했어요.
+a2-03|agenda=일정표;compromiso=약속;fecha=날짜;cancelar=취소하다|Tenemos que [cancelar] la cita.=약속을 취소해야 해요.;¿[Puedes] venir el jueves?=목요일에 올 수 있니?
+a2-04|igual=같은;peor=더 나쁜;veloz=빠른;cómodo=편안한|Este tren es más rápido [que] el autobús.=이 기차는 버스보다 빨라요.;La silla es tan cómoda [como] el sofá.=의자는 소파만큼 편안해요.
+b1-01|beneficio=이익;desventaja=단점;razón=이유;consecuencia=결과|No fui [porque] estaba enfermo.=아파서 가지 않았어요.;Estaba cansada; por [eso] volvió a casa.=피곤해서 집에 돌아갔어요.
+b1-02|recomendación=권고;sugerencia=제안;sugerir=제안하다;pedir=요청하다|Te sugiero que [hables] con ella.=그녀와 이야기할 것을 권해.;Espero que todo [salga] bien.=모든 일이 잘되기를 바라요.
+b1-03|avance=진전;hábito=습관;aprendizaje=학습;continuar=계속하다|Llevo meses [practicando].=몇 달째 연습하고 있어요.;Acabo de [terminar] la tarea.=방금 과제를 끝냈어요.
+b2-01|condición=조건;supuesto=가정;resultado=결과;circunstancia=상황|Si [pudiera], iría contigo.=가능하다면 너와 갈 텐데.;Si hubieras venido, nos habríamos [visto].=네가 왔더라면 만났을 텐데.
+b2-02|incertidumbre=불확실성;prueba=증거;convicción=확신;probable=있을 법한|Dudo que [funcione] sin ayuda.=도움 없이 작동할지 의심스러워요.;Está claro que [faltan] datos.=자료가 부족하다는 것은 분명합니다.
+b2-03|objeción=이의;contraste=대조;balance=균형;conclusión=결론|No es barato; sin [embargo], funciona bien.=저렴하지 않지만 잘 작동해요.;Por lo [tanto], hay que revisar los datos.=따라서 자료를 검토해야 합니다.
+c1-01|fundamento=근거;respaldo=지지;precisión=정확성;inconsistencia=불일치|Cabe [señalar] una inconsistencia.=불일치 하나를 지적할 만합니다.;No conviene [extrapolar] estos resultados.=이 결과를 외삽하는 것은 좋지 않습니다.
+c1-02|adversidad=역경;limitación=제약;tenacidad=끈기;persistir=지속하다|Por mucho que [insistas], no aceptaré.=아무리 고집해도 수락하지 않을 거예요.;Aun si [fracasara], lo intentaría de nuevo.=실패하더라도 다시 시도할 거예요.
+c1-03|evidencia=증거;hipótesis=가설;limitación=한계;metodología=방법론|La evidencia no [respalda] esa hipótesis.=증거는 그 가설을 뒷받침하지 않습니다.;A partir [de] los datos, formulamos una hipótesis.=자료에 근거해 가설을 세웠습니다.
+c2-01|dicho=속담;giro=표현;refrán=격언;figurado=비유적인|No hay que tirar la toalla tan [pronto].=그렇게 빨리 포기할 필요는 없어요.;Se quedó con la boca [abierta].=그는 깜짝 놀랐어요.
+c2-02|paradoja=역설;énfasis=강조;contraste=대조;elocuencia=웅변|No hizo sino [repetir] lo ya dicho.=이미 한 말을 반복했을 뿐입니다.;Lejos de [aclarar] la cuestión, la complicó.=문제를 명확히 하기는커녕 복잡하게 만들었습니다.
+c2-03|objeción=이의;concesión=양보;disenso=이견;verosímil=그럴듯한|Eso no obsta para que [sigamos] adelante.=그렇다고 우리가 계속 진행하지 못하는 것은 아닙니다.;No es que [ignore] tus razones.=네 이유를 무시한다는 뜻은 아니야.

@@ -1,46 +1,66 @@
 import Foundation
 
-struct CurriculumWord: Codable, Hashable { let spanish: String; let korean: String }
-struct CurriculumExample: Codable, Hashable { let spanish: String; let korean: String; let blank: String; let answer: String }
+struct CurriculumWord: Codable, Hashable { let spanish: String; let korean: String; var language:String? = nil; var reference:String? = nil; var key:String? = nil
+    var meaningLabel:String {language == "en" ? "영어 원뜻 · \(korean)" : korean}
+}
+struct CurriculumExample: Codable, Hashable { let spanish: String; let korean: String; let blank: String; let answer: String; var language:String? = nil; var reference:String? = nil; var key:String? = nil
+    var meaningLabel:String {language == "en" ? "영어 번역 · \(korean)" : korean}
+}
+struct CurriculumScenario:Codable,Hashable {
+    let spanish:String;let korean:String;let readingQuestion:String;let readingOptions:[String];let listeningQuestion:String;let listeningOptions:[String];let task:String
+}
 struct CurriculumUnit: Codable, Identifiable, Hashable {
     let id: String; let level: String; let title: String; let note: String
-    let vocabulary: [CurriculumWord]; let examples: [CurriculumExample]
-    var context: String { "\(level) · \(title). Teaching focus: \(note). Vocabulary: \(vocabulary.map(\.spanish).joined(separator:", ")). Model sentences: \(examples.map(\.spanish).joined(separator:" "))" }
+    let vocabulary: [CurriculumWord]; let examples: [CurriculumExample]; let stage:Int?;let scenario:CurriculumScenario?; var generated:Bool? = nil
+    var stageLabel:String {"\(level).\(stage ?? 1)"}
+    var context: String { "\(stageLabel) · \(title). Teaching focus: \(note). Vocabulary: \(vocabulary.prefix(12).map(\.spanish).joined(separator:", ")). Model sentences: \(examples.prefix(3).map(\.spanish).joined(separator:" "))" }
     func questions(_ skill: String) -> [Question] {
         func choices(_ answer:String, _ pool:[String]) -> [String] {
             var result=[answer]
-            for candidate in pool where !result.contains(where:{normalize($0)==normalize(candidate)}) { result.append(candidate) }
-            return Array(result.prefix(4))
+            var seen=Set([normalize(answer)])
+            for candidate in pool {
+                if seen.insert(normalize(candidate)).inserted {result.append(candidate)}
+                if result.count==4 {break}
+            }
+            return result
         }
-        func make(_ index:Int,_ prompt:String,_ answer:String,_ options:[String],_ explanation:String,_ audio:String?=nil)->Question {
-            Question(level:level,skill:skill,prompt:prompt,answer:answer,options:options,explanation:explanation,audio:audio,curriculumKey:"\(id)/\(skill)/\(index)")
+        func make(_ index:Int,_ prompt:String,_ answer:String,_ options:[String],_ explanation:String,_ audio:String?=nil, stableKey:String?=nil)->Question {
+            Question(level:level,skill:skill,prompt:prompt,answer:answer,options:options,explanation:explanation,audio:audio,curriculumKey:"\(id)/\(skill)/\(stableKey ?? String(index))")
         }
         if skill=="단어" {return vocabulary.enumerated().map { i,w in
-            make(i,w.spanish,w.korean,choices(w.korean,vocabulary.map(\.korean)),"\(w.spanish) — \(w.korean)",w.spanish)
+            make(i,w.spanish,w.korean,choices(w.korean,vocabulary.filter{$0.language == w.language}.map(\.korean)),w.reference ?? "\(w.spanish) — \(w.korean)",w.spanish,stableKey:w.key)
         }}
-        return examples.enumerated().compactMap { i,e in
-            let explanation="\(e.spanish)\n\(e.korean)"
+        var questions:[Question]=examples.enumerated().compactMap { i,e in
+            let explanation=(e.reference.map{$0+"\n"} ?? "")+"\(e.spanish)\n\(e.meaningLabel)"
+            let meanings=examples.filter{$0.language == e.language}.map(\.korean)
+            let alternatives=choices(e.korean,meanings)
             switch skill {
-            case "문법": return make(i,"\(e.blank)\n\n\(e.korean)",e.answer,choices(e.answer,examples.map(\.answer)+["no","de","es","que"]),"\(note)\n\(explanation)",e.spanish)
-            case "읽기": return make(i,e.spanish,e.korean,choices(e.korean,examples.map(\.korean)),explanation,e.spanish)
-            case "듣기": return make(i,"음성을 듣고 뜻을 선택하세요.",e.korean,choices(e.korean,examples.map(\.korean)),explanation,e.spanish)
-            case "쓰기": return make(i,"배운 표현으로 쓰세요.\n\(e.korean)",e.spanish,[],explanation,e.spanish)
-            case "말하기": return make(i,e.spanish,e.spanish,[],explanation,e.spanish)
+            case "문법": return make(i,(generated == true ? "원문 표현 복원\n" : "")+"\(e.blank)\n\n\(e.meaningLabel)",e.answer,choices(e.answer,examples.map(\.answer)+["no","de","es","que"]),generated == true ? explanation : "\(note)\n\(explanation)",e.spanish,stableKey:e.key)
+            case "읽기": return make(i,e.spanish,e.korean,alternatives.count >= 2 ? alternatives : choices(e.korean,examples.map(\.korean)),explanation,e.spanish,stableKey:e.key)
+            case "듣기": return make(i,"음성을 듣고 뜻을 선택하세요.",e.korean,alternatives.count >= 2 ? alternatives : choices(e.korean,examples.map(\.korean)),explanation,e.spanish,stableKey:e.key)
+            case "쓰기": return make(i,"배운 표현으로 쓰세요.\n\(e.meaningLabel)",e.spanish,[],explanation,e.spanish,stableKey:e.key)
+            case "말하기": return make(i,e.spanish,e.spanish,[],explanation,e.spanish,stableKey:e.key)
             default:return nil
             }
         }
+        if let sc=scenario {
+            if skill=="읽기",let answer=sc.readingOptions.first {questions.append(make(examples.count,"\(sc.spanish)\n\n\(sc.readingQuestion)",answer,sc.readingOptions,"\(sc.spanish)\n\(sc.korean)\n정답: \(answer)",sc.spanish))}
+            if skill=="듣기",let answer=sc.listeningOptions.first {questions.append(make(examples.count,sc.listeningQuestion,answer,sc.listeningOptions,"\(sc.spanish)\n\(sc.korean)\n정답: \(answer)",sc.spanish))}
+        }
+        return questions
     }
 }
 struct CurriculumMark: Codable, Equatable { var attempts=0; var correct=false }
 struct CurriculumProgress: Codable {
     var startUnitID: String; var unitID: String; var marks:[String:CurriculumMark]=[:]; var completed:[String]=[]; var placementStrength:[String:Double]=[:]
     init(start:String, strength:[String:Double]=[:]) { startUnitID=start;unitID=start;placementStrength=strength }
-    mutating func record(_ q:Question,_ ok:Bool) { guard !completed.contains(unitID),let key=q.curriculumKey,key.hasPrefix(unitID+"/") else{return};var mark=marks[key] ?? CurriculumMark();mark.attempts+=1;mark.correct=ok;marks[key]=mark }
+    mutating func record(_ q:Question,_ ok:Bool) {guard !completed.contains(unitID) else{return};recordPractice(q,ok,unitID:unitID)}
+    mutating func recordPractice(_ q:Question,_ ok:Bool,unitID:String) {guard let key=q.curriculumKey,key.hasPrefix(unitID+"/") else{return};var mark=marks[key] ?? CurriculumMark();mark.attempts+=1;mark.correct=ok;marks[key]=mark}
     func status(_ unit:CurriculumUnit,_ skill:String)->(seen:Int,correct:Int,total:Int) {
         let keys=unit.questions(skill).compactMap(\.curriculumKey);return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.correct == true}.count,keys.count)
     }
-    func mastered(_ unit:CurriculumUnit,_ skill:String)->Bool { let s=status(unit,skill);return s.total>0 && s.seen==s.total && s.correct*4>=s.total*3 }
-    var finished:Bool { curriculumUnits.last.map{completed.contains($0.id)} ?? false }
+    func mastered(_ unit:CurriculumUnit,_ skill:String)->Bool { if completed.contains(unit.id){return true};let s=status(unit,skill);return s.total>0 && s.seen==s.total && s.correct*4>=s.total*3 }
+    var finished:Bool {guard let i=curriculumUnits.firstIndex(where:{$0.id==unitID}) else{return false};return curriculumUnits.dropFirst(i).allSatisfy{completed.contains($0.id)}}
     func mastered(_ unit:CurriculumUnit)->Bool { skills.allSatisfy{mastered(unit,$0)} }
     func nextQuestions(_ unit:CurriculumUnit,_ skill:String,limit:Int=2)->[Question] {
         let pending=unit.questions(skill).filter{marks[$0.curriculumKey ?? ""]?.correct != true}
@@ -59,11 +79,16 @@ struct CurriculumProgress: Codable {
     mutating func advanceIfReady(_ units:[CurriculumUnit])->Bool {
         guard let index=units.firstIndex(where:{$0.id==unitID}),mastered(units[index]) else{return false}
         if !completed.contains(unitID) {completed.append(unitID)}
-        if units.indices.contains(index+1) {unitID=units[index+1].id}
+        if let next=units.dropFirst(index+1).first(where:{!completed.contains($0.id)}) {unitID=next.id}
         return true
     }
 }
-let curriculumUnits:[CurriculumUnit] = Bundle.main.url(forResource:"Curriculum",withExtension:"json").flatMap{try? Data(contentsOf:$0)}.flatMap{try? JSONDecoder().decode([CurriculumUnit].self,from:$0)} ?? []
+let curriculumUnits:[CurriculumUnit] = {
+    for name in ["CurriculumExpanded","Curriculum"] {
+        if let url=Bundle.main.url(forResource:name,withExtension:"json"),let data=try? Data(contentsOf:url),let units=try? JSONDecoder().decode([CurriculumUnit].self,from:data),!units.isEmpty {return units}
+    }
+    return []
+}()
 func curriculumStart(_ level:String)->CurriculumUnit? { curriculumUnits.first{$0.level==level} ?? curriculumUnits.first }
 extension Progress {
     var currentUnit:CurriculumUnit? { guard placed else{return nil}; return curriculumUnits.first{$0.id==curriculum?.unitID} ?? curriculumStart(level) }
@@ -97,7 +122,7 @@ func curriculumMatches(_ q:Question,_ unit:CurriculumUnit)->Bool {
 private let indexedCurriculumBank = Dictionary(grouping:bank,by:{$0.level+"/"+$0.skill})
 func supplementalQuestions(_ unit:CurriculumUnit,_ skill:String,limit:Int=1)->[Question] {
     // Reservoir sampling avoids shuffling the entire large corpus each session.
-    guard limit>0 else{return []}
+    guard limit>0,unit.generated != true else{return []}
     var selected:[Question]=[];var n=0;var ids=Set<String>()
     for q in indexedCurriculumBank[unit.level+"/"+skill] ?? [] where curriculumMatches(q,unit) {
         guard ids.insert(q.id).inserted else{continue};n+=1

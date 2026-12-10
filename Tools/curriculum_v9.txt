@@ -1,0 +1,108 @@
+a1-14|A1|알파벳과 철자|h는 묵음이고 ñ은 n과 다른 글자예요. 이름을 확인할 때 ¿Cómo se escribe?와 글자 이름을 사용해요.
+letra=글자;nombre=이름;apellido=성;alfabeto=알파벳;deletrear=철자를 말하다;escribir=쓰다;mayúscula=대문자;minúscula=소문자
+¿Cómo se [escribe] tu nombre?=네 이름은 어떻게 쓰니?;Mi apellido [es] García.=제 성은 가르시아예요.;¿Puedes [deletrear] tu apellido?=네 성의 철자를 말해 줄 수 있니?;La h no se [pronuncia].=h는 발음하지 않아요.;La ñ es una [letra] distinta.=ñ은 다른 글자예요.;Escribe tu nombre con [mayúscula].=이름을 대문자로 시작해 써요.
+a1-15|A1|교실과 학습 표현|no entiendo로 이해하지 못했음을 알리고 ¿Puedes repetir?로 반복을 요청해요. más despacio는 더 천천히라는 뜻이에요.
+pregunta=질문;respuesta=답;palabra=단어;frase=문장;entender=이해하다;repetir=반복하다;despacio=천천히;significar=의미하다
+No [entiendo] esta palabra.=이 단어를 이해하지 못해요.;¿Qué [significa] esto?=이것은 무슨 뜻이에요?;¿Puedes [repetir], por favor?=다시 말해 줄 수 있어요?;Habla más [despacio], por favor.=좀 더 천천히 말해 주세요.;Tengo una [pregunta].=질문이 있어요.;¿Cómo se [dice] esto en español?=이것을 스페인어로 어떻게 말해요?
+a1-16|A1|국적과 언어|ser de는 출신, hablar는 사용하는 언어를 말해요. 국적 형용사는 보통 소문자로 쓰고 성과 수를 일치시켜요.
+país=나라;ciudad=도시;idioma=언어;español=스페인어;coreano=한국어;extranjero=외국인;México=멕시코;Argentina=아르헨티나
+¿De dónde [eres]?=너는 어디 출신이니?;Soy [de] Corea.=저는 한국 출신이에요.;Ella es [mexicana].=그녀는 멕시코 사람이에요.;Hablo dos [idiomas].=저는 두 언어를 말해요.;¿Hablas [coreano]?=한국어를 말하니?;Mis amigos son [argentinos].=제 친구들은 아르헨티나 사람들이에요.
+a1-17|A1|집과 방|hay는 처음 소개하는 존재, estar는 이미 알고 있는 대상의 위치를 나타내요. mi, tu, su로 소유를 표현해요.
+habitación=방;cocina=부엌;baño=욕실;cama=침대;ventana=창문;salón=거실;llave=열쇠;piso=아파트/층
+En mi casa [hay] dos habitaciones.=우리 집에는 방이 두 개 있어요.;La llave [está] en la mesa.=열쇠는 탁자 위에 있어요.;[Mi] habitación es pequeña.=제 방은 작아요.;¿Dónde está [tu] cocina?=네 부엌은 어디에 있어?;La ventana está [abierta].=창문이 열려 있어요.;Tenemos un [salón] grande.=우리에게는 큰 거실이 있어요.
+a1-18|A1|날씨와 옷|hace frío/calor/sol로 날씨를, está nublado로 하늘 상태를 말해요. llevar는 옷을 입고 있다는 뜻으로도 써요.
+frío=추위;calor=더위;lluvia=비;sol=햇빛;abrigo=코트;camiseta=티셔츠;zapatos=신발;paraguas=우산
+Hoy [hace] frío.=오늘은 추워요.;Está [nublado].=날씨가 흐려요.;¿Tienes un [paraguas]?=우산이 있니?;Llevo una [camiseta] azul.=저는 파란 티셔츠를 입고 있어요.;Mañana hace [calor].=내일은 더워요.;Necesito unos [zapatos] nuevos.=새 신발이 필요해요.
+a1-19|A1|약속과 가까운 미래|ir a + 부정사로 계획을 말해요. voy, vas, va, vamos를 구별하고 시간 표현과 연결해요.
+mañana=내일;esta noche=오늘 밤;fin de semana=주말;cine=영화관;visitar=방문하다;viajar=여행하다;quedar=만나기로 하다;plan=계획
+Voy [a] estudiar mañana.=저는 내일 공부할 거예요.;¿[Vas] a venir esta noche?=오늘 밤에 올 거니?;Vamos al [cine].=우리는 영화관에 가요.;¿A qué hora [quedamos]?=몇 시에 만날까요?;Ella va a [viajar] el sábado.=그녀는 토요일에 여행할 거예요.;No tengo [planes] para el domingo.=일요일에는 계획이 없어요.
+a2-05|A2|직접목적대명사|lo, la, los, las는 이미 언급한 직접목적어를 대신해요. 활용 동사 앞에 두거나 부정사 뒤에 붙일 수 있어요.
+regalo=선물;entrada=입장권;comprar=사다;encontrar=찾아내다;guardar=보관하다;llevar=가져가다;recoger=가지러 가다;perder=잃다
+¿Dónde está el regalo? No [lo] encuentro.=선물은 어디 있나요? 찾을 수 없어요.;Las entradas ya [las] tengo.=입장권은 이미 가지고 있어요.;¿La carta? [La] guardé ayer.=편지요? 어제 보관했어요.;Quiero comprar[lo].=그것을 사고 싶어요.;Los documentos, ¿[los] llevas tú?=서류는 네가 가져가니?;Voy a recoger[la] a las seis.=저는 여섯 시에 그녀를 데리러 갈 거예요.
+a2-06|A2|간접목적어와 부탁|me, te, le, nos, les는 받는 사람을 나타내요. le/les와 lo/la가 만나면 se lo/la 형태가 돼요.
+prestar=빌려주다;enviar=보내다;explicar=설명하다;devolver=돌려주다;mensaje=메시지;favor=부탁;entregar=전달하다;recado=전할 말
+¿[Me] prestas tu bolígrafo?=네 펜을 빌려줄래?;[Le] envié un mensaje a Ana.=아나에게 메시지를 보냈어요.;¿Puedes explicar[nos] la regla?=우리에게 규칙을 설명해 줄 수 있어요?;Se [lo] devolví ayer.=어제 그것을 그 사람에게 돌려줬어요.;[Les] entregaron las llaves.=그들에게 열쇠를 전달했어요.;Te voy a [contar] algo.=너에게 뭔가 이야기해 줄게.
+a2-07|A2|건강과 몸|doler는 아픈 부위가 주어예요. me duele + 단수, me duelen + 복수로 말하고 tener que/deber로 조언해요.
+cabeza=머리;garganta=목구멍;espalda=등;fiebre=열;tos=기침;médico=의사;farmacia=약국;descansar=쉬다
+Me [duele] la cabeza.=머리가 아파요.;Me [duelen] los pies.=발이 아파요.;Tengo [fiebre] desde ayer.=어제부터 열이 나요.;Debes [descansar].=너는 쉬어야 해.;¿Dónde hay una [farmacia]?=약국이 어디 있나요?;Tengo que pedir una [cita].=진료 예약을 해야 해요.
+a2-08|A2|명령과 안내|tú 긍정 명령은 habla, come, vive처럼 만들어요. 불규칙형 ven, haz, pon도 익혀요. 정중한 요청은 por favor와 함께 써요.
+abrir=열다;cerrar=닫다;poner=놓다;hacer=하다;venir=오다;seguir=따라가다;esperar=기다리다;entrada=입구
+[Abre] la ventana, por favor.=창문을 열어 줘.;[Ven] aquí un momento.=잠깐 여기 와.;[Haz] los deberes antes de cenar.=저녁 식사 전에 숙제를 해.;[Pon] la bolsa en la silla.=가방을 의자에 놓아.;[Sigue] recto hasta el puente.=다리까지 직진해.;Por favor, [espera] fuera.=밖에서 기다려 줘.
+a2-09|A2|완료형과 최근 경험|haber 현재형 + 과거분사로 현재와 연결되는 과거를 표현해요. 스페인 일부에서는 hoy와 함께 많이 쓰며 중남미에서는 단순과거도 흔해요.
+experiencia=경험;todavía=아직;ya=이미;nunca=한 번도 ~않다;alguna vez=언젠가/한 번이라도;terminar=끝내다;probar=맛보다;recibir=받다
+¿Has [probado] la paella alguna vez?=파에야를 먹어 본 적 있니?;Hoy he [terminado] el trabajo.=오늘 일을 끝냈어요.;Todavía no he [comido].=아직 밥을 먹지 않았어요.;Nunca hemos [viajado] allí.=우리는 거기에 여행한 적이 없어요.;¿Ya [has] recibido el mensaje?=벌써 메시지를 받았니?;Han [abierto] una tienda nueva.=새 가게가 문을 열었어요.
+a2-10|A2|숙소와 여행 문제|quisiera와 podría로 정중한 요구를 표현해요. 예약 조건이나 문제를 구체적으로 설명하고 대안을 요청해요.
+reserva=예약;recepción=안내 데스크;habitación doble=2인실;maleta=여행 가방;retraso=지연;avería=고장;reembolso=환불;disponible=이용 가능한
+Tengo una [reserva] a nombre de Kim.=김이라는 이름으로 예약했어요.;[Quisiera] una habitación doble.=2인실을 원합니다.;¿Podría [cambiar] de habitación?=방을 바꿀 수 있을까요?;El tren lleva veinte minutos de [retraso].=기차가 20분 지연됐어요.;Mi maleta no ha [llegado].=제 가방이 도착하지 않았어요.;¿Hay otra opción [disponible]?=다른 이용 가능한 선택지가 있나요?
+b1-04|B1|과거 이야기 구성|불완료과거로 배경을, 단순과거로 사건을 전개해요. 과거완료 había + 과거분사는 그보다 앞선 사건을 나타내요.
+suceso=사건;recuerdo=기억;de repente=갑자기;mientras=~하는 동안;entonces=그때;anécdota=일화;testigo=목격자;ocurrir=발생하다
+Mientras [caminaba], empezó a llover.=걷고 있는데 비가 내리기 시작했어요.;Cuando llegué, el tren ya había [salido].=제가 도착했을 때 기차는 이미 떠났어요.;De repente [sonó] el teléfono.=갑자기 전화벨이 울렸어요.;Antes [vivíamos] cerca del río.=예전에는 강 근처에 살았어요.;No recordaba dónde había [dejado] las llaves.=열쇠를 어디에 두었는지 기억나지 않았어요.;Al final todo [salió] bien.=결국 모든 일이 잘됐어요.
+b1-05|B1|감정과 평가의 접속법|me alegra que, me molesta que, es importante que는 다른 주어의 사건에 대한 감정과 평가를 표현하며 접속법을 취해요.
+alegría=기쁨;preocupación=걱정;molestia=불편함;orgullo=자부심;actitud=태도;esfuerzo=노력;alegrarse=기뻐하다;lamentar=유감스러워하다
+Me alegra que [estés] aquí.=네가 여기 있어서 기뻐.;Me preocupa que no [duermas] bien.=네가 잘 자지 못해서 걱정돼.;Es importante que [lleguemos] a tiempo.=우리가 제시간에 도착하는 것이 중요해요.;Lamento que no [puedas] venir.=네가 올 수 없어서 유감이야.;Me molesta que [hagan] tanto ruido.=그들이 너무 시끄러워서 짜증 나요.;Es normal que [tengas] dudas.=네가 의문을 갖는 것은 자연스러워.
+b1-06|B1|미래와 추측|단순미래는 미래 사건뿐 아니라 현재에 대한 추측에도 쓰여요. cuando로 미래의 아직 일어나지 않은 사건을 말할 때 접속법을 사용해요.
+pronóstico=예측;probabilidad=가능성;meta=목표;plazo=기한;lograr=달성하다;prever=예측하다;quizá=아마;seguramente=아마도
+Mañana [lloverá] en el norte.=내일 북부에 비가 올 거예요.;No contesta; [estará] ocupado.=답을 안 하네요. 바쁜가 봐요.;Te llamaré cuando [llegue].=도착하면 전화할게.;Dentro de un año [viviré] en otra ciudad.=1년 후 다른 도시에 살 거예요.;Seguramente [vendrán] más tarde.=아마 더 늦게 올 거예요.;Cuando [termine] el curso, buscaré trabajo.=과정이 끝나면 일을 찾을 거예요.
+b1-07|B1|관계절과 설명|que는 사물과 사람을 설명하고 quien은 사람, donde는 장소를 나타내요. 원하는 대상이 아직 정해지지 않은 관계절은 접속법을 사용할 수 있어요.
+vecino=이웃;compañero=동료;alquiler=임대료;requisito=요건;empresa=회사;perfil=프로필;puesto=직책;adecuado=적합한
+La chica [que] vive aquí es mi amiga.=여기 사는 여자는 제 친구예요.;Este es el barrio [donde] crecí.=여기가 제가 자란 동네예요.;Busco un piso que [tenga] balcón.=발코니가 있는 아파트를 찾고 있어요.;Mi colega, [quien] conoce el tema, nos ayudará.=그 주제를 아는 제 동료가 도와줄 거예요.;Necesitamos a alguien que [sepa] cocinar.=요리할 줄 아는 사람이 필요해요.;Tengo un amigo que [habla] tres idiomas.=세 언어를 말하는 친구가 있어요.
+b1-08|B1|직장과 정중한 이메일|me pongo en contacto con usted, le agradecería que 등으로 정중하게 연락하고 요청해요. 조건법으로 부탁을 부드럽게 표현해요.
+solicitud=신청;entrevista=면접;adjunto=첨부된;disponibilidad=가능 시간;confirmación=확인;atentamente=정중히;gestión=업무 처리;plazo=기한
+Me pongo en [contacto] con usted por el anuncio.=공고에 관해 연락드립니다.;Le envío el documento [adjunto].=첨부 문서를 보내드립니다.;¿Podría [confirmar] la fecha?=날짜를 확인해 주시겠습니까?;Le agradecería que me [respondiera].=답변해 주시면 감사하겠습니다.;Quedo a la espera de su [respuesta].=답변을 기다리겠습니다.;Saludos [cordiales].=안부를 전합니다.
+b1-09|B1|목적과 이유|para + 부정사는 같은 주어의 목적, para que + 접속법은 다른 주어의 목적을 나타내요. por는 원인·경로 등에도 쓰여요.
+objetivo=목표;motivo=이유;beneficio=이익;curso=강좌;ahorrar=절약하다;evitar=피하다;facilitar=용이하게 하다;mejorar=개선하다
+Estudio español [para] viajar.=여행하기 위해 스페인어를 공부해요.;Te lo explico para que lo [entiendas].=네가 이해하도록 설명할게.;Lo hice [por] necesidad.=필요해서 그 일을 했어요.;Pasamos por el [centro].=우리는 도심을 지나갔어요.;Salimos temprano para [evitar] el tráfico.=교통 체증을 피하기 위해 일찍 출발했어요.;Cierra la puerta para que no [entre] el frío.=찬바람이 들어오지 않도록 문을 닫아.
+b2-04|B2|간접화법과 시제 일치|과거의 발언을 전달할 때 문맥에 따라 현재형은 불완료과거, 미래형은 조건법 등으로 바뀌어요. 명령이나 부탁은 접속법으로 전달할 수 있어요.
+declaración=진술;afirmación=주장;aviso=공지;portavoz=대변인;declarar=선언하다;asegurar=확언하다;negar=부인하다;advertir=경고하다
+Dijo que [estaba] cansado.=그는 피곤하다고 말했어요.;Aseguró que [vendría] al día siguiente.=다음 날 오겠다고 확언했어요.;Me pidió que [cerrara] la ventana.=그는 제게 창문을 닫아 달라고 부탁했어요.;Explicó que ya había [pagado].=이미 지불했다고 설명했어요.;Negó que [hubiera] cometido el error.=그 실수를 저질렀다는 것을 부인했어요.;Nos advirtió de que [llovería].=비가 올 것이라고 우리에게 경고했어요.
+b2-05|B2|se 수동문과 비인칭|se venden casas는 복수 주어에 동사가 일치하고, se vive bien은 일반적인 사람을 나타내는 비인칭 표현이에요.
+solicitud=신청서;normativa=규정;trámite=행정 절차;empleo=고용;prohibición=금지;difundir=전파하다;tramitar=처리하다;publicar=공표하다
+Se [venden] casas en esta zona.=이 지역에서 집을 판매해요.;Aquí se [vive] bien.=여기는 살기 좋아요.;Se [publicaron] los resultados ayer.=어제 결과가 발표됐어요.;Se busca [a] los responsables.=책임자들을 찾고 있어요.;No se [permite] fumar.=흡연은 허용되지 않아요.;Se tramitarán las [solicitudes] en orden.=신청서는 순서대로 처리될 거예요.
+b2-06|B2|시제와 양태의 정교화|미래완료는 미래 시점까지 완료된 사건이나 과거 추측, 조건법은 가정·과거 추측에 쓰여요. deber de는 추측을 나타낼 수 있어요.
+hipótesis=가설;indicio=징후;suposición=추정;certeza=확신;rumor=소문;pronóstico=예측;conjetura=추측;planteamiento=문제 제기
+Para entonces habremos [acabado].=그때까지 우리는 끝마쳤을 거예요.;No está aquí; habrá [salido].=여기 없네요. 나간 모양이에요.;Eran las diez; [tendría] sueño.=열 시였으니 졸렸을 거예요.;Debe de [haber] algún error.=어떤 오류가 있는 모양이에요.;Tal vez [hayan] cambiado de opinión.=아마 그들은 생각을 바꿨을 거예요.;Puede que [llegue] mañana.=내일 도착할지도 몰라요.
+b2-07|B2|뉴스와 사회 문제|출처의 주장과 사실을 구분하고 según, se estima que, no obstante로 내용을 연결해요. 자료를 근거로 균형 있게 의견을 제시해요.
+encuesta=설문 조사;desigualdad=불평등;vivienda=주거;medida=조치;fuente=출처;dato=자료;estimación=추정치;alcance=범위
+[Según] la encuesta, el empleo ha mejorado.=설문에 따르면 고용이 개선됐어요.;Se estima que la cifra [aumentará].=그 수치가 증가할 것으로 추정돼요.;No obstante, faltan [datos] fiables.=그렇지만 신뢰할 만한 자료가 부족해요.;La medida pretende [reducir] la desigualdad.=그 조치는 불평등을 줄이는 것을 목표로 해요.;Conviene distinguir los hechos [de] las opiniones.=사실과 의견을 구분하는 것이 좋아요.;No todas las fuentes [coinciden].=모든 출처가 일치하는 것은 아니에요.
+b2-08|B2|협상과 타협|조건을 명시하고 대안을 제시해요. siempre que와 a condición de que는 조건을 나타내며 접속법과 함께 쓰여요.
+acuerdo=합의;contrapartida=반대급부;concesión=양보;propuesta=제안;presupuesto=예산;negociar=협상하다;ceder=양보하다;consenso=합의
+Aceptaremos siempre que [respeten] el plazo.=기한을 지킨다는 조건으로 수락하겠습니다.;Podríamos [revisar] el presupuesto.=예산을 재검토할 수도 있습니다.;No descartamos [ninguna] alternativa.=어떤 대안도 배제하지 않습니다.;A condición de que [haya] garantías, firmaremos.=보장이 있다는 조건으로 서명하겠습니다.;Hemos llegado a un [acuerdo].=합의에 도달했습니다.;Busquemos una solución que [beneficie] a todos.=모두에게 이로운 해결책을 찾아봅시다.
+b2-09|B2|가정과 아쉬움|ojalá + 현재/불완료/과거완료 접속법으로 희망과 비현실적 소망·후회를 표현해요. como si 뒤에는 불완료 또는 과거완료 접속법이 와요.
+pena=아쉬움;remordimiento=후회;deseo=소망;posibilidad=가능성;alternativa=대안;consecuencia=결과;arrepentirse=후회하다;fingir=~인 척하다
+Ojalá [venga] mañana.=내일 그가 오면 좋겠어요.;Ojalá [tuviera] más tiempo.=시간이 더 많으면 좋겠어요.;Ojalá hubiera [estudiado] más.=더 공부했더라면 좋았을 텐데요.;Habla como si lo [supiera] todo.=모든 것을 아는 것처럼 말해요.;Si hubiera avisado, habríamos [esperado].=그가 알려줬다면 우리는 기다렸을 거예요.;Es una pena que no [hayamos] podido ir.=우리가 가지 못해서 아쉬워요.
+c1-04|C1|담화 연결과 문단 구조|a este respecto, en lo que respecta a, por consiguiente 등으로 주제를 전환하고 논리를 연결해요. 연결 표현은 논리 관계에 맞춰 선택해요.
+coherencia=일관성;cohesión=응집성;planteamiento=논점;conclusión=결론;premisa=전제;inciso=삽입 설명;secuencia=순서;reformular=다시 표현하다
+En lo que respecta [a] los costes, faltan datos.=비용에 관해서는 자료가 부족합니다.;A este [respecto], conviene precisar dos aspectos.=이와 관련하여 두 가지를 명확히 할 필요가 있습니다.;Dicho de otro [modo], la hipótesis no se sostiene.=달리 말하면 가설은 성립하지 않습니다.;Por [consiguiente], revisaremos el procedimiento.=따라서 절차를 재검토하겠습니다.;Ahora [bien], eso no implica que sea inviable.=다만 그것이 실행 불가능하다는 뜻은 아닙니다.;En [suma], hace falta una evaluación independiente.=요컨대 독립적인 평가가 필요합니다.
+c1-05|C1|격식과 완곡한 반대|no deja de ser, cabría preguntarse, hasta qué punto 등은 단정하지 않고 문제를 제기하는 표현이에요. 상대의 체면을 고려해요.
+reticencia=주저함;discrepancia=불일치;reparo=이의;salvedad=단서;prudencia=신중함;pertinente=적절한;cuestionable=의문스러운;discrepar=의견이 다르다
+Cabría [preguntarse] si la medida es suficiente.=그 조치가 충분한지 물어볼 만합니다.;No deja de [ser] una opción arriesgada.=여전히 위험한 선택이라는 점은 부인할 수 없습니다.;Tengo ciertas [reservas] al respecto.=그 점에 대해 다소 유보적인 입장입니다.;No comparto del [todo] esa interpretación.=그 해석에 전적으로 동의하지는 않습니다.;Habría que precisar hasta qué [punto] es viable.=어느 정도 실현 가능한지 명확히 해야 합니다.;Con todo, la propuesta merece [consideración].=그럼에도 제안은 검토할 가치가 있습니다.
+c1-06|C1|복합 관계절과 전치사|el cual, cuyo, lo que를 사용해 긴 문장을 명확하게 연결해요. cuyo는 뒤에 오는 소유 대상과 성·수 일치해요.
+antecedente=선행사;referencia=참조;vínculo=연결;cláusula=절;atributo=속성;dependencia=의존성;consiguiente=그에 따른;subyacente=기저에 있는
+El informe, [cuyas] conclusiones son provisionales, se publicó ayer.=결론이 잠정적인 그 보고서는 어제 발표됐습니다.;Es un asunto sobre el [cual] conviene reflexionar.=숙고할 만한 사안입니다.;No aclaró el motivo por el [que] se marchó.=떠난 이유를 명확히 밝히지 않았습니다.;[Lo] que preocupa es la falta de pruebas.=우려되는 것은 증거 부족입니다.;La institución con la [que] colaboramos es pública.=우리가 협력하는 기관은 공공기관입니다.;Se trata de un principio [cuyo] alcance es limitado.=적용 범위가 제한적인 원칙입니다.
+c1-07|C1|전문 보고서와 명사화|동사 표현을 명사화하여 보고서의 정보 밀도를 높일 수 있어요. 단, 불필요한 명사화는 문장을 무겁게 만들므로 명확성과 균형을 고려해요.
+implementación=구현;viabilidad=실현 가능성;cumplimiento=이행;deficiencia=결함;inferencia=추론;evaluación=평가;incidencia=발생/영향;subsiguiente=후속의
+La [implementación] del plan exige recursos adicionales.=계획을 시행하려면 추가 자원이 필요합니다.;Se detectaron deficiencias [en] el procedimiento.=절차에서 결함이 발견됐습니다.;El cumplimiento [de] los requisitos es obligatorio.=요건 준수는 의무입니다.;Los resultados no permiten [inferir] causalidad.=결과만으로 인과관계를 추론할 수 없습니다.;La evaluación de la [viabilidad] sigue pendiente.=실현 가능성 평가는 아직 진행되지 않았습니다.;Se recomienda una revisión [exhaustiva].=철저한 검토가 권고됩니다.
+c1-08|C1|지역별 스페인어와 격식|스페인어는 지역마다 어휘·발음·대명사가 달라요. vos와 ustedes 등은 지역별 규범을 이해하고 맥락에 맞게 사용해요.
+voseo=vos 사용;tuteo=tú 사용;ordenador=컴퓨터(스페인);computadora=컴퓨터(중남미 등);móvil=휴대전화;celular=휴대전화(중남미 등);autobús=버스;colectivo=버스(일부 중남미)
+¿Vos [tenés] un minuto?=잠깐 시간 있어? (리오플라텐세식);¿Ustedes [quieren] pasar?=여러분 들어오시겠어요?;En España suele decirse [ordenador].=스페인에서는 흔히 ordenador라고 해요.;En muchos países se usa [celular].=많은 나라에서 휴대전화를 celular라고 해요.;¿[Podés] ayudarme?=도와줄 수 있어? (voseo);No todas las variedades [emplean] las mismas formas.=모든 지역 변이가 같은 형태를 쓰는 것은 아닙니다.
+c1-09|C1|문학과 함축 읽기|비유, 서술자의 관점, 생략과 암시를 구분해요. 말 그대로의 의미와 문맥에서 추론한 의미가 다를 수 있어요.
+metáfora=은유;ironía=반어;alusión=암시;desenlace=결말;voz narrativa=서술 목소리;ambigüedad=모호성;evocar=환기하다;subtexto=이면의 의미
+El silencio del personaje [sugiere] incertidumbre.=인물의 침묵은 불확실성을 암시합니다.;La lluvia funciona como [metáfora] de la tristeza.=비는 슬픔의 은유로 작용합니다.;El narrador no resulta del todo [fiable].=서술자는 완전히 신뢰할 만하지는 않습니다.;La frase admite más de una [interpretación].=그 문장은 둘 이상의 해석을 허용합니다.;El desenlace deja varias cuestiones [abiertas].=결말은 여러 문제를 열린 채로 남깁니다.;El autor recurre [a] la ironía para criticar la situación.=작가는 상황을 비판하기 위해 반어를 활용합니다.
+c2-04|C2|관용어의 사용역과 다의어|관용어는 지역과 격식에 맞춰 사용해요. dar en el clavo와 irse por las ramas처럼 대화 목적에 맞는 의미를 익혀요.
+clavo=못;rama=가지;tino=판단력;desatino=잘못된 판단;rebuscado=지나치게 꾸민;coloquial=구어적인;polivalente=다의적인;matización=세부 조정
+Diste en el [clavo] con esa observación.=그 지적은 핵심을 정확히 짚었어.;No te vayas por las [ramas].=본론에서 벗어나지 마.;La noticia nos dejó de [piedra].=그 소식에 우리는 몹시 놀랐어요.;No hay que echar más leña al [fuego].=상황을 더 악화시켜서는 안 됩니다.;Se tomó la crítica al pie de la [letra].=그는 비판을 문자 그대로 받아들였어요.;Conviene evitar giros demasiado [rebuscados].=지나치게 꾸민 표현은 피하는 것이 좋습니다.
+c2-05|C2|반어와 화용적 함의|화자의 의도는 문장 자체뿐 아니라 상황·강세·대조에서 드러나요. 반어는 친밀도에 따라 무례하게 받아들여질 수 있어요.
+implicatura=함축;intención=의도;presuposición=전제;doble sentido=중의적 의미;sarcasmo=빈정거림;cortesía=예의;interpretar=해석하다;insinuar=넌지시 암시하다
+¡[Menudo] favor me has hecho!=정말 큰 도움을 줬군! (피해를 입은 뒤 반어적으로);No es precisamente un [ejemplo] de puntualidad.=시간을 잘 지키는 본보기라고 할 수는 없어요.;La pregunta presupone que ya [conocíamos] los hechos.=그 질문은 우리가 이미 사실을 알았다는 전제를 담습니다.;No todos captaron el doble [sentido].=모두가 중의적 의미를 알아챈 것은 아닙니다.;Su elogio encubría una [crítica].=그의 칭찬에는 비판이 숨어 있었습니다.;No conviene confundir la ironía [con] la agresión.=반어와 공격을 혼동하지 않는 것이 좋습니다.
+c2-06|C2|논쟁과 논리적 오류|반론은 전제와 근거를 분리하고 반례를 제시해요. 인과성과 상관성, 필요조건과 충분조건을 구분하는 표현을 익혀요.
+falacia=논리적 오류;correlación=상관관계;causalidad=인과관계;contraejemplo=반례;premisa=전제;disyuntiva=양자택일;sesgo=편향;refutación=반박
+La correlación no [entraña] necesariamente causalidad.=상관관계가 반드시 인과관계를 뜻하는 것은 아닙니다.;Basta un [contraejemplo] para refutar una afirmación universal.=보편 명제를 반박하려면 반례 하나로 충분합니다.;El argumento incurre [en] una falsa disyuntiva.=그 논거는 거짓 양자택일의 오류를 범합니다.;La condición es necesaria, pero no [suficiente].=그 조건은 필요하지만 충분하지 않습니다.;La conclusión no se [desprende] de las premisas.=결론은 전제들로부터 도출되지 않습니다.;La objeción pone de [relieve] un sesgo de selección.=그 이의는 선택 편향을 드러냅니다.
+c2-07|C2|문체 전환과 편집|같은 내용을 독자와 목적에 맞게 학술체·언론체·일상체로 재구성해요. 군더더기를 줄이고 핵심 정보를 보존해요.
+registro=사용역;destinatario=수신자;concisión=간결성;redundancia=중복;paráfrasis=바꾸어 쓰기;enunciado=발화/문장;reformular=다시 표현하다;depurar=다듬다
+El enunciado puede [reformularse] sin alterar su sentido.=문장의 의미를 바꾸지 않고 다시 표현할 수 있습니다.;Conviene prescindir [de] los tecnicismos innecesarios.=불필요한 전문용어를 피하는 것이 좋습니다.;La versión divulgativa exige mayor [claridad].=대중용 버전에는 더 높은 명료성이 필요합니다.;La revisión debe preservar los [matices] del original.=수정은 원문의 뉘앙스를 보존해야 합니다.;No confundamos concisión [con] falta de precisión.=간결함과 부정확함을 혼동하지 맙시다.;El tono se ajusta [al] destinatario.=어조는 수신자에 맞춰 조정됩니다.
+c2-08|C2|다중 출처 종합과 중재|서로 다른 자료의 주장·근거·한계를 비교하고 제삼자가 이해하기 쉽게 전달해요. 중재는 직역보다 정보의 정확한 재구성이 중요해요.
+convergencia=수렴;divergencia=차이;discrepancia=불일치;corroborar=입증하다;ponderar=저울질하다;sesgo=편향;salvedad=단서;consenso=합의
+Ambas fuentes [coinciden] en lo esencial.=두 출처는 핵심 내용에서 일치합니다.;No obstante, discrepan [en] cuanto a las causas.=그러나 원인에 관해서는 의견이 다릅니다.;No hay pruebas que [corroboren] esa versión.=그 설명을 입증하는 증거는 없습니다.;Cabe [ponderar] los argumentos de ambas partes.=양측의 논거를 비교 검토할 만합니다.;La síntesis omite una [salvedad] importante.=종합 내용은 중요한 단서를 빠뜨렸습니다.;Hay que adaptar la explicación [al] público destinatario.=설명을 대상 청중에 맞게 조정해야 합니다.
+c2-09|C2|유창한 상호작용과 정교한 의미|대화에서 발언권을 조절하고 오해를 바로잡고, 상대의 논점을 재진술해요. 자연스러움은 단순히 어려운 단어의 사용이 아니에요.
+turno=발언 순서;malentendido=오해;interlocutor=대화 상대;reformulación=재진술;aclaración=해명;interrumpir=끼어들다;puntualizar=명확히 하다;retomar=다시 시작하다
+Si me [permite], quisiera puntualizar algo.=괜찮으시다면 한 가지 명확히 하고 싶습니다.;Si le he entendido [bien], propone aplazar la decisión.=제가 잘 이해했다면 결정을 미루자는 제안이군요.;No era eso lo que quería dar a [entender].=제가 전달하려던 뜻은 그것이 아니었습니다.;Volviendo [a] lo que decíamos, falta un dato.=앞서 말하던 것으로 돌아가면 자료 하나가 부족합니다.;Déjeme [reformular] la pregunta.=질문을 다시 표현해 보겠습니다.;Estamos de acuerdo en el fondo, aunque [discrepemos] en los detalles.=세부에서 의견이 다르더라도 근본적으로는 동의합니다.

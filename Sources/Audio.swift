@@ -69,6 +69,19 @@ struct StudioButtonStyle: ButtonStyle {
     private let synth = AVSpeechSynthesizer()
     private let owner = UUID()
     private var recorder: AVAudioRecorder?
+    private var liveEngine: AVAudioEngine?
+    private var liveCapture: LiveAudioCapture?
+    private var liveInput: AsyncStream<AnalyzerInput>.Continuation?
+    private var liveResults: Task<Void,Never>?
+    private var liveFinish: Task<Void,Never>?
+    private var liveFinal = ""
+    private var liveFailed = false
+    private var cachedLocale: Locale?
+    @Published private(set) var liveText = ""
+    private func closeLiveInput() {
+        if let engine = liveEngine { engine.stop(); engine.inputNode.removeTap(onBus:0) }
+        liveEngine=nil; liveCapture?.close();liveCapture=nil;liveInput?.finish();liveInput=nil
+    }
     private var player: AVAudioPlayer?
     private var timer: Task<Void,Never>?
     private var work: Task<Void,Never>?
@@ -109,7 +122,7 @@ struct StudioButtonStyle: ButtonStyle {
         guard activeUtterance === utterance else {return};activeUtterance=nil;speaking=false;let completion=speechCompletion;speechCompletion=nil;if success {completion?()}else{status="음성 재생 중단 · 다시 시작해 주세요."}
     }
     func stop() {
-        generation=UUID();timer?.cancel();timer=nil;work?.cancel();work=nil;analysisTimeout?.cancel();analysisTimeout=nil;fallbackTimeout?.cancel();fallbackTimeout=nil;fallbackTask?.cancel();fallbackTask=nil;fallbackRecognizer=nil
+        generation=UUID();closeLiveInput();liveResults?.cancel();liveResults=nil;liveFinish?.cancel();liveFinish=nil;liveText="";liveFinal="";liveFailed=false;timer?.cancel();timer=nil;work?.cancel();work=nil;analysisTimeout?.cancel();analysisTimeout=nil;fallbackTimeout?.cancel();fallbackTimeout=nil;fallbackTask?.cancel();fallbackTask=nil;fallbackRecognizer=nil
         if let analyzer {Task {await analyzer.cancelAndFinishNow()}};analyzer=nil
         recorder?.stop();recorder=nil;player?.stop();player=nil
         recording=false;preparing=false;finishing=false;inputLevel=0
@@ -120,45 +133,120 @@ struct StudioButtonStyle: ButtonStyle {
         discardClip();status="마이크 준비 중…";preparing=true;let token=generation
         AVAudioApplication.requestRecordPermission {allowed in DispatchQueue.main.async {
             guard self.generation==token else{return};guard allowed else{self.stop();self.status="마이크 권한 거부 · 설정에서 Espanol 마이크를 허용하세요.";return}
-            do {
-                try MediaAudio.shared.capture(self.owner)
-                let url=FileManager.default.temporaryDirectory.appendingPathComponent("espanol-voice-\(UUID()).wav")
-                self.clip=url
-                let rec=try AVAudioRecorder(url:url,settings:[AVFormatIDKey:kAudioFormatLinearPCM,AVSampleRateKey:16000,AVNumberOfChannelsKey:1,AVLinearPCMBitDepthKey:16])
-                rec.isMeteringEnabled=true;self.recorder=rec
-                guard rec.prepareToRecord(),rec.record() else{throw CocoaError(.fileWriteUnknown)}
-                self.recording=true;self.preparing=false;self.status="듣고 있습니다. 스페인어로 말하세요."
-                self.timer=Task { @MainActor in
-                    var heard=false;var lastSound=0.0;var elapsed=0.0;var consecutive=0;var floor = -60.0
-                    while !Task.isCancelled,self.generation==token,self.recording {
-                        try? await Task.sleep(for:.milliseconds(100));guard !Task.isCancelled,self.generation==token,self.recording else{return}
-                        rec.updateMeters();let db=Double(rec.averagePower(forChannel:0));elapsed+=0.1;self.seconds=elapsed;self.inputLevel=max(0,min(1,(db+60)/60))
-                        // Estimate the noise floor conservatively; require multiple speech-like frames.
-                        if !heard && db < -35 {floor=max(-65,min(-42,0.90*floor+0.10*db))}
-                        let threshold=max(-49,min(-32,floor+12))
-                        if db>threshold {consecutive+=1;if consecutive>=2{heard=true;lastSound=elapsed}}else{consecutive=0}
-                        if autoEnd && !heard && elapsed>=12 {self.stop();self.status="음성이 감지되지 않았어요. 마이크를 눌러 다시 말해 주세요.";return}
-                        if elapsed>=45 || (autoEnd && heard && elapsed>1.0 && elapsed-lastSound>=1.8) {self.finish();return}
-                    }
-                }
-            }catch{self.stop();self.status="녹음 실패: \(error.localizedDescription)"}
+            self.work=Task { @MainActor in
+                do {try await self.startLive(token:token,autoEnd:autoEnd)}
+                catch {guard !Task.isCancelled,self.generation==token else{return};self.closeLiveInput();self.liveResults?.cancel();self.liveResults=nil;if let a=self.analyzer {await a.cancelAndFinishNow()};guard self.generation==token else{return};self.analyzer=nil;if let clip=self.clip{try? FileManager.default.removeItem(at:clip);self.clip=nil};self.startRecorded(token:token,autoEnd:autoEnd)}
+            }
         }}
     }
-    func finish(){guard recording else{return};timer?.cancel();timer=nil;recorder?.stop();recorder=nil;recording=false;inputLevel=0;MediaAudio.shared.release(owner);hasClip=clip != nil;retryRecognition()}
+    private func startLive(token:UUID,autoEnd:Bool) async throws {
+        let module=try await transcriber(progressive:true)
+        guard let format=await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith:[module]) else{throw SpeechFailure.unsupported}
+        let a=SpeechAnalyzer(modules:[module],options:.init(priority:.userInitiated,modelRetention:.lingering));analyzer=a
+        try await a.prepareToAnalyze(in:format)
+        try Task.checkCancellation();guard generation==token else{throw CancellationError()}
+        let pair=AsyncStream<AnalyzerInput>.makeStream();liveInput=pair.continuation
+        liveResults=Task { @MainActor in
+            do {
+                for try await result in module.results {
+                    guard !Task.isCancelled,generation==token else{return}
+                    let value=String(result.text.characters)
+                    if result.isFinal {liveFinal=joinedSpeech(liveFinal,value);liveText=liveFinal}
+                    else {liveText=joinedSpeech(liveFinal,value)}
+                }
+            }catch{if generation==token && !Task.isCancelled {liveFailed=true}}
+        }
+        try await a.start(inputSequence:pair.stream)
+        try Task.checkCancellation();guard generation==token else{throw CancellationError()}
+        try MediaAudio.shared.capture(owner)
+        let engine=AVAudioEngine(),node=engine.inputNode,source=node.outputFormat(forBus:0)
+        guard source.sampleRate>0,source.channelCount>0 else{throw SpeechFailure.unsupported}
+        let url=FileManager.default.temporaryDirectory.appendingPathComponent("espanol-voice-\(UUID()).caf")
+        clip=url
+        let capture=try LiveAudioCapture(source:source,target:format,url:url,continuation:pair.continuation)
+        liveCapture=capture
+        node.installTap(onBus:0,bufferSize:1024,format:source){buffer,_ in capture.accept(buffer)}
+        liveEngine=engine;engine.prepare();try engine.start()
+        recording=true;preparing=false;status="실시간 스페인어 인식 중";work=nil
+        monitor(token:token,autoEnd:autoEnd,level:{capture.level})
+    }
+    private func startRecorded(token:UUID,autoEnd:Bool) {
+        do {
+            try MediaAudio.shared.capture(owner)
+            let url=FileManager.default.temporaryDirectory.appendingPathComponent("espanol-voice-\(UUID()).wav")
+            clip=url
+            let rec=try AVAudioRecorder(url:url,settings:[AVFormatIDKey:kAudioFormatLinearPCM,AVSampleRateKey:16000,AVNumberOfChannelsKey:1,AVLinearPCMBitDepthKey:16])
+            rec.isMeteringEnabled=true;recorder=rec
+            guard rec.prepareToRecord(),rec.record() else{throw CocoaError(.fileWriteUnknown)}
+            recording=true;preparing=false;work=nil;status="듣고 있어요 · 녹음 후 인식 모드"
+            monitor(token:token,autoEnd:autoEnd,level:{rec.updateMeters();return Double(rec.averagePower(forChannel:0))})
+        }catch{stop();status="녹음 실패: \(error.localizedDescription)"}
+    }
+    private func monitor(token:UUID,autoEnd:Bool,level:@escaping ()->Double) {
+        timer=Task { @MainActor in
+            var endpoint=VoiceEndpoint()
+            let began=ProcessInfo.processInfo.systemUptime
+            while !Task.isCancelled,generation==token,recording {
+                try? await Task.sleep(for:.milliseconds(100));guard !Task.isCancelled,generation==token,recording else{return}
+                let db=level(),elapsed=ProcessInfo.processInfo.systemUptime-began;seconds=elapsed;inputLevel=max(0,min(1,(db+60)/60))
+                switch endpoint.update(db:db,elapsed:elapsed,partial:liveText,autoEnd:autoEnd){
+                case .keepListening:break
+                case .noSpeech:stop();status="음성이 감지되지 않았어요. 마이크를 눌러 다시 말해 주세요.";return
+                case .finish:finish();return
+                }
+            }
+        }
+    }
+    func finish(){
+        guard recording else{return};timer?.cancel();timer=nil
+        let live=liveEngine != nil
+        recorder?.stop();recorder=nil;closeLiveInput();recording=false;inputLevel=0;MediaAudio.shared.release(owner);hasClip=clip != nil
+        guard live,let a=analyzer else{retryRecognition();return}
+        finishing=true;status="문장 마무리 중…";let token=generation
+        liveFinish=Task { @MainActor in
+            do {try await a.finalizeAndFinishThroughEndOfInput();await liveResults?.value
+                guard !Task.isCancelled,generation==token,finishing else{return}
+                if liveFailed || liveFinal.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {finishLiveFallback(token);return}
+                completeLive(token,output:liveFinal)
+            }catch{guard !Task.isCancelled,generation==token,finishing else{return};finishLiveFallback(token)}
+        }
+        analysisTimeout=Task { @MainActor in
+            try? await Task.sleep(for:.seconds(4));guard !Task.isCancelled,generation==token,finishing else{return}
+            // Never auto-send a provisional phrase: recover from the saved recording.
+            finishLiveFallback(token)
+        }
+    }
+    private func finishLiveFallback(_ token:UUID){
+        guard generation==token,finishing else{return};finishing=false;retryRecognition()
+    }
+    private func completeLive(_ token:UUID,output:String){
+        guard generation==token,finishing else{return};analysisTimeout?.cancel();analysisTimeout=nil;liveResults=nil;liveFinish=nil;analyzer=nil
+        transcript=output.trimmingCharacters(in:.whitespacesAndNewlines);liveText="";finishing=false;status="인식 완료";completedRecording+=1
+    }
     func playClip(){guard !capturing,let clip,hasClip else{return};stop();do{try MediaAudio.shared.playback();player=try AVAudioPlayer(contentsOf:clip);player?.play()}catch{status="녹음 재생 실패: \(error.localizedDescription)"}}
-    private func transcriber() async throws -> SpeechTranscriber {
+    private func transcriber(progressive:Bool=false) async throws -> SpeechTranscriber {
         guard SpeechTranscriber.isAvailable else{throw SpeechFailure.unsupported}
-        let spain=await SpeechTranscriber.supportedLocale(equivalentTo:Locale(identifier:"es-ES"))
-        let mexico=await SpeechTranscriber.supportedLocale(equivalentTo:Locale(identifier:"es-MX"))
-        guard let locale=spain ?? mexico else{throw SpeechFailure.unsupported}
-        let module=SpeechTranscriber(locale:locale,preset:.transcription)
-        if let download=try await AssetInventory.assetInstallationRequest(supporting:[module]) {status="스페인어 음성 모델 다운로드 중 · Wi-Fi 필요";try await download.downloadAndInstall()}
+        let locale:Locale
+        if let cachedLocale {locale=cachedLocale} else {
+            let spain=await SpeechTranscriber.supportedLocale(equivalentTo:Locale(identifier:"es-ES"))
+            let mexico=await SpeechTranscriber.supportedLocale(equivalentTo:Locale(identifier:"es-MX"))
+            guard let found=spain ?? mexico else{throw SpeechFailure.unsupported};locale=found
+        }
+        let module=SpeechTranscriber(locale:locale,preset:progressive ? .progressiveTranscription:.transcription)
+        if cachedLocale==nil,let download=try await AssetInventory.assetInstallationRequest(supporting:[module]) {status="스페인어 음성 모델 다운로드 중 · Wi-Fi 필요";try await download.downloadAndInstall()}
+        cachedLocale=locale
         try Task.checkCancellation();return module
     }
     func prepareRecognition(){
         guard !capturing else{return};stop();preparing=true;status="스페인어 음성 모델 확인 중…";let token=generation
         work=Task { @MainActor in
-            do {_ = try await transcriber();guard generation==token else{return};preparing=false;work=nil;status="스페인어 음성 인식 준비 완료"}
+            do {
+                let module=try await transcriber(progressive:true)
+                guard !Task.isCancelled,generation==token else{return}
+                let a=SpeechAnalyzer(modules:[module],options:.init(priority:.userInitiated,modelRetention:.lingering));analyzer=a
+                let format=await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith:[module]);try await a.prepareToAnalyze(in:format);await a.cancelAndFinishNow()
+                guard !Task.isCancelled,generation==token else{return};analyzer=nil;preparing=false;work=nil;status="스페인어 음성 인식 준비 완료"
+            }
             catch {guard generation==token else{return};preparing=false;work=nil;status="음성 모델 준비 실패: \(error.localizedDescription)"}
         }
     }
@@ -171,7 +259,7 @@ struct StudioButtonStyle: ButtonStyle {
                 let file=try AVAudioFile(forReading:clip);guard file.length>0 else{throw SpeechFailure.empty}
                 let analyzer=SpeechAnalyzer(modules:[transcriber]);self.analyzer=analyzer
                 self.analysisTimeout=Task { @MainActor in
-                    try? await Task.sleep(for:.seconds(30))
+                    try? await Task.sleep(for:.seconds(12))
                     guard !Task.isCancelled,self.generation==token,self.finishing else{return}
                     self.stop();self.finishing=true
                     self.legacyRecognition(clip,token:self.generation,reason:"기본 음성 인식 시간 초과")
@@ -192,7 +280,7 @@ struct StudioButtonStyle: ButtonStyle {
     private func legacyRecognition(_ url:URL, token:UUID, reason:String) {
         status="기본 음성 인식 실패 · 대체 오프라인 인식 확인 중…"
         fallbackTimeout=Task { @MainActor in
-            try? await Task.sleep(for:.seconds(30))
+            try? await Task.sleep(for:.seconds(12))
             guard !Task.isCancelled,generation==token,finishing else{return}
             stop();status="음성 인식 시간 초과 · 내 녹음 듣기 또는 다시 인식"
         }
@@ -224,3 +312,46 @@ struct StudioButtonStyle: ButtonStyle {
 
 }
 private enum SpeechFailure: LocalizedError {case unsupported,empty;var errorDescription:String?{switch self{case .unsupported:return "지원되는 스페인어 음성 모델이 없습니다.";case .empty:return "녹음 파일이 비어 있습니다."}}}
+
+// Audio tap owns its converter and file. Only the meter crosses threads.
+private final class LiveAudioCapture: @unchecked Sendable {
+    private var file:AVAudioFile?
+    private let converter:AVAudioConverter?
+    private let target:AVAudioFormat
+    private let continuation:AsyncStream<AnalyzerInput>.Continuation
+    private let lock=NSLock();private var db = -70.0
+    var level:Double {lock.lock();defer{lock.unlock()};return db}
+    init(source:AVAudioFormat,target:AVAudioFormat,url:URL,continuation:AsyncStream<AnalyzerInput>.Continuation)throws {
+        self.target=target;self.continuation=continuation
+        file=try AVAudioFile(forWriting:url,settings:source.settings,commonFormat:source.commonFormat,interleaved:source.isInterleaved)
+        converter=source==target ? nil:AVAudioConverter(from:source,to:target)
+        if source != target && converter==nil {throw SpeechFailure.unsupported}
+    }
+    func close(){lock.lock();file=nil;lock.unlock()}
+    func accept(_ buffer:AVAudioPCMBuffer){
+        lock.lock();try? file?.write(from:buffer);lock.unlock()
+        if let samples=buffer.floatChannelData?[0],buffer.frameLength>0 {
+            var sum:Double=0;for i in 0..<Int(buffer.frameLength){let v=Double(samples[i]);sum+=v*v}
+            let power=10*log10(max(1e-12,sum/Double(buffer.frameLength)));lock.lock();db=power;lock.unlock()
+        }
+        // Always copy; the audio engine may reuse its buffer after the tap returns.
+        let count=AVAudioFrameCount(ceil(Double(buffer.frameLength)*target.sampleRate/buffer.format.sampleRate))+64
+        guard let out=AVAudioPCMBuffer(pcmFormat:target,frameCapacity:count) else{return}
+        if let converter {
+            var supplied=false;var error:NSError?
+            let result=converter.convert(to:out,error:&error){_,status in
+                if supplied {status.pointee = .noDataNow;return nil};supplied=true;status.pointee = .haveData;return buffer
+            }
+            guard result != .error,error==nil,out.frameLength>0 else{return}
+        }else{
+            out.frameLength=buffer.frameLength
+            let src=UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList),dst=UnsafeMutableAudioBufferListPointer(out.mutableAudioBufferList)
+            for i in 0..<min(src.count,dst.count){if let a=src[i].mData,let b=dst[i].mData{memcpy(b,a,Int(min(src[i].mDataByteSize,dst[i].mDataByteSize)))}}
+        }
+        continuation.yield(AnalyzerInput(buffer:out))
+    }
+}
+
+private func joinedSpeech(_ a:String,_ b:String)->String {
+    [a,b].map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}.filter{!$0.isEmpty}.joined(separator:" ")
+}

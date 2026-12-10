@@ -3,7 +3,7 @@ import pathlib, subprocess, tempfile
 root=pathlib.Path(__file__).resolve().parents[1]
 a=(root/'Sources/App.swift').read_text();s=(root/'Sources/Studio.swift').read_text();r=(root/'Sources/References.swift').read_text()
 c=(root/'Sources/Curriculum.swift').read_text()
-parts=[a[a.index('struct Question:'):a.index('let ink =')],a[a.index('struct Session:'):a.index('struct Quiz:')],s[s.index('enum StudioMode:'):s.index('import UIKit')],r[r.index('extension Question {'):r.index('struct SoundPreferences:')],a[a.index('func normalize('):a.index('@MainActor final class Store:')],(root/'Sources/Content.swift').read_text().split('let bonus =')[0], 'let bank: [Question] = []', c, (root/'Sources/Placement.swift').read_text(), (root/'Sources/TutorResponse.swift').read_text()]
+parts=[a[a.index('struct Question:'):a.index('let ink =')],a[a.index('struct Session:'):a.index('struct Quiz:')],s[s.index('enum StudioMode:'):s.index('import UIKit')],r[r.index('extension Question {'):r.index('struct SoundPreferences:')],a[a.index('func normalize('):a.index('@MainActor final class Store:')],(root/'Sources/Content.swift').read_text().split('let bonus =')[0], 'let bank: [Question] = []', c, (root/'Sources/Placement.swift').read_text(), (root/'Sources/TutorResponse.swift').read_text(), (root/'Sources/VocabularyBook.swift').read_text().split('struct VocabularyBook:View')[0].replace('import SwiftUI',''), (root/'Sources/VoiceEndpoint.swift').read_text()]
 checks=r'''
 let legacy = """
 {"level":"B1","placed":true,"xp":50,"coins":10,"reviews":[],"correct":{},"attempts":{},"days":{},"unlocked":false}
@@ -21,16 +21,16 @@ let verb=Question(level:"A1",skill:"문법",prompt:"hablar · 현재 직설법 �
 precondition(verb.answerAudio=="hablo" && verb.questionAudio==nil)
 print("Legacy migration, checkpoint and chat round-trip, attribution and audio selection: PASS")
 let units=try JSONDecoder().decode([CurriculumUnit].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1])))
-precondition(units.count==29 && units.first?.id=="a1-01")
+precondition(units.count==65 && units.first?.id=="a1-01")
 let all=units.flatMap{u in skills.flatMap{u.questions($0)}}
-precondition(all.count==696 && Set(all.map(\.id)).count==all.count)
+precondition(all.count==2506 && Set(all.map(\.id)).count==all.count)
 for q in all {precondition(!q.answer.isEmpty && q.answerAudio != nil);if !q.options.isEmpty{precondition(q.options.contains(q.answer) && q.options.count>=3 && Set(q.options.map(normalize)).count==q.options.count)}}
 let unit=units[0];var plan=CurriculumProgress(start:unit.id,strength:["단어":0.1,"문법":0.8])
 precondition(plan.priority(unit,"단어")<plan.priority(unit,"문법"))
 precondition(!plan.advanceIfReady(units))
 for skill in skills {let questions=unit.questions(skill);for (i,q) in questions.enumerated(){plan.record(q,i<2)}}
 precondition(!plan.mastered(unit) && !plan.advanceIfReady(units))
-for skill in skills {let questions=unit.questions(skill);let retry=plan.nextQuestions(unit,skill);precondition(retry.count==2 && retry.allSatisfy{plan.marks[$0.id]?.correct==false});plan.record(questions[2],true)}
+for skill in skills {let questions=unit.questions(skill);let retry=plan.nextQuestions(unit,skill);precondition(retry.count==2 && retry.allSatisfy{plan.marks[$0.id]?.correct==false});for item in questions {plan.record(item,true)}}
 precondition(plan.mastered(unit) && plan.advanceIfReady(units) && plan.unitID==units[1].id)
 let before=plan.marks;plan.record(unit.questions("단어")[3],true);precondition(plan.marks==before)
 p.curriculum=plan;let restored=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(p));precondition(restored.curriculum?.unitID==units[1].id && restored.curriculum?.marks==plan.marks)
@@ -38,7 +38,7 @@ let matching=Question(level:"A1",skill:"읽기",prompt:"Hola, María.",answer:"�
 let mismatch=Question(level:"A1",skill:"읽기",prompt:"El elefante duerme.",answer:"코끼리가 자요.",options:[],explanation:"x",audio:"El elefante duerme.")
 precondition(curriculumMatches(matching,unit) && !curriculumMatches(mismatch,unit))
 precondition(!containsPhrase(["hola"],in:spanishTokens("holanda")))
-print("29 units, 696 core exercises, unique keys, weak-skill prioritization, mastery gate, advancement, migration and topic matching: PASS")
+print("65 units, 2506 core exercises, unique keys, weak-skill prioritization, mastery gate, advancement, migration and topic matching: PASS")
 for level in levels {let block=placementBlock(level);precondition(block.count==6 && Set(block.map(\.skill))==Set(skills));precondition(Set(block.map(\.id)).count==6)}
 precondition(placementNext(["A1"],scores:["A1":4])==nil)
 precondition(placementNext(["A1"],scores:["A1":5])=="B1")
@@ -71,8 +71,48 @@ precondition(oldFree.resumeKey=="free/A1/단어")
 var old=Progress();old.quiz=QuizCheckpoint(session:oldSkill,index:1,input:"legacy")
 old.activate(vSession);precondition(old.quiz?.index==1 && old.quiz?.input=="legacy")
 print("Independent per-skill session switching, persisted answers, legacy route migration, completion isolation: PASS")
+let base=try JSONDecoder().decode([CurriculumUnit].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[2])))
+precondition(Set(units.map(\.stageLabel)).count==18)
+for old in base {
+    let updated=units.first{$0.id==old.id}!
+    precondition(Array(updated.vocabulary.prefix(old.vocabulary.count))==old.vocabulary && Array(updated.examples.prefix(old.examples.count))==old.examples)
+    for skill in skills {for (a,b) in zip(old.questions(skill),updated.questions(skill)){precondition(a.id==b.id && a.answer==b.answer && a.prompt==b.prompt)}}
+}
+func writeQuestion(_ target:String)->Question {Question(level:"A1",skill:"쓰기",prompt:"Translate",answer:target,options:[],explanation:target)}
+let both=assessAnswer("Como estas",writeQuestion("¿Cómo estás?"))
+precondition(both.correct && both.accent && both.punctuation && both.advice != nil)
+precondition(assessAnswer("Me gusta el cafe.",writeQuestion("Me gusta el café.")).accent)
+precondition(assessAnswer("Hola mundo",writeQuestion("¡Hola, mundo!")).punctuation)
+precondition(assessAnswer("¿Cómo estás?",writeQuestion("¿Cómo estás?")).advice==nil)
+precondition(!assessAnswer("ano",writeQuestion("año")).correct)
+precondition(!assessAnswer("Me gustan el café",writeQuestion("Me gusta el café")).correct)
+precondition(!assessAnswer("Hola mundo",writeQuestion("Holaamundo")).correct)
+let choice=Question(level:"A1",skill:"문법",prompt:"x",answer:"sí",options:["si","sí"],explanation:"x")
+precondition(!assessAnswer("si",choice).correct)
+let spoken=Question(level:"A1",skill:"말하기",prompt:"¿Cómo estás?",answer:"¿Cómo estás?",options:[],explanation:"x")
+precondition(assessAnswer("como estas",spoken).correct && assessAnswer("como estas",spoken).advice==nil)
+var vocab=VocabularyRecord();let t=Date(timeIntervalSince1970:1234567890);vocab.bookmarked=true;vocab.review(true,now:t);precondition(vocab.learned && vocab.streak==1 && vocab.due>t);vocab.review(false,now:t);precondition(vocab.streak==0 && vocab.due==t)
+var vp=Progress();vp.vocabularyBook=["a1-01/단어/0":vocab];let vr=try JSONDecoder().decode(Progress.self,from:JSONEncoder().encode(vp));precondition(vr.vocabularyBook==vp.vocabularyBook)
+let entry=VocabularyEntry(unit:unit,index:0);precondition(entry.question.id=="wordbook/a1-01/단어/0" && entry.word.spanish==unit.vocabulary[0].spanish)
+let scenarios=units.filter{$0.scenario != nil};precondition(scenarios.count==18 && Set(scenarios.map(\.stageLabel)).count==18)
+for u in scenarios {let r=u.questions("읽기").last!,l=u.questions("듣기").last!;precondition(r.prompt.contains(u.scenario!.spanish) && !l.prompt.contains(u.scenario!.spanish) && r.audio==l.audio)}
+var oldComplete=CurriculumProgress(start:unit.id);oldComplete.completed=[unit.id];precondition(oldComplete.mastered(unit) && oldComplete.status(unit,"단어").correct==0)
+print("18 substages, original IDs/content preserved, accent/punctuation grading, vocabulary review schedule, contextual comprehension, legacy completion: PASS")
+
+let dialogue=[Turn(user:false,text:"¿Cómo te llamas?"),Turn(user:true,text:"Me llamo Ana."),Turn(user:false,text:"¿Dónde vives?")]
+let history=conversationHistory(dialogue)
+precondition(history=="Lucía: ¿Cómo te llamas?\nLearner: Me llamo Ana.\nLucía: ¿Dónde vives?")
+precondition(conversationHistory(dialogue,budget:25)=="Lucía: ¿Dónde vives?")
+var endpoint=VoiceEndpoint()
+precondition(endpoint.update(db:-65,elapsed:1,partial:"",autoEnd:true ) == .keepListening)
+precondition(endpoint.update(db:-22,elapsed:1.1,partial:"",autoEnd:true ) == .keepListening)
+precondition(endpoint.update(db:-22,elapsed:1.2,partial:"Hola",autoEnd:true ) == .keepListening)
+precondition(endpoint.update(db:-65,elapsed:2.0,partial:"Hola",autoEnd:true ) == .keepListening)
+precondition(endpoint.update(db:-65,elapsed:2.6,partial:"Hola",autoEnd:true ) == .finish)
+var empty=VoiceEndpoint();precondition(empty.update(db:-65,elapsed:18,partial:"",autoEnd:true ) == .noSpeech)
+print("Conversation context order and budget, speech endpoint and no-speech cases: PASS")
 
 '''
 with tempfile.TemporaryDirectory() as d:
     f=pathlib.Path(d)/'main.swift';f.write_text('import Foundation\n'+'\n'.join(parts)+checks)
-    binary=pathlib.Path(d)/'test';subprocess.run(['swiftc',str(f),'-o',str(binary)],check=True);subprocess.run([str(binary),str(root/'Sources/Curriculum.json')],check=True)
+    binary=pathlib.Path(d)/'test';subprocess.run(['swiftc',str(f),'-o',str(binary)],check=True);subprocess.run([str(binary),str(root/'Sources/Curriculum.json'),str(root/'Tools/Curriculum-v8-base.json')],check=True)

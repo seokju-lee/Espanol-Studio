@@ -34,3 +34,15 @@ struct TutorResponse {
         !text.isEmpty && !text.unicodeScalars.contains{(0xAC00...0xD7AF).contains($0.value) || (0x1100...0x11FF).contains($0.value) || (0x3130...0x318F).contains($0.value)}
     }
 }
+
+// Keep the newest complete exchanges and the exact latest tutor question.
+// Bound history to leave room for schema, instructions and output on-device.
+func conversationHistory(_ turns:[Turn],budget:Int=2400)->String {
+    var lines:[String]=[];var left=budget
+    for turn in turns.suffix(12).reversed() {
+        let line=(turn.user ? "Learner: ":"Lucía: ")+String(turn.text.prefix(900))
+        if line.count>left {break}
+        lines.append(line);left-=line.count+1
+    }
+    return lines.reversed().joined(separator:"\n")
+}

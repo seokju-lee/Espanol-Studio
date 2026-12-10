@@ -50,7 +50,7 @@ struct PronunciationLab:View {
     @State private var customText=""
     var examples:[String]{store.p.currentUnit?.examples.map(\.spanish) ?? ["Hola. ¿Cómo estás?","Me llamo Lucía.","Muchas gracias.","El perro corre por el parque."]}
     var meaning:String{store.p.currentUnit?.examples.first(where:{$0.spanish==target})?.korean ?? ""}
-    var matches:Bool{normalize(target)==normalize(voice.transcript)}
+    var matches:Bool{spellingKey(target,ignoreAccents:true)==spellingKey(voice.transcript,ignoreAccents:true)}
     var body:some View {
         VStack(alignment:.leading,spacing:18){
             HStack{VStack(alignment:.leading,spacing:5){Text("따라 말하기").font(.largeTitle.bold());Text(store.p.currentUnit?.title ?? "기초 발음").font(.subheadline).foregroundStyle(.secondary)};Spacer();Button{voice.stop();settings=true}label:{Image(systemName:"ellipsis").font(.title2).frame(width:44,height:44).background(.white,in:Circle())}.accessibilityLabel("발음 연습 옵션")}
@@ -59,7 +59,7 @@ struct PronunciationLab:View {
                 Text(target).font(.system(size:30,weight:.bold,design:.rounded)).multilineTextAlignment(.center).textSelection(.enabled)
                 if !meaning.isEmpty{Text(meaning).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)}
                 Button{voice.speak(target)}label:{Label("다시 듣기",systemImage:"speaker.wave.2.fill").font(.subheadline.bold()).padding(.horizontal,18).padding(.vertical,12).background(electric.opacity(0.10),in:Capsule()).foregroundStyle(electric)}.disabled(voice.capturing)
-                if voice.recording{VoiceMeter(level:voice.inputLevel,active:true)}
+                if voice.recording{VoiceMeter(level:voice.inputLevel,active:true);if !voice.liveText.isEmpty{Text(voice.liveText).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(3)}}
                 Button{if voice.recording{voice.finish()}else{reset();voice.start(autoEnd:true)}}label:{VoiceOrb(recording:voice.recording,speaking:voice.speaking,busy:voice.preparing || voice.finishing)}.disabled(voice.preparing || voice.finishing || target.isEmpty).accessibilityLabel(voice.recording ? "녹음 종료":"따라 말하기")
                 Text(voice.recording ? "듣고 있어요 · 잠시 쉬면 자동 인식":voice.finishing ? "발화를 확인하는 중…":voice.preparing ? "준비 중…":voice.speaking ? "모범 발음을 듣고 있어요":voice.transcript.isEmpty ? "마이크를 눌러 따라 말하세요":"다시 말해 볼까요?").font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
             }.frame(maxWidth:.infinity).panel()

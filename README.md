@@ -1,4 +1,47 @@
-# Español Studio 8.0
+# Español Studio v10.0 – Frequency-based curriculum expansion
+
+This release preserves the 65 authored v9 units and their question IDs, then adds a separate, explicitly labeled corpus-derived practice track interleaved with those units. The six CEFR bands remain official labels; ten internal substages per band are app-specific and are not calibrated proficiency levels.
+
+## Build-time targets
+
+| CEFR band | Units | Newly introduced distinct words/expressions |
+|---|---:|---:|
+| A1 | 40 | 1000 |
+| A2 | 50 | 1500 |
+| B1 | 60 | 2000 |
+| B2 | 70 | 2500 |
+| C1 | 80 | 3000 |
+| C2 | 100 | 5000 |
+| Total | 400 | 15000 |
+
+- 335 generated practice units + 65 authored units, 60 internal substages.
+- 6,030 new selected Spanish sentences, with existing linked Korean translations preferred when available; otherwise the original English translations remain visible.
+- 47,181 question instances with the current v9 core. The same sentence is reused in five skills. This is not 47,181 independently authored examples.
+- The added dictionary headwords retain English Wiktionary definitions and attribution. They are not certified Korean translations; the app's existing on-device Korean explanation is available after answering. Generated content uses estimated frequency, sentence length and exact-word overlap, not externally calibrated CEFR tags. Some sentences do not contain the assigned words. Generated cloze tasks reconstruct source sentences rather than teaching distinct new grammar concepts. This is not a professionally reviewed 400-lesson course.
+- The offline vocabulary book indexes the expanded curriculum. Existing v9 progress, completed units and bookmarks keep their identifiers. Generated item keys are deterministic for a fixed dataset; a fresh upstream corpus after cache eviction can change unit assignments. Preserve the first successful `CurriculumExpanded.json` snapshot for future releases if stable generated content is required.
+- Existing AI Studio, speech, pronunciation and grading behavior is retained. No new API cost.
+
+## Build and verification
+
+From an existing v9 checkout, copy the update folders, `project.yml` and this README, then run `python Tools/enable_v10.py` to patch the existing `.github/workflows/ios.yml` without changing its runner/Xcode settings. Commit the modified workflow too. The full archive includes a prepatched workflow. The CI step downloads actual corpus/dictionary data using the existing builders, produces `Sources/CurriculumExpanded.json` and `Sources/CurriculumExpansionStats.json`, and checks the expanded Swift data model before creating the IPA. Generated learning files are cached together using a key based on the builder scripts and base curriculum. Do not commit synthetic test data. The release fails if there are not enough source headwords or parallel sentences to meet the target.
+
+Local verification: `python3 Tests/test_expansion.py`, `python3 Tests/test_persistence.py`, `python3 Tests/test_expanded_swift.py` and `swiftc -frontend -parse Sources/*.swift`. The first and third tests run a full-size synthetic fixture when no expanded data file is provided. The workflow calls the third test against the actual generated file. The source archive does not contain the generated 15,000-headword dataset; live source downloads, complete iOS SDK compilation, installation and learning quality still need verification. See `CurriculumExpansionStats.json` in the build artifact for actual corpus coverage and language statistics.
+
+---
+
+# v9.0 – Expanded curriculum and vocabulary book
+
+- 65 units across 18 internal substages (A1.1–C2.3). The six official CEFR bands and short adaptive placement remain unchanged; placement starts at a conservative substage rather than claiming fine-grained certification.
+- 520 vocabulary entries, 390 model sentences and 18 original contextual passages with reading and listening comprehension, for 2,506 core question instances. The same model sentence supports several skills. The existing supplementary corpus and dictionary remain unchanged.
+- Vocabulary book: learned expressions (including prior marks), favorites, current unit and level filters, bilingual search, pronunciation and example audio, scheduled review (1/3/7/14/30/60 days). Curriculum word entries retain unit/word IDs.
+- Free responses tolerate acute vowel accents and punctuation, with orthography coaching and canonical spelling; keep ñ and ü distinct. Multiple choice remains exact. ASR spelling is not attributed to the learner. No general semantic equivalence scoring.
+- Existing unit IDs, legacy question IDs and completed units remain; new prior units can be studied from the roadmap, and completed units support supplemental practice without changing current progress.
+- Curriculum topic references (not copied lesson content): Instituto Cervantes PCIC, OpenLearn Spanish courses, UT Austin COERLL Spanish OER. Links are included in References & licenses.
+- Run `python3 Tools/curriculum.py` to regenerate data; `python3 Tests/test_persistence.py` to exercise Foundation-only state and grading. Full Apple SDK compilation and real iPhone interaction still require the existing GitHub Actions build and device testing.
+
+---
+
+# Español Studio 9.0
 
 An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Apple's on-device Foundation Models framework. Designed for Korean-speaking learners progressing from beginner to advanced Spanish.
 
@@ -11,6 +54,15 @@ An offline-first Spanish learning app for iPhone 17, built with SwiftUI and Appl
 - XP, coins, local progress storage, and JSON backup and restoration
 - Speech recognition, text-to-speech, and acoustic pronunciation practice
 - No advertisements, paid content, API subscriptions, or app-imposed usage quotas
+
+## Version 9 changes
+
+- Expanded the original 29 units to 65 units and 18 app-specific substages (A1.1–C2.3). The official CEFR levels remain A1–C2. The authored curriculum includes 520 vocabulary entries, 390 example sentences, 18 contextual reading/listening passages and 2,506 distinct core exercises. Existing corpus and dictionary tooling remain intact. Earlier vocabulary/example indices and unit IDs are preserved so existing checkpoints remain readable. Completed units are not revoked; new practice can be accessed separately. The curriculum is not a complete native-proficiency course.
+- Topic sequencing is informed by Instituto Cervantes's [Plan curricular](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/indice.htm), Open University's [OpenLearn Spanish courses](https://www.open.edu/openlearn/education-development/university-ready/free-online-spanish-courses), and UT Austin's [COERLL Spanish materials](https://coerll.utexas.edu/coerll/materials/language/spanish/). These are curricular references; this app is not affiliated with those institutions and does not bundle their courses.
+- The vocabulary book supports learned words, bookmarks, all curriculum words, current-unit words, search, level filtering, audio replay and scheduled review. Typed and recognized answers tolerate acute-accent and punctuation differences; typed answers receive spelling guidance, while multiple-choice distinctions and letters such as ñ remain significant. This is a normalization rule, not general semantic equivalence scoring.
+- Replaced the file-first primary speech path with AVAudioEngine input streamed to SpeechAnalyzer using progressive transcription. Partial results are visible while speaking, and only finalized results are submitted/graded. Adaptive audio-level silence detection defaults to about 1.35 seconds after the last detected speech, with no-speech and maximum-length limits. The recording is retained for recovery. Model download and initial loading can still delay the first capture. If streaming fails, file-based and strictly on-device legacy recognition remain available. No cloud speech service is introduced.
+- AI conversation uses structured Foundation Models generation for Spanish sentences paired with Korean translations, learner feedback, and a suggested reply. The actual learner text, previous tutor question, and a bounded recent dialogue (up to 12 turns and 2,400 characters) are passed to the model; the curriculum is a starting topic rather than a mandatory script. Invalid response structure can trigger one contextual retry. This does not guarantee semantic relevance or humanlike conversation; the on-device model is still the underlying LLM. Voice chat remains sequential rather than full-duplex, and end-to-end latency depends on ASR, generation, speech synthesis, hardware and ambient noise.
+- Local tests cover the Foundation-only curriculum, all 18 substages, preservation of old IDs, checkpoint persistence, vocabulary scheduling, answer normalization, recent-history selection and silence-endpoint decisions. All Swift sources pass syntax parsing. Apple SDK type checking, actual speech streaming/latency and dialogue quality on iPhone have not been verified in this environment.
 
 ## Version 8 changes
 
