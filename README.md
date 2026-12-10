@@ -305,3 +305,9 @@ For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and l
 - All curriculum review routes share the same ledger. Old units remain eligible across CEFR bands, with overdue/independent-recovery items prioritized. User-selected review quotas remain unchanged.
 - Legacy correct flags retain first-pass coverage and XP but do not prove retention; legacy attempts are scheduled for re-confirmation.
 - Unit completion is coverage rather than long-term mastery so advancing does not require waiting days for every item. This is an app heuristic, not a validated CEFR assessment.
+
+## v17.3 — Learning progress as primary metric
+- Study dashboard and unit overview show unique first-pass independent successes / eligible unit questions. Profile shows overall installed A1–C2 curriculum progress, current recommended sublevel progress, and per-skill progress. Long-term mastery remains a secondary metric.
+- Repeat attempts and later mistakes do not reduce or double-count first-pass progress. Denominators depend only on the installed eligible curriculum, not attempts; switching units/levels or changing curriculum content can change the relevant totals.
+- No state schema changes, resets or changes to spaced review. Overlay this update onto the existing complete project; this archive does not contain the base curriculum JSON or other unchanged sources.
+- Validation: Swift syntax parsing and standalone synthetic ledger test; full original regression suites require missing base project files. iOS build/device UI not tested.

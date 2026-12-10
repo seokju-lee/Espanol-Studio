@@ -305,11 +305,10 @@ struct Root: View {
                 HStack{Text("나의 학습 수준").font(.subheadline.bold());Spacer();Text(store.p.currentUnit?.stageLabel ?? store.p.level).font(.headline).padding(8).background(.white.opacity(0.18),in:Capsule())}
                 Text(unit.title).font(.system(size:26,weight:.heavy,design:.rounded))
                 let topic=plan.masteryStatus(units:[unit])
-                HStack{Text("선택 단원 장기 숙달도").font(.caption.bold());Spacer();Text(topic.total>0 ? "\(topic.correct*100/topic.total)%":"—").font(.caption.bold())}
-                ProgressView(value:Double(topic.correct),total:Double(max(1,topic.total))).tint(.white)
-
                 let learned=plan.learnedStatus(units:[unit])
-                Text("1차 학습 \(learned.learned)/\(learned.total) · 이후 간격 복습으로 숙달").font(.caption)
+                HStack{Text("선택 단원 학습 진도").font(.caption.bold());Spacer();Text(learned.total>0 ? "\(learned.learned*100/learned.total)%":"—").font(.caption.bold())}
+                ProgressView(value:Double(learned.learned),total:Double(max(1,learned.total))).tint(.white)
+                Text("학습 완료 \(learned.learned)/\(learned.total)문항 · 장기 숙달 \(topic.total>0 ? "\(topic.correct*100/topic.total)%":"—")").font(.caption)
                 HStack{Text("현재 학습 주제 · "+unit.stageLabel).font(.caption);Spacer();Button{showCurriculum=true}label:{Label("주제 변경",systemImage:"chevron.right").font(.caption.bold()).padding(8).background(.white.opacity(0.16),in:Capsule())}}
                 if let saved=store.p.resumableQuizzes.first {Button{begin(saved.session)}label:{HStack{Image(systemName:"play.fill");VStack(alignment:.leading){Text("이어서 학습").font(.headline);Text(saved.session.title+" · "+saved.resumeLabel).font(.caption)};Spacer();Image(systemName:"chevron.right")}.padding(14).foregroundStyle(ink).background(.white,in:RoundedRectangle(cornerRadius:17))}}
                 Button{guided(unit)}label:{HStack{Image(systemName:"bolt.fill");Text("새 통합 학습 시작").font(.headline);Spacer();Image(systemName:"chevron.right")}.padding(14).foregroundStyle(ink).background(.white,in:RoundedRectangle(cornerRadius:17))}
@@ -347,27 +346,37 @@ struct Root: View {
     var profileMastery:some View {Group {
         if let unit=store.p.currentUnit,let plan=store.p.currentPlan {
             let stage=unit.stageLabel
+            let stageUnits=curriculumUnits.filter{$0.stageLabel==stage}
             let total=plan.stageStatus(stage,units:curriculumUnits)
+            let learned=plan.learnedStatus(units:stageUnits)
+            let overall=plan.learnedStatus(units:curriculumUnits)
+            let overallMastery=plan.masteryStatus(units:curriculumUnits)
             VStack(alignment:.leading,spacing:10){
-                HStack{Text("현재 수준 · "+stage).font(.title2.bold());Spacer();Text(total.total>0 ? "\(total.correct*100/total.total)%":"—").font(.title2.bold()).foregroundStyle(electric)}
-                let learned=plan.learnedStatus(units:curriculumUnits.filter{$0.stageLabel==stage})
-                Text("장기 숙달 · \(total.correct) / \(total.total)문항").font(.subheadline.bold())
-                Text("1차 학습 \(learned.learned) / \(learned.total)문항 · 이전 수준도 계속 복습").font(.caption).foregroundStyle(.secondary)
-                ProgressView(value:Double(total.correct),total:Double(max(1,total.total))).tint(electric)
-                Text("힌트 없이 3회 정답(첫 정답, 24시간 후, 다시 72시간 후)을 확인한 문항만 숙달로 집계합니다.").font(.caption).foregroundStyle(.secondary)
+                HStack{Text("전체 학습 진도 · A1–C2").font(.headline);Spacer();Text(overall.total>0 ? "\(overall.learned*100/overall.total)%":"—").font(.title2.bold()).foregroundStyle(electric)}
+                ProgressView(value:Double(overall.learned),total:Double(max(1,overall.total))).tint(electric)
+                Text("학습 완료 \(overall.learned) / \(overall.total)문항 · 장기 숙달 \(overallMastery.total>0 ? "\(overallMastery.correct*100/overallMastery.total)%":"—")").font(.caption).foregroundStyle(.secondary)
+            }.panel()
+            VStack(alignment:.leading,spacing:10){
+                HStack{Text("현재 수준 진도 · "+stage).font(.title2.bold());Spacer();Text(learned.total>0 ? "\(learned.learned*100/learned.total)%":"—").font(.title2.bold()).foregroundStyle(electric)}
+                Text("학습 완료 \(learned.learned) / \(learned.total)문항").font(.subheadline.bold())
+                ProgressView(value:Double(learned.learned),total:Double(max(1,learned.total))).tint(electric)
+                Text("장기 숙달 \(total.total>0 ? "\(total.correct*100/total.total)%":"—") · \(total.correct)/\(total.total)문항").font(.caption).foregroundStyle(.secondary)
+                Text("진도는 첫 독립 정답을 기준으로 집계하며, 장기 숙달은 이후 간격 복습으로 확인합니다.").font(.caption).foregroundStyle(.secondary)
             }.panel()
             ForEach(skills,id:\.self){skill in
-                let status=plan.stageStatus(stage,skill:skill,units:curriculumUnits)
+                let status=plan.learnedStatus(units:stageUnits,selectedSkills:[skill])
+                let mastery=plan.stageStatus(stage,skill:skill,units:curriculumUnits)
                 VStack(alignment:.leading,spacing:8){
-                    HStack{Text(skill).font(.headline);Spacer();Text(status.total>0 ? "\(status.correct*100/status.total)%":"—").font(.headline).foregroundStyle(electric)}
+                    HStack{Text(skill+" 진도").font(.headline);Spacer();Text(status.total>0 ? "\(status.learned*100/status.total)%":"—").font(.headline).foregroundStyle(electric)}
                     if status.total>0 {
-                        ProgressView(value:Double(status.correct),total:Double(status.total)).tint(electric)
-                        Text("숙달 \(status.correct) / 전체 \(status.total)문항").font(.caption).foregroundStyle(.secondary)
+                        ProgressView(value:Double(status.learned),total:Double(status.total)).tint(electric)
+                        Text("학습 완료 \(status.learned) / \(status.total)문항 · 장기 숙달 \(mastery.correct*100/status.total)%").font(.caption).foregroundStyle(.secondary)
                     }else{Text("이 수준에 제공되는 문항 없음").font(.caption).foregroundStyle(.secondary)}
                 }.panel()
             }
-            let topic=plan.masteryStatus(units:[unit])
-            VStack(alignment:.leading,spacing:8){Text("추천 학습 주제 · "+unit.title).font(.headline);Text("단원 숙달 \(topic.correct) / \(topic.total)문항").font(.caption);ProgressView(value:Double(topic.correct),total:Double(max(1,topic.total))).tint(electric)}.panel()
+            let topic=plan.learnedStatus(units:[unit])
+            let topicMastery=plan.masteryStatus(units:[unit])
+            VStack(alignment:.leading,spacing:8){Text("추천 학습 주제 · "+unit.title).font(.headline);Text("단원 진도 \(topic.total>0 ? "\(topic.learned*100/topic.total)%":"—") · \(topic.learned) / \(topic.total)문항").font(.caption);ProgressView(value:Double(topic.learned),total:Double(max(1,topic.total))).tint(electric);Text("장기 숙달 \(topicMastery.total>0 ? "\(topicMastery.correct*100/topicMastery.total)%":"—")").font(.caption).foregroundStyle(.secondary)}.panel()
         }else{Text("현재 수준 · 미진단").font(.title2.bold())}
     }}
     var profile:some View { Group{Text("My progress.").font(.largeTitle.bold());Button{learnerDraft=store.p.learnerName ?? "";editName=true}label:{HStack{Image(systemName:"person.crop.circle").font(.title2);Text(store.p.learnerName.flatMap{$0.isEmpty ? nil:$0} ?? "내 이름 설정").font(.headline);Spacer();Image(systemName:"pencil.line")}.panel()};dailyGoalCard;CompanionCard();HStack{metric("누적 XP",store.p.xp);metric("학습일",store.p.days.count)};profileMastery;BackupControls();Button(role:.destructive){confirmReset=true}label:{Label("학습 기록 초기화",systemImage:"trash").panel()}; SoundPreferences(); CreditsControls(); Button{placement()}label:{Text("레벨 재진단").cta()}} }

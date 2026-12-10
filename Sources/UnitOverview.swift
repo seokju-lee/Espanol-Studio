@@ -7,9 +7,11 @@ struct UnitOverview: View {
     @State private var expanded=false
     var body:some View {
         VStack(alignment:.leading,spacing:12){
-            let statuses=skills.map{plan.status(unit,$0)};let masteredCount=statuses.reduce(0){$0+$1.correct};let total=statuses.reduce(0){$0+$1.total}
-            HStack{Text("\(unit.stageLabel) · \(unit.id.suffix(2))").font(.caption.monospaced().bold()).foregroundStyle(electric);Spacer();Text("숙달도 \(Int(Double(masteredCount)*100/Double(max(1,total))))%").font(.caption.bold())}
-            Text(unit.title).font(.title2.bold());ProgressView(value:Double(masteredCount),total:Double(max(1,total))).tint(electric)
+            let learned=plan.learnedStatus(units:[unit])
+            let mastery=plan.masteryStatus(units:[unit])
+            HStack{Text("\(unit.stageLabel) · \(unit.id.suffix(2))").font(.caption.monospaced().bold()).foregroundStyle(electric);Spacer();Text("학습 진도 \(learned.total>0 ? "\(learned.learned*100/learned.total)%":"—")").font(.caption.bold())}
+            Text(unit.title).font(.title2.bold());ProgressView(value:Double(learned.learned),total:Double(max(1,learned.total))).tint(electric)
+            Text("학습 완료 \(learned.learned)/\(learned.total)문항 · 장기 숙달 \(mastery.total>0 ? "\(mastery.correct*100/mastery.total)%":"—")").font(.caption).foregroundStyle(.secondary)
             Text(unit.note).font(.subheadline)
             if unit.generated == true {Label("자동 확장 연습 · 난이도 추정",systemImage:"books.vertical").font(.caption.bold()).foregroundStyle(electric)}
             DisclosureGroup("학습 자료 · 어휘 \(unit.vocabulary.count)개 · 예문 \(unit.examples.count)개",isExpanded:$expanded){VStack(alignment:.leading,spacing:12){
