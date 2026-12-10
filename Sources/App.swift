@@ -139,7 +139,7 @@ extension Progress {
     // A reset deliberately discards every learning checkpoint and review record.
     // Cosmetic ownership, name, goal and external Keychain/settings are independent.
     func freshLearningProgress()->Progress {
-        var fresh=Progress();fresh.learnerName=learnerName;fresh.dailyXPGoal=dailyXPGoal;fresh.companion=companion
+        var fresh=Progress();fresh.learnerName=learnerName;fresh.dailyXPGoal=dailyXPGoal;fresh.companion=companion;fresh.roundPreferences=roundPreferences
         if let first=curriculumStart("A1") {fresh.placed=true;fresh.curriculum=CurriculumProgress(start:first.id);fresh.selectedUnitID=first.id}
         return fresh
     }
@@ -257,15 +257,12 @@ struct Root: View {
             if let unit=curriculumUnits.first(where:{$0.id==request.unitID}) {
                 let normal=store.p.studyRoundPool(unit:unit,skill:request.skill,units:curriculumUnits)
                 let pool=request.reviewOnly ? StudyRoundPool(fresh:[],review:store.p.reviews.filter{$0.due<=Date() || $0.requiresIndependent==true}.sorted{$0.due<$1.due}.map{studyQuestionFormat($0.question,units:curriculumUnits)},dueCount:normal.dueCount,primaryCount:0):normal
-                let saved=store.p.roundPreferences?[request.key] ?? StudyRoundPreferences()
-                let count=request.reviewOnly ? max(1,min(100,min(saved.count,pool.review.count))):max(1,min(100,saved.count))
-                let prefs=StudyRoundPreferences(count:count,reviewCount:request.reviewOnly ? count:max(0,min(saved.reviewCount,min(count,pool.review.count))))
+                let prefs=store.p.preferredRound(request)
                 StudyRoundSetup(request:request,pool:pool,onStart:{pref in
                     guard let questions=pool.select(total:pref.count,reviews:pref.reviewCount) else{return}
-                    var prefs=store.p.roundPreferences ?? [:];prefs[request.key]=pref;store.p.roundPreferences=prefs
                     let ids=Set(pool.review.prefix(pref.reviewCount).map(\.id))
                     pendingRound=Session(title:request.title,questions:questions,unitID:unit.id,routeKey:"round/"+UUID().uuidString,roundReviewIDs:ids)
-                },preference:prefs).fontDesign(.rounded).buttonStyle(StudioButtonStyle())
+                },onRemember:{pref in var p=store.p;p.rememberRound(pref,request:request);store.p=p},preference:prefs).fontDesign(.rounded).buttonStyle(StudioButtonStyle())
             }
         }
         .alert("학습을 전환할까요?",isPresented:$confirmSwitch){Button("전환"){if let next=switchTo{activate(next)};switchTo=nil};Button("취소",role:.cancel){switchTo=nil}}message:{Text("이미 맞힌 문항과 복습 기록은 유지됩니다. 이전 세션의 미응답 문항은 단원에서 다시 출제되며, 입력 중인 답안은 초기화됩니다.")}

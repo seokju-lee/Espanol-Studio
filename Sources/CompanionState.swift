@@ -9,9 +9,9 @@ struct CompanionItem: Identifiable {
     let category:String
 }
 let companionItems:[CompanionItem]=[
-    .init(id:"sky",title:"하늘색 배경",price:30,requiredLevel:1,symbol:"cloud.fill",category:"background"),
-    .init(id:"sunset",title:"노을 배경",price:80,requiredLevel:2,symbol:"sunset.fill",category:"background"),
-    .init(id:"night",title:"별빛 배경",price:180,requiredLevel:4,symbol:"moon.stars.fill",category:"background"),
+    .init(id:"sky",title:"봄날의 초원",price:30,requiredLevel:1,symbol:"cloud.fill",category:"background"),
+    .init(id:"sunset",title:"노을빛 마을",price:80,requiredLevel:2,symbol:"sunset.fill",category:"background"),
+    .init(id:"night",title:"별빛 캠핑",price:180,requiredLevel:4,symbol:"moon.stars.fill",category:"background"),
     .init(id:"scarf",title:"빨간 스카프",price:40,requiredLevel:1,symbol:"heart.fill",category:"accessory"),
     .init(id:"bow",title:"보라색 리본",price:90,requiredLevel:2,symbol:"bow",category:"accessory"),
     .init(id:"crown",title:"금빛 왕관",price:200,requiredLevel:5,symbol:"crown.fill",category:"accessory"),
@@ -20,8 +20,13 @@ let companionItems:[CompanionItem]=[
     .init(id:"lavender",title:"라벤더색 털",price:160,requiredLevel:4,symbol:"sparkles",category:"fur"),
     .init(id:"headphones",title:"스튜디오 헤드폰",price:150,requiredLevel:3,symbol:"headphones",category:"accessory"),
     .init(id:"cap",title:"세이지 볼캡",price:110,requiredLevel:2,symbol:"baseball.cap.fill",category:"accessory"),
-    .init(id:"forest",title:"포레스트 스튜디오",price:150,requiredLevel:3,symbol:"tree.fill",category:"background"),
-    .init(id:"rose",title:"로즈 컬러",price:130,requiredLevel:3,symbol:"paintpalette.fill",category:"fur")
+    .init(id:"forest",title:"숲속 오솔길",price:150,requiredLevel:3,symbol:"tree.fill",category:"background"),
+    .init(id:"rose",title:"로즈 컬러",price:130,requiredLevel:3,symbol:"paintpalette.fill",category:"fur"),
+    .init(id:"room",title:"햇살 공부방",price:130,requiredLevel:2,symbol:"book.fill",category:"background"),
+    .init(id:"cafe",title:"작은 카페",price:220,requiredLevel:4,symbol:"cup.and.saucer.fill",category:"background"),
+    .init(id:"satchel",title:"산책 가방",price:65,requiredLevel:1,symbol:"bag.fill",category:"accessory"),
+    .init(id:"flower",title:"데이지 브로치",price:55,requiredLevel:1,symbol:"flower.fill",category:"accessory"),
+    .init(id:"beret",title:"크림 베레모",price:140,requiredLevel:3,symbol:"sparkles",category:"accessory")
 ]
 enum CompanionSpecies:String, CaseIterable, Codable, Identifiable {
     case fox, rabbit, cat, bear, penguin

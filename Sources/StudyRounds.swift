@@ -3,6 +3,17 @@ import Foundation
 struct StudyRoundPreferences: Codable, Equatable {
     var count=30
     var reviewCount=0
+    func normalized(reviewOnly:Bool=false)->Self {
+        let n=max(1,min(100,count))
+        return Self(count:n,reviewCount:reviewOnly ? n:max(0,min(n,reviewCount)))
+    }
+    func fitting(fresh:Int,review:Int,reviewOnly:Bool=false)->Self {
+        let p=normalized(reviewOnly:reviewOnly)
+        let n=min(p.count,max(0,fresh)+max(0,review))
+        guard n>0 else{return p}
+        let r=reviewOnly ? n:max(max(0,n-fresh),min(p.reviewCount,min(n,review)))
+        return Self(count:n,reviewCount:r)
+    }
 }
 struct StudyRoundRequest: Identifiable {
     let id=UUID(); let unitID:String; let skill:String?; var reviewOnly=false
@@ -41,6 +52,12 @@ func interleavedStudyQuestions(_ u:CurriculumUnit,selected:[String])->[Question]
     return all
 }
 extension Progress {
+    func preferredRound(_ request:StudyRoundRequest)->StudyRoundPreferences {
+        (roundPreferences?[request.key] ?? StudyRoundPreferences()).normalized(reviewOnly:request.reviewOnly)
+    }
+    mutating func rememberRound(_ preference:StudyRoundPreferences,request:StudyRoundRequest) {
+        var values=roundPreferences ?? [:];values[request.key]=preference.normalized(reviewOnly:request.reviewOnly);roundPreferences=values
+    }
     func studyRoundPool(unit:CurriculumUnit,skill:String?,units:[CurriculumUnit],now:Date=Date())->StudyRoundPool {
         let selected=skill.map{[$0]} ?? skills
         // Exhaust the selected unit before borrowing. Nearby units in the same CEFR band

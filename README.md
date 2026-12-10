@@ -280,3 +280,10 @@ For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and l
 - This personal-app update intentionally resets learning state once on first launch (including XP, coins, reviews, favorites, chat history, placement and checkpoints). It starts at A1, keeps the learner name, daily goal, owned cosmetics and the independent Keychain/API settings. The one-time reset marker is stored outside the progress payload; subsequent launches preserve new progress. Profile also offers a confirmed manual reset. Exported JSON files outside the app are not deleted; restoring an old file explicitly will restore its data.
 - New original 1024×1024 RGB app icon, with Spanish ñ and a speech bubble. The app bundle ID remains unchanged.
 - Linux Swift model tests and parsing only; actual Apple SDK, device UI, and live authenticated API remain unverified.
+
+## v16 — Cozy companion studio and persistent study settings
+- Preferences are saved per skill as soon as edited, including before starting a round. Turn off the remember toggle for a one-off round; a capacity adjustment never silently replaces the stored preference. Resetting learning keeps these preferences.
+- Original SceneKit miniature worlds: free garden, meadow, sunset village, forest, camping, study room and cafe. Existing background IDs and owned accessories remain compatible.
+- Distinct species geometry, rounded ears, expressive face detail, species-specific tail/paw shapes, warm scene lighting; character-only rotation and pinch zoom.
+- Shop cards show standalone accessory renders, scenery thumbnails, and character portraits. Added room, cafe, satchel, flower and beret. No external assets or paid services added.
+- Linux Swift model/geometry tests do not exercise SceneKit or the iOS SDK; inspect visual quality, rendering performance and gestures on device.

@@ -18,19 +18,19 @@ struct PetFaceGeometry {
         switch animal {
         case .fox:
             head=Ellipsoid(0,1.82,0,0.69,0.62,0.57);patches=[Ellipsoid(-0.25,1.61,0.40,0.45,0.27,0.23),Ellipsoid(0.25,1.61,0.40,0.45,0.27,0.23)]
-            (eyeX,eyeY,eyeRX,eyeRY)=(0.27,1.94,0.075,0.105);(noseY,mouthY,cheekX,cheekY)=(1.68,1.56,0.46,1.68)
+            (eyeX,eyeY,eyeRX,eyeRY)=(0.28,1.94,0.098,0.118);(noseY,mouthY,cheekX,cheekY)=(1.68,1.56,0.46,1.68)
         case .rabbit:
             head=Ellipsoid(0,1.82,0,0.63,0.70,0.60);patches=[Ellipsoid(0,1.58,0.47,0.40,0.27,0.20)]
-            (eyeX,eyeY,eyeRX,eyeRY)=(0.265,1.98,0.074,0.115);(noseY,mouthY,cheekX,cheekY)=(1.69,1.55,0.42,1.72)
+            (eyeX,eyeY,eyeRX,eyeRY)=(0.27,1.98,0.096,0.13);(noseY,mouthY,cheekX,cheekY)=(1.69,1.55,0.42,1.72)
         case .cat:
             head=Ellipsoid(0,1.82,0,0.82,0.56,0.60);patches=[Ellipsoid(-0.16,1.62,0.46,0.25,0.20,0.18),Ellipsoid(0.16,1.62,0.46,0.25,0.20,0.18)]
-            (eyeX,eyeY,eyeRX,eyeRY)=(0.35,1.92,0.102,0.089);(noseY,mouthY,cheekX,cheekY)=(1.71,1.59,0.54,1.70)
+            (eyeX,eyeY,eyeRX,eyeRY)=(0.35,1.92,0.116,0.105);(noseY,mouthY,cheekX,cheekY)=(1.71,1.59,0.54,1.70)
         case .bear:
             head=Ellipsoid(0,1.82,0,0.83,0.71,0.66);patches=[Ellipsoid(0,1.60,0.60,0.36,0.25,0.16)]
-            (eyeX,eyeY,eyeRX,eyeRY)=(0.35,1.98,0.090,0.110);(noseY,mouthY,cheekX,cheekY)=(1.68,1.54,0.54,1.74)
+            (eyeX,eyeY,eyeRX,eyeRY)=(0.35,1.98,0.104,0.119);(noseY,mouthY,cheekX,cheekY)=(1.68,1.54,0.54,1.74)
         case .penguin:
             head=Ellipsoid(0,1.96,-0.03,0.65,0.56,0.56);patches=[Ellipsoid(-0.25,1.93,0.42,0.34,0.35,0.20),Ellipsoid(0.25,1.93,0.42,0.34,0.35,0.20)]
-            (eyeX,eyeY,eyeRX,eyeRY)=(0.235,2.04,0.070,0.085);(noseY,mouthY,cheekX,cheekY)=(1.82,1.76,0.43,1.85)
+            (eyeX,eyeY,eyeRX,eyeRY)=(0.235,2.04,0.086,0.104);(noseY,mouthY,cheekX,cheekY)=(1.82,1.76,0.43,1.85)
         }
     }
     var surfaces:[Ellipsoid]{[head]+patches}
