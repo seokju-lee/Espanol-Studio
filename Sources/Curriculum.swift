@@ -62,7 +62,16 @@ struct CurriculumProgress: Codable {
     mutating func record(_ q:Question,_ ok:Bool) {recordPractice(q,ok,unitID:unitID)}
     mutating func recordPractice(_ q:Question,_ ok:Bool,unitID:String) {guard let key=q.curriculumKey,key.hasPrefix(unitID+"/") else{return};var mark=marks[key] ?? CurriculumMark();mark.attempts+=1;mark.correct=ok;marks[key]=mark}
     func status(_ unit:CurriculumUnit,_ skill:String)->(seen:Int,correct:Int,total:Int) {
-        let keys=unit.questions(skill).filter{roundEligible($0)}.compactMap(\.curriculumKey);return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.correct == true}.count,keys.count)
+        return masteryStatus(units:[unit],selectedSkills:[skill])
+    }
+    // The denominator is the set of eligible curriculum IDs, never submissions.
+    // The stage includes every available unit with the same CEFR sublevel.
+    func masteryStatus(units:[CurriculumUnit],selectedSkills:[String]=skills)->(seen:Int,correct:Int,total:Int) {
+        let keys=Set(units.flatMap{u in selectedSkills.flatMap{skill in u.questions(skill).filter(roundEligible).compactMap(\.curriculumKey)}})
+        return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.correct == true}.count,keys.count)
+    }
+    func stageStatus(_ stageLabel:String,skill:String?=nil,units:[CurriculumUnit])->(seen:Int,correct:Int,total:Int) {
+        masteryStatus(units:units.filter{$0.stageLabel==stageLabel},selectedSkills:skill.map{[$0]} ?? skills)
     }
     func mastered(_ unit:CurriculumUnit,_ skill:String)->Bool { let s=status(unit,skill);return s.total>0 && s.correct==s.total }
     var finished:Bool {guard let i=curriculumUnits.firstIndex(where:{$0.id==unitID}) else{return false};return curriculumUnits.dropFirst(i).allSatisfy{completed.contains($0.id)}}

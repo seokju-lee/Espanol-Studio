@@ -405,6 +405,29 @@ precondition(restoredPrefs.preferredRound(vocabRequest).fitting(fresh:3,review:2
 let reviewOnly=StudyRoundRequest(unitID:"a1-01",skill:nil,reviewOnly:true)
 precondition(restoredPrefs.preferredRound(reviewOnly).reviewCount==30)
 precondition(restoredPrefs.freshLearningProgress().preferredRound(vocabRequest).reviewCount==10)
+// V17.1: stage mastery counts curriculum IDs, not cumulative attempts.
+let v171_stage=first.stageLabel
+let v171_readyUnits=koreanCurriculum(enriched)
+let v171_target=v171_readyUnits.first{$0.id==first.id}!
+var v171_mastery=CurriculumProgress(start:v171_target.id)
+let v171_baseStatus=v171_mastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits)
+let v171_grammarStatus=v171_mastery.stageStatus(v171_stage,skill:"문법",units:v171_readyUnits)
+precondition(v171_baseStatus.total>=v171_target.questions("단어").count && v171_baseStatus.correct==0 && v171_grammarStatus.total>0 && v171_grammarStatus.correct==0)
+let v171_item=v171_target.questions("단어").first(where:roundEligible)!
+for _ in 0..<133 {v171_mastery.record(v171_item,true)}
+let v171_repeated=v171_mastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits)
+precondition(v171_repeated.total==v171_baseStatus.total && v171_repeated.correct==1 && v171_repeated.seen==1)
+v171_mastery.record(v171_item,false)
+let v171_missed=v171_mastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits)
+precondition(v171_missed.total==v171_baseStatus.total && v171_missed.correct==0 && v171_missed.seen==1)
+v171_mastery.record(v171_item,true)
+let v171_restoredMastery=try JSONDecoder().decode(CurriculumProgress.self,from:JSONEncoder().encode(v171_mastery))
+precondition(v171_restoredMastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits).correct==1)
+precondition(v171_restoredMastery.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits+[v171_target]).total==v171_baseStatus.total)
+let v171_other=v171_readyUnits.first{$0.stageLabel != v171_stage}!
+var v171_across=v171_restoredMastery;v171_across.recordPractice(v171_other.questions("단어").first(where:roundEligible)!,true,unitID:v171_other.id)
+precondition(v171_across.stageStatus(v171_stage,skill:"단어",units:v171_readyUnits).correct==1)
+print("V17.1: fixed stage denominators, repeats, errors, other levels, duplicate IDs and persistence: PASS")
 print("V16: per-skill persistent preferences, temporary capacity adjustment, backup/restore and reset: PASS")
 print("V15: 65 enriched units, stable legacy IDs, exact 30-question quotas, unit-first fallback, grammar tiles and persistent review mix: PASS")
 

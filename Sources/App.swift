@@ -275,7 +275,6 @@ struct Root: View {
     var home:some View {Group {
         studyDashboard
     }}
-    func accuracy(_ skill:String)->Double { Double(store.p.correct[skill,default:0])/Double(max(1,store.p.attempts[skill,default:0])) }
     func startBeginner(){if store.p.resumableQuizzes.contains(where:{$0.session.placement}) {confirmBeginner=true;return};beginBeginner()}
     func beginBeginner(){guard let first=curriculumStart("A1") else{return};var p=store.p;p.removePlacement();p.placed=true;p.level=first.level;p.curriculum=CurriculumProgress(start:first.id);store.p=p}
     var selectedUnit:CurriculumUnit? {curriculumUnits.first{$0.id==store.p.selectedUnitID} ?? store.p.currentUnit}
@@ -309,6 +308,10 @@ struct Root: View {
             VStack(alignment:.leading,spacing:14){
                 HStack{Text("나의 학습 수준").font(.subheadline.bold());Spacer();Text(store.p.currentUnit?.stageLabel ?? store.p.level).font(.headline).padding(8).background(.white.opacity(0.18),in:Capsule())}
                 Text(unit.title).font(.system(size:26,weight:.heavy,design:.rounded))
+                let topic=plan.masteryStatus(units:[unit])
+                HStack{Text("선택 단원 숙달도").font(.caption.bold());Spacer();Text(topic.total>0 ? "\(topic.correct*100/topic.total)%":"—").font(.caption.bold())}
+                ProgressView(value:Double(topic.correct),total:Double(max(1,topic.total))).tint(.white)
+
                 HStack{Text("현재 학습 주제 · "+unit.stageLabel).font(.caption);Spacer();Button{showCurriculum=true}label:{Label("주제 변경",systemImage:"chevron.right").font(.caption.bold()).padding(8).background(.white.opacity(0.16),in:Capsule())}}
                 if let saved=store.p.resumableQuizzes.first {Button{begin(saved.session)}label:{HStack{Image(systemName:"play.fill");VStack(alignment:.leading){Text("이어서 학습").font(.headline);Text(saved.session.title+" · "+saved.resumeLabel).font(.caption)};Spacer();Image(systemName:"chevron.right")}.padding(14).foregroundStyle(ink).background(.white,in:RoundedRectangle(cornerRadius:17))}}
                 Button{guided(unit)}label:{HStack{Image(systemName:"bolt.fill");Text("새 통합 학습 시작").font(.headline);Spacer();Image(systemName:"chevron.right")}.padding(14).foregroundStyle(ink).background(.white,in:RoundedRectangle(cornerRadius:17))}
@@ -343,7 +346,31 @@ struct Root: View {
         GeminiSettingsView()
 
     }}
-    var profile:some View { Group{Text("My progress.").font(.largeTitle.bold());Button{learnerDraft=store.p.learnerName ?? "";editName=true}label:{HStack{Image(systemName:"person.crop.circle").font(.title2);Text(store.p.learnerName.flatMap{$0.isEmpty ? nil:$0} ?? "내 이름 설정").font(.headline);Spacer();Image(systemName:"pencil.line")}.panel()};dailyGoalCard;CompanionCard();HStack{metric("누적 XP",store.p.xp);metric("학습일",store.p.days.count)};Text(store.p.placed ? "현재 수준 · \(store.p.currentUnit?.stageLabel ?? store.p.level)":"현재 수준 · 미진단").font(.title2.bold());ForEach(skills,id:\.self){skill in VStack(alignment:.leading){HStack{Text(skill);Spacer();Text("\(store.p.correct[skill,default:0])/\(store.p.attempts[skill,default:0])")};ProgressView(value:accuracy(skill)).tint(ink)}.panel()};BackupControls();Button(role:.destructive){confirmReset=true}label:{Label("학습 기록 초기화",systemImage:"trash").panel()}; SoundPreferences(); CreditsControls(); Button{placement()}label:{Text("레벨 재진단").cta()}} }
+    var profileMastery:some View {Group {
+        if let unit=store.p.currentUnit,let plan=store.p.currentPlan {
+            let stage=unit.stageLabel
+            let total=plan.stageStatus(stage,units:curriculumUnits)
+            VStack(alignment:.leading,spacing:10){
+                HStack{Text("현재 수준 · "+stage).font(.title2.bold());Spacer();Text(total.total>0 ? "\(total.correct*100/total.total)%":"—").font(.title2.bold()).foregroundStyle(electric)}
+                Text("수준 전체 숙달 · \(total.correct) / \(total.total)문항").font(.subheadline.bold())
+                ProgressView(value:Double(total.correct),total:Double(max(1,total.total))).tint(electric)
+                Text("이 수준의 전체 필수 문항 중 숙달한 수입니다. 복습 횟수는 분모에 포함되지 않아요.").font(.caption).foregroundStyle(.secondary)
+            }.panel()
+            ForEach(skills,id:\.self){skill in
+                let status=plan.stageStatus(stage,skill:skill,units:curriculumUnits)
+                VStack(alignment:.leading,spacing:8){
+                    HStack{Text(skill).font(.headline);Spacer();Text(status.total>0 ? "\(status.correct*100/status.total)%":"—").font(.headline).foregroundStyle(electric)}
+                    if status.total>0 {
+                        ProgressView(value:Double(status.correct),total:Double(status.total)).tint(electric)
+                        Text("숙달 \(status.correct) / 전체 \(status.total)문항").font(.caption).foregroundStyle(.secondary)
+                    }else{Text("이 수준에 제공되는 문항 없음").font(.caption).foregroundStyle(.secondary)}
+                }.panel()
+            }
+            let topic=plan.masteryStatus(units:[unit])
+            VStack(alignment:.leading,spacing:8){Text("추천 학습 주제 · "+unit.title).font(.headline);Text("단원 숙달 \(topic.correct) / \(topic.total)문항").font(.caption);ProgressView(value:Double(topic.correct),total:Double(max(1,topic.total))).tint(electric)}.panel()
+        }else{Text("현재 수준 · 미진단").font(.title2.bold())}
+    }}
+    var profile:some View { Group{Text("My progress.").font(.largeTitle.bold());Button{learnerDraft=store.p.learnerName ?? "";editName=true}label:{HStack{Image(systemName:"person.crop.circle").font(.title2);Text(store.p.learnerName.flatMap{$0.isEmpty ? nil:$0} ?? "내 이름 설정").font(.headline);Spacer();Image(systemName:"pencil.line")}.panel()};dailyGoalCard;CompanionCard();HStack{metric("누적 XP",store.p.xp);metric("학습일",store.p.days.count)};profileMastery;BackupControls();Button(role:.destructive){confirmReset=true}label:{Label("학습 기록 초기화",systemImage:"trash").panel()}; SoundPreferences(); CreditsControls(); Button{placement()}label:{Text("레벨 재진단").cta()}} }
     func metric(_ title:String,_ number:Int)->some View {VStack(alignment:.leading,spacing:8){Text(title).font(.caption);Text("\(number)").font(.system(size:38,weight:.bold,design:.rounded))}.frame(maxWidth:.infinity,alignment:.leading).panel()}
     var resumeShelf:some View {
         VStack(alignment:.leading,spacing:12){
