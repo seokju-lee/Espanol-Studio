@@ -42,7 +42,7 @@ struct CompanionState: Codable, Equatable {
     static func level(_ xp:Int)->Int {let x=Double(max(0,xp))/100.0;let root=sqrt(1.0+8.0*x);return 1+Int((root-1.0)/2.0)}
     static func threshold(_ level:Int)->Int {let n=max(0,level-1);return 50*n*(n+1)}
     mutating func select(_ item:CompanionItem,coins:inout Int,xp:Int)->Bool {
-        guard Self.level(xp)>=item.requiredLevel else{return false}
+        guard owned.contains(item.id) || Self.level(xp)>=item.requiredLevel else{return false}
         if !owned.contains(item.id){guard coins>=item.price else{return false};coins-=item.price;owned.insert(item.id)}
         if equipped[item.category]==item.id {equipped.removeValue(forKey:item.category)}else{equipped[item.category]=item.id}
         return true

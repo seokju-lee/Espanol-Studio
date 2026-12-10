@@ -27,3 +27,16 @@ struct ConversationHintOutput {
     @Guide(description: "Accurate Korean translation of the example Spanish reply.")
     var korean:String
 }
+
+@Generable
+struct KoreanTranslationItem {
+    @Guide(description: "Exact id copied from the supplied item.")
+    var id:String
+    @Guide(description: "Natural Korean translation of the supplied Spanish text only.")
+    var korean:String
+}
+@Generable
+struct KoreanTranslationRepair {
+    @Guide(description: "Translate each input item into Korean, keeping its exact id.")
+    var items:[KoreanTranslationItem]
+}

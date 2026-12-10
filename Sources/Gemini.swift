@@ -13,6 +13,7 @@ struct GeminiFailure:LocalizedError {let message:String;var errorDescription:Str
 struct GeminiChatOutput:Decodable {
     let reply:String
     var translations:[String]? = nil
+    var replyKorean:String? = nil
     var learnerKorean:String? = nil
     var correctedSpanish:String? = nil
     var feedbackKorean:String? = nil

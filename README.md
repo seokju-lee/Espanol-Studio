@@ -1,4 +1,19 @@
-# Español Studio v13.0 — Unified learning path and Gemini conversation
+# Español Studio v15 — Custom study rounds and richer topic units
+
+## Current release
+- Choose 1–100 questions each round (10/20/30/50 shortcuts). Choose the exact number of review questions within that total, including zero. Due/independent-review items are prioritized; previously learned items can fill the rest. Repeated mistakes/strong hints trigger additional mastery rounds after the chosen initial count. After completion, “다음 회차 설정” opens a fresh configuration screen. One shared progress ledger and one active non-chat checkpoint remain.
+- Adds 1,893 hand-authored vocabulary/phrase entries and 375 Spanish/Korean sentence pairs to the existing 65 core units via two bundled JSON resource files. Each core unit now has 32–42 vocabulary entries; A1 greeting unit has 42. The original 335 generated units, cached corpus, question IDs, references, 400-unit structure and 60 internal stages stay intact. Runtime additions are included in the curriculum/wordbook and mastery marks. Repeated vocabulary across different topics is possible; counts refer to entries, not globally unique lemmas.
+- The selected unit is always used first. Only after its remaining new items cannot meet the requested count does the app use nearby units of the same CEFR band, retaining each question's original unit ID. No invented content or duplicate IDs to meet a quota; if the total new/review supply is insufficient, adjust the settings. The selected unit is not a hard cap on session size.
+- Grammar uses shuffled word tiles to reconstruct a model sentence (including full legacy curriculum sentence exercises). This tests model word order, not all equally valid Spanish paraphrases. Hints and independent-mastery retries remain available. Old standalone non-curriculum reviews/diagnostic items can retain legacy formats.
+- Home/Learn show the current topic, learning level, goal, resume or new practice, and six skill buttons instead of the per-skill fixed fractions. Unit selection remains unrestricted; selecting a topic does not alter the recommended progression. Today review can also use a configurable count. The wordbook and favorite quick-practice shortcuts remain unchanged.
+- No new learning reset: v14's one-time reset marker is preserved. Existing progress is retained; newly added required material can reopen a previously completed core unit. No change to Gemini, API keys, companion state, icon, bundle ID, CI runner or corpus generator. The expansion is authored by AI and not professionally proofread or CEFR-certified.
+- Validation: Swift Foundation regression tests on Linux, 400-unit synthetic fixture with appended material, stable legacy IDs, exact new/review count, selected-unit-first fallback, tile reconstruction, persistence, and Swift syntax parsing. Actual iOS SDK/SwiftUI compilation and device rendering are unverified.
+
+Install by copying Sources, Tests, project.yml and README.md into the existing v10+ repository. No corpus cache invalidation required. See historical notes below.
+
+---
+
+# Español Studio v14.0 — Daily learning dashboard and Gemini translation recovery
 
 ## Current release
 - One active non-conversation checkpoint, one curriculum mastery ledger for all six skills. Mixed batches of up to 18 questions; all required questions must be correct and required independent review cleared. Review, vocabulary book and favorites share the same question identity and checkpoint. The separate free-practice and non-chat AI Studio entry points are removed, while their source/data are retained for compatibility.
@@ -257,3 +272,11 @@ For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and l
 - Reject hints copied from previous learner turns, including old cached suggestions. For a common beginner greeting dead-end, add a new everyday question and use a matching example answer. Validate new suggestions against the actual latest tutor message and learner history. Hints remain visible during speech, and validated hints are cached.
 - Gemini receives the actual latest learner utterance as the user role; instructional metadata stays in the system instruction. Limit history to 16 turns, request concise JSON (768 tokens A1/A2, 1280 higher levels), and offer Flash-Lite in settings. The minimum thinking setting remains unchanged. A valid greeting reply can be advanced locally without another network request. No automatic switch to a paid model.
 - These are code-level changes; iOS device recognition and remote API latency still require real-device measurement.
+
+## v14.0 — Daily learning dashboard, translation recovery and learning reset
+
+- Home and Learn use a daily-practice dashboard: current selected unit, remaining mastery, daily XP goal, due reviews, one resumable checkpoint and six actionable skill cards. Each area uses the same curriculum question IDs and marks; switching routes retains completed marks and queues pending mistakes. A short lesson contains up to 12 questions. Unit selection is free and moved to a dedicated picker. A completed lesson is not necessarily a completed unit.
+- Translation output now accepts complete Korean turn translations as well as aligned sentence translations. Missing lines get one automatic, independent translation-only repair request; the bubble exposes an explicit retry action if repair is unsuccessful. Repair never changes the Spanish reply or stops the microphone, and merges by stable IDs into the latest draft. An extra Gemini request is used only when necessary.
+- This personal-app update intentionally resets learning state once on first launch (including XP, coins, reviews, favorites, chat history, placement and checkpoints). It starts at A1, keeps the learner name, daily goal, owned cosmetics and the independent Keychain/API settings. The one-time reset marker is stored outside the progress payload; subsequent launches preserve new progress. Profile also offers a confirmed manual reset. Exported JSON files outside the app are not deleted; restoring an old file explicitly will restore its data.
+- New original 1024×1024 RGB app icon, with Spanish ñ and a speech bubble. The app bundle ID remains unchanged.
+- Linux Swift model tests and parsing only; actual Apple SDK, device UI, and live authenticated API remain unverified.

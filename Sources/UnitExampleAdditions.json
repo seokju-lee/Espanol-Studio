@@ -1,0 +1,2757 @@
+{
+ "a1-01": [
+  {
+   "spanish": "¡Buenos días! ¿Qué tal?",
+   "korean": "좋은 아침이에요! 어떻게 지내요?",
+   "blank": "¡___ días! ¿Qué tal?",
+   "answer": "Buenos",
+   "key": "v15-2b382385c0b3132d"
+  },
+  {
+   "spanish": "Muy bien, muchas gracias.",
+   "korean": "아주 잘 지내요, 정말 고마워요.",
+   "blank": "___ bien, muchas gracias.",
+   "answer": "Muy",
+   "key": "v15-36d62ea021ff3a13"
+  },
+  {
+   "spanish": "Hasta mañana, Marta.",
+   "korean": "내일 봐요, 마르타.",
+   "blank": "___ mañana, Marta.",
+   "answer": "Hasta",
+   "key": "v15-e0d7beb4f426b757"
+  },
+  {
+   "spanish": "Nos vemos el lunes.",
+   "korean": "월요일에 봐요.",
+   "blank": "___ vemos el lunes.",
+   "answer": "Nos",
+   "key": "v15-e412e58419e5b2a7"
+  },
+  {
+   "spanish": "Buenas tardes, señor García.",
+   "korean": "안녕하세요, 가르시아 씨(오후 인사).",
+   "blank": "___ tardes, señor García.",
+   "answer": "Buenas",
+   "key": "v15-9c0201d76250e92b"
+  },
+  {
+   "spanish": "¿Cómo está usted hoy?",
+   "korean": "오늘 어떻게 지내세요?",
+   "blank": "¿___ está usted hoy?",
+   "answer": "Cómo",
+   "key": "v15-752505d57e2df183"
+  },
+  {
+   "spanish": "Lo siento mucho.",
+   "korean": "정말 미안해요.",
+   "blank": "___ siento mucho.",
+   "answer": "Lo",
+   "key": "v15-0d5344445372d17b"
+  },
+  {
+   "spanish": "Muchas gracias por tu ayuda.",
+   "korean": "도와줘서 정말 고마워.",
+   "blank": "___ gracias por tu ayuda.",
+   "answer": "Muchas",
+   "key": "v15-abba31dcd3575f09"
+  },
+  {
+   "spanish": "Disculpe, ¿puedo pasar?",
+   "korean": "실례합니다, 지나가도 될까요?",
+   "blank": "___, ¿puedo pasar?",
+   "answer": "Disculpe",
+   "key": "v15-78064577ff6fc17a"
+  },
+  {
+   "spanish": "¡Que tengas un buen día!",
+   "korean": "좋은 하루 보내세요!",
+   "blank": "¡___ tengas un buen día!",
+   "answer": "Que",
+   "key": "v15-29a6614416e1584b"
+  },
+  {
+   "spanish": "Encantada de conocerte.",
+   "korean": "만나서 반가워(여성 화자).",
+   "blank": "___ de conocerte.",
+   "answer": "Encantada",
+   "key": "v15-583a82a5b21aeaf2"
+  },
+  {
+   "spanish": "No hay de qué.",
+   "korean": "별말씀을요.",
+   "blank": "___ hay de qué.",
+   "answer": "No",
+   "key": "v15-8641288dbb757927"
+  },
+  {
+   "spanish": "Hasta la próxima semana.",
+   "korean": "다음 주에 봐요.",
+   "blank": "___ la próxima semana.",
+   "answer": "Hasta",
+   "key": "v15-6a1130e20bea10c3"
+  },
+  {
+   "spanish": "Estoy bastante bien, ¿y tú?",
+   "korean": "꽤 잘 지내, 너는?",
+   "blank": "___ bastante bien, ¿y tú?",
+   "answer": "Estoy",
+   "key": "v15-0579a6da176591a2"
+  },
+  {
+   "spanish": "Buenas noches, hasta mañana.",
+   "korean": "안녕히 주무세요, 내일 봐요.",
+   "blank": "___ noches, hasta mañana.",
+   "answer": "Buenas",
+   "key": "v15-c1f90c716cf1fce1"
+  },
+  {
+   "spanish": "Cuídate mucho, amigo.",
+   "korean": "몸조심해, 친구야.",
+   "blank": "___ mucho, amigo.",
+   "answer": "Cuídate",
+   "key": "v15-42d9fcd21049bc7c"
+  }
+ ],
+ "a1-14": [
+  {
+   "spanish": "Escribe tu nombre aquí.",
+   "korean": "여기에 이름을 쓰세요.",
+   "blank": "___ tu nombre aquí.",
+   "answer": "Escribe",
+   "key": "v15-2dbb8a9cd8b224fc"
+  },
+  {
+   "spanish": "¿Cómo se escribe tu apellido?",
+   "korean": "네 성은 어떻게 쓰니?",
+   "blank": "¿___ se escribe tu apellido?",
+   "answer": "Cómo",
+   "key": "v15-8ec368e999eb7439"
+  },
+  {
+   "spanish": "Lee la frase en voz alta.",
+   "korean": "문장을 소리 내어 읽으세요.",
+   "blank": "___ la frase en voz alta.",
+   "answer": "Lee",
+   "key": "v15-398505e8f12beeda"
+  },
+  {
+   "spanish": "Es una letra mayúscula.",
+   "korean": "대문자입니다.",
+   "blank": "___ una letra mayúscula.",
+   "answer": "Es",
+   "key": "v15-41e245fd5bba505f"
+  },
+  {
+   "spanish": "La palabra tiene dos sílabas.",
+   "korean": "그 단어는 두 음절이에요.",
+   "blank": "___ palabra tiene dos sílabas.",
+   "answer": "La",
+   "key": "v15-3f7740439b3acc8c"
+  },
+  {
+   "spanish": "¿Dónde está la tilde?",
+   "korean": "강세 부호는 어디에 있나요?",
+   "blank": "¿___ está la tilde?",
+   "answer": "Dónde",
+   "key": "v15-33b5b39185c8148c"
+  },
+  {
+   "spanish": "Escucha y repite el sonido.",
+   "korean": "소리를 듣고 반복하세요.",
+   "blank": "___ y repite el sonido.",
+   "answer": "Escucha",
+   "key": "v15-04501fca279ff1c4"
+  },
+  {
+   "spanish": "Pon una coma aquí.",
+   "korean": "여기에 쉼표를 넣으세요.",
+   "blank": "___ una coma aquí.",
+   "answer": "Pon",
+   "key": "v15-8b4a098a999a9cf3"
+  },
+  {
+   "spanish": "No entiendo esta palabra.",
+   "korean": "이 단어를 이해하지 못해요.",
+   "blank": "___ entiendo esta palabra.",
+   "answer": "No",
+   "key": "v15-0f55bb1cdc01cfaf"
+  }
+ ],
+ "a1-15": [
+  {
+   "spanish": "Abre el libro, por favor.",
+   "korean": "책을 펴세요.",
+   "blank": "___ el libro, por favor.",
+   "answer": "Abre",
+   "key": "v15-8118e5958f7dab73"
+  },
+  {
+   "spanish": "Tengo una pregunta para la profesora.",
+   "korean": "여자 선생님께 질문이 있어요.",
+   "blank": "___ una pregunta para la profesora.",
+   "answer": "Tengo",
+   "key": "v15-962afdbaaf669aab"
+  },
+  {
+   "spanish": "¿Puedes repetir la frase?",
+   "korean": "문장을 반복해 줄 수 있니?",
+   "blank": "¿___ repetir la frase?",
+   "answer": "Puedes",
+   "key": "v15-a526d0d3a3d97b2d"
+  },
+  {
+   "spanish": "Necesito un diccionario.",
+   "korean": "사전이 필요해요.",
+   "blank": "___ un diccionario.",
+   "answer": "Necesito",
+   "key": "v15-100c33611e95ae41"
+  },
+  {
+   "spanish": "Escribe la respuesta en el cuaderno.",
+   "korean": "공책에 답을 쓰세요.",
+   "blank": "___ la respuesta en el cuaderno.",
+   "answer": "Escribe",
+   "key": "v15-630bc0a82a3df711"
+  },
+  {
+   "spanish": "Hoy tenemos un examen.",
+   "korean": "오늘 우리는 시험이 있어요.",
+   "blank": "___ tenemos un examen.",
+   "answer": "Hoy",
+   "key": "v15-95433775a392f670"
+  },
+  {
+   "spanish": "La mochila está debajo de la mesa.",
+   "korean": "배낭은 탁자 아래에 있어요.",
+   "blank": "___ mochila está debajo de la mesa.",
+   "answer": "La",
+   "key": "v15-4b599b009ba879fc"
+  },
+  {
+   "spanish": "No comprendo este ejercicio.",
+   "korean": "이 문제를 이해하지 못해요.",
+   "blank": "___ comprendo este ejercicio.",
+   "answer": "No",
+   "key": "v15-2f6665d962f00ad7"
+  },
+  {
+   "spanish": "Habla un poco más despacio.",
+   "korean": "조금 더 천천히 말해 주세요.",
+   "blank": "___ un poco más despacio.",
+   "answer": "Habla",
+   "key": "v15-2b8baab649cdab14"
+  },
+  {
+   "spanish": "Practico español con mi compañero.",
+   "korean": "남자 동료와 스페인어를 연습해요.",
+   "blank": "___ español con mi compañero.",
+   "answer": "Practico",
+   "key": "v15-700910238422d815"
+  }
+ ],
+ "a1-02": [
+  {
+   "spanish": "Me llamo Pablo y vivo en Madrid.",
+   "korean": "제 이름은 파블로이고 마드리드에 살아요.",
+   "blank": "___ llamo Pablo y vivo en Madrid.",
+   "answer": "Me",
+   "key": "v15-d561ce407ca561e8"
+  },
+  {
+   "spanish": "Soy estudiante de medicina.",
+   "korean": "저는 의대생이에요.",
+   "blank": "___ estudiante de medicina.",
+   "answer": "Soy",
+   "key": "v15-8508931f67758757"
+  },
+  {
+   "spanish": "Tengo veinte años.",
+   "korean": "스무 살이에요.",
+   "blank": "___ veinte años.",
+   "answer": "Tengo",
+   "key": "v15-37b8f3114d90bee9"
+  },
+  {
+   "spanish": "Mi amiga se llama Ana.",
+   "korean": "제 여자 친구의 이름은 아나예요.",
+   "blank": "___ amiga se llama Ana.",
+   "answer": "Mi",
+   "key": "v15-038e57b5b7a19a54"
+  },
+  {
+   "spanish": "Trabajo en un hospital.",
+   "korean": "병원에서 일해요.",
+   "blank": "___ en un hospital.",
+   "answer": "Trabajo",
+   "key": "v15-c75e06c48343b980"
+  },
+  {
+   "spanish": "¿Cuál es tu profesión?",
+   "korean": "네 직업은 뭐니?",
+   "blank": "¿___ es tu profesión?",
+   "answer": "Cuál",
+   "key": "v15-53cf77ce25ea86b2"
+  },
+  {
+   "spanish": "Vivo cerca de la universidad.",
+   "korean": "대학교 근처에 살아요.",
+   "blank": "___ cerca de la universidad.",
+   "answer": "Vivo",
+   "key": "v15-69f43f4a8346aa33"
+  },
+  {
+   "spanish": "Ella tiene dos hermanos.",
+   "korean": "그녀는 남자 형제가 둘 있어요.",
+   "blank": "___ tiene dos hermanos.",
+   "answer": "Ella",
+   "key": "v15-4e00e309331af19b"
+  },
+  {
+   "spanish": "Somos amigos de la escuela.",
+   "korean": "우리는 학교 친구예요.",
+   "blank": "___ amigos de la escuela.",
+   "answer": "Somos",
+   "key": "v15-f1f9ca40688e76fc"
+  },
+  {
+   "spanish": "¿Dónde vives ahora?",
+   "korean": "지금 어디에 사니?",
+   "blank": "¿___ vives ahora?",
+   "answer": "Dónde",
+   "key": "v15-93dccdcd317110c6"
+  }
+ ],
+ "a1-16": [
+  {
+   "spanish": "Soy de Corea del Sur.",
+   "korean": "저는 대한민국 출신이에요.",
+   "blank": "___ de Corea del Sur.",
+   "answer": "Soy",
+   "key": "v15-70a0577fc880e7b4"
+  },
+  {
+   "spanish": "Mi madre es mexicana.",
+   "korean": "제 어머니는 멕시코 사람이에요.",
+   "blank": "___ madre es mexicana.",
+   "answer": "Mi",
+   "key": "v15-7e4c63183cc3e00b"
+  },
+  {
+   "spanish": "Hablo coreano e inglés.",
+   "korean": "저는 한국어와 영어를 해요.",
+   "blank": "___ coreano e inglés.",
+   "answer": "Hablo",
+   "key": "v15-58b33a01aae64a8b"
+  },
+  {
+   "spanish": "¿Hablas un poco de español?",
+   "korean": "스페인어를 조금 하니?",
+   "blank": "¿___ un poco de español?",
+   "answer": "Hablas",
+   "key": "v15-1fc7f4d716d2e787"
+  },
+  {
+   "spanish": "Ella vive en Francia.",
+   "korean": "그녀는 프랑스에 살아요.",
+   "blank": "___ vive en Francia.",
+   "answer": "Ella",
+   "key": "v15-8e7a1429cb8908eb"
+  },
+  {
+   "spanish": "Mi amigo es chileno.",
+   "korean": "남자 친구는 칠레 사람이에요.",
+   "blank": "___ amigo es chileno.",
+   "answer": "Mi",
+   "key": "v15-b3fcbc6e17efebb4"
+  },
+  {
+   "spanish": "Somos de países diferentes.",
+   "korean": "우리는 서로 다른 나라 출신이에요.",
+   "blank": "___ de países diferentes.",
+   "answer": "Somos",
+   "key": "v15-828eac8e402d1601"
+  },
+  {
+   "spanish": "Aprendo portugués en casa.",
+   "korean": "집에서 포르투갈어를 배워요.",
+   "blank": "___ portugués en casa.",
+   "answer": "Aprendo",
+   "key": "v15-b6e48530f7a3aca5"
+  },
+  {
+   "spanish": "¿De dónde son tus padres?",
+   "korean": "네 부모님은 어디 출신이니?",
+   "blank": "¿___ dónde son tus padres?",
+   "answer": "De",
+   "key": "v15-9d02f70425e520c0"
+  },
+  {
+   "spanish": "Entiendo italiano, pero no lo hablo.",
+   "korean": "이탈리아어를 이해하지만 말하지는 못해요.",
+   "blank": "___ italiano, pero no lo hablo.",
+   "answer": "Entiendo",
+   "key": "v15-16eb8f396ca190d3"
+  }
+ ],
+ "a1-03": [
+  {
+   "spanish": "La taza está en la mesa.",
+   "korean": "컵은 탁자 위에 있어요.",
+   "blank": "___ taza está en la mesa.",
+   "answer": "La",
+   "key": "v15-32a1e4ade664256e"
+  },
+  {
+   "spanish": "Tengo un paraguas negro.",
+   "korean": "검은 우산이 있어요.",
+   "blank": "___ un paraguas negro.",
+   "answer": "Tengo",
+   "key": "v15-d74164e4b7a9a5a7"
+  },
+  {
+   "spanish": "Necesito una cuchara y un tenedor.",
+   "korean": "숟가락과 포크가 필요해요.",
+   "blank": "___ una cuchara y un tenedor.",
+   "answer": "Necesito",
+   "key": "v15-15d3d70bb1a73660"
+  },
+  {
+   "spanish": "El móvil está en la bolsa.",
+   "korean": "휴대전화는 가방에 있어요.",
+   "blank": "___ móvil está en la bolsa.",
+   "answer": "El",
+   "key": "v15-4341fb7b043595a6"
+  },
+  {
+   "spanish": "Hay una lámpara en el cuarto.",
+   "korean": "방에 램프가 있어요.",
+   "blank": "___ una lámpara en el cuarto.",
+   "answer": "Hay",
+   "key": "v15-e05c1b875bff5571"
+  },
+  {
+   "spanish": "El espejo es grande.",
+   "korean": "거울은 커요.",
+   "blank": "___ espejo es grande.",
+   "answer": "El",
+   "key": "v15-07f475e59bf11b7f"
+  },
+  {
+   "spanish": "¿Dónde están las llaves?",
+   "korean": "열쇠들은 어디에 있나요?",
+   "blank": "¿___ están las llaves?",
+   "answer": "Dónde",
+   "key": "v15-0051d5a7bf2c5ffb"
+  },
+  {
+   "spanish": "La caja está vacía.",
+   "korean": "상자는 비어 있어요.",
+   "blank": "___ caja está vacía.",
+   "answer": "La",
+   "key": "v15-0d56a349c1b97906"
+  },
+  {
+   "spanish": "Compré un regalo para Ana.",
+   "korean": "아나를 위한 선물을 샀어요.",
+   "blank": "___ un regalo para Ana.",
+   "answer": "Compré",
+   "key": "v15-3bf7664b8687fe0e"
+  },
+  {
+   "spanish": "Es una foto de mi familia.",
+   "korean": "제 가족 사진이에요.",
+   "blank": "___ una foto de mi familia.",
+   "answer": "Es",
+   "key": "v15-14b6e40b815aae10"
+  }
+ ],
+ "a1-04": [
+  {
+   "spanish": "Tengo dos hermanas y un hermano.",
+   "korean": "여자 형제 둘과 남자 형제 하나가 있어요.",
+   "blank": "___ dos hermanas y un hermano.",
+   "answer": "Tengo",
+   "key": "v15-ac664c34c7a264b9"
+  },
+  {
+   "spanish": "Mi abuela tiene ochenta años.",
+   "korean": "할머니는 여든 살이에요.",
+   "blank": "___ abuela tiene ochenta años.",
+   "answer": "Mi",
+   "key": "v15-7546d6f913cb4c39"
+  },
+  {
+   "spanish": "Somos cinco en casa.",
+   "korean": "우리 집은 다섯 식구예요.",
+   "blank": "___ cinco en casa.",
+   "answer": "Somos",
+   "key": "v15-3fc90b278cb2a14f"
+  },
+  {
+   "spanish": "Mi padre trabaja en una tienda.",
+   "korean": "아버지는 가게에서 일하세요.",
+   "blank": "___ padre trabaja en una tienda.",
+   "answer": "Mi",
+   "key": "v15-cf61a26dac596cb2"
+  },
+  {
+   "spanish": "¿Cuántos hijos tienes?",
+   "korean": "자녀가 몇 명 있니?",
+   "blank": "¿___ hijos tienes?",
+   "answer": "Cuántos",
+   "key": "v15-2af9b6cfc584e923"
+  },
+  {
+   "spanish": "Mi tía vive en Madrid.",
+   "korean": "이모는 마드리드에 살아요.",
+   "blank": "___ tía vive en Madrid.",
+   "answer": "Mi",
+   "key": "v15-c09543cdc4243455"
+  },
+  {
+   "spanish": "El bebé tiene seis meses.",
+   "korean": "아기는 생후 여섯 달이에요.",
+   "blank": "___ bebé tiene seis meses.",
+   "answer": "El",
+   "key": "v15-999806fea672458a"
+  },
+  {
+   "spanish": "Mi primo tiene quince años.",
+   "korean": "제 남자 사촌은 열다섯 살이에요.",
+   "blank": "___ primo tiene quince años.",
+   "answer": "Mi",
+   "key": "v15-3458617c5702092f"
+  },
+  {
+   "spanish": "Los abuelos están en casa.",
+   "korean": "조부모님은 집에 계세요.",
+   "blank": "___ abuelos están en casa.",
+   "answer": "Los",
+   "key": "v15-9f1a8bae2ba6d037"
+  },
+  {
+   "spanish": "Tengo treinta libros.",
+   "korean": "책이 서른 권 있어요.",
+   "blank": "___ treinta libros.",
+   "answer": "Tengo",
+   "key": "v15-dcedfded095ef379"
+  }
+ ],
+ "a1-05": [
+  {
+   "spanish": "Bebo agua por la mañana.",
+   "korean": "아침에 물을 마셔요.",
+   "blank": "___ agua por la mañana.",
+   "answer": "Bebo",
+   "key": "v15-821e4f06ebaa1b0d"
+  },
+  {
+   "spanish": "Mi hermano lee un libro.",
+   "korean": "남자 형제는 책을 읽어요.",
+   "blank": "___ hermano lee un libro.",
+   "answer": "Mi",
+   "key": "v15-e49d4b18fb14473e"
+  },
+  {
+   "spanish": "Nosotros comemos en casa.",
+   "korean": "우리는 집에서 먹어요.",
+   "blank": "___ comemos en casa.",
+   "answer": "Nosotros",
+   "key": "v15-171c5091bd58c268"
+  },
+  {
+   "spanish": "Ellas escriben cartas.",
+   "korean": "그녀들은 편지를 써요.",
+   "blank": "___ escriben cartas.",
+   "answer": "Ellas",
+   "key": "v15-a323281c95c2a9ed"
+  },
+  {
+   "spanish": "Tú escuchas música cada día.",
+   "korean": "너는 매일 음악을 들어.",
+   "blank": "___ escuchas música cada día.",
+   "answer": "Tú",
+   "key": "v15-fe685c809a192aba"
+  },
+  {
+   "spanish": "Compramos fruta en el mercado.",
+   "korean": "우리는 시장에서 과일을 사요.",
+   "blank": "___ fruta en el mercado.",
+   "answer": "Compramos",
+   "key": "v15-b5aca00960107ef8"
+  },
+  {
+   "spanish": "Trabajo de lunes a viernes.",
+   "korean": "월요일부터 금요일까지 일해요.",
+   "blank": "___ de lunes a viernes.",
+   "answer": "Trabajo",
+   "key": "v15-b6842e610ecf9a6c"
+  },
+  {
+   "spanish": "Juan vende ropa.",
+   "korean": "후안은 옷을 팔아요.",
+   "blank": "___ vende ropa.",
+   "answer": "Juan",
+   "key": "v15-5ce2ff6bd81bbafb"
+  },
+  {
+   "spanish": "Mis padres viven en Sevilla.",
+   "korean": "부모님은 세비야에 사세요.",
+   "blank": "___ padres viven en Sevilla.",
+   "answer": "Mis",
+   "key": "v15-64c1f42157065913"
+  },
+  {
+   "spanish": "Abrimos la tienda a las nueve.",
+   "korean": "아홉 시에 가게를 열어요.",
+   "blank": "___ la tienda a las nueve.",
+   "answer": "Abrimos",
+   "key": "v15-b47fbd08f2a0732e"
+  }
+ ],
+ "a1-06": [
+  {
+   "spanish": "Estoy cansado hoy.",
+   "korean": "오늘 피곤해요(남성 화자).",
+   "blank": "___ cansado hoy.",
+   "answer": "Estoy",
+   "key": "v15-fa96a4d57726f52d"
+  },
+  {
+   "spanish": "La farmacia está cerrada.",
+   "korean": "약국은 문을 닫았어요.",
+   "blank": "___ farmacia está cerrada.",
+   "answer": "La",
+   "key": "v15-ed6d289178a7b800"
+  },
+  {
+   "spanish": "Hay dos vasos en la mesa.",
+   "korean": "탁자 위에 잔이 두 개 있어요.",
+   "blank": "___ dos vasos en la mesa.",
+   "answer": "Hay",
+   "key": "v15-54980473bda17e06"
+  },
+  {
+   "spanish": "El gato está debajo de la silla.",
+   "korean": "고양이는 의자 아래에 있어요.",
+   "blank": "___ gato está debajo de la silla.",
+   "answer": "El",
+   "key": "v15-a93d27c6940aa32e"
+  },
+  {
+   "spanish": "La puerta está abierta.",
+   "korean": "문은 열려 있어요.",
+   "blank": "___ puerta está abierta.",
+   "answer": "La",
+   "key": "v15-a3d5fc94c864757d"
+  },
+  {
+   "spanish": "Estamos cerca de casa.",
+   "korean": "우리는 집 가까이에 있어요.",
+   "blank": "___ cerca de casa.",
+   "answer": "Estamos",
+   "key": "v15-b9e91ed267c22ba1"
+  },
+  {
+   "spanish": "La botella está vacía.",
+   "korean": "병은 비어 있어요.",
+   "blank": "___ botella está vacía.",
+   "answer": "La",
+   "key": "v15-606e3734d9e0fea3"
+  },
+  {
+   "spanish": "El libro está entre las cajas.",
+   "korean": "책은 상자들 사이에 있어요.",
+   "blank": "___ libro está entre las cajas.",
+   "answer": "El",
+   "key": "v15-356e328dbf3babc1"
+  },
+  {
+   "spanish": "Mi hermana está enferma.",
+   "korean": "여자 형제가 아파요.",
+   "blank": "___ hermana está enferma.",
+   "answer": "Mi",
+   "key": "v15-2fca99fb5f4f352c"
+  },
+  {
+   "spanish": "Hay un parque detrás del hotel.",
+   "korean": "호텔 뒤에 공원이 있어요.",
+   "blank": "___ un parque detrás del hotel.",
+   "answer": "Hay",
+   "key": "v15-e4311c31e8383fd4"
+  }
+ ],
+ "a1-17": [
+  {
+   "spanish": "Mi casa tiene dos dormitorios.",
+   "korean": "우리 집에는 침실이 두 개 있어요.",
+   "blank": "___ casa tiene dos dormitorios.",
+   "answer": "Mi",
+   "key": "v15-9dbf5acd0e382148"
+  },
+  {
+   "spanish": "Hay un sofá en el salón.",
+   "korean": "거실에 소파가 있어요.",
+   "blank": "___ un sofá en el salón.",
+   "answer": "Hay",
+   "key": "v15-81b64e3cb4bd863f"
+  },
+  {
+   "spanish": "La nevera está en la cocina.",
+   "korean": "냉장고는 부엌에 있어요.",
+   "blank": "___ nevera está en la cocina.",
+   "answer": "La",
+   "key": "v15-2b7e0eea6b30b7fb"
+  },
+  {
+   "spanish": "La ventana da al jardín.",
+   "korean": "창문은 정원 쪽으로 나 있어요.",
+   "blank": "___ ventana da al jardín.",
+   "answer": "La",
+   "key": "v15-fd53f1b1bf1e4819"
+  },
+  {
+   "spanish": "Vivo en el tercer piso.",
+   "korean": "저는 3층에 살아요.",
+   "blank": "___ en el tercer piso.",
+   "answer": "Vivo",
+   "key": "v15-94b9121e753fe319"
+  },
+  {
+   "spanish": "Mi ropa está en el armario.",
+   "korean": "제 옷은 옷장에 있어요.",
+   "blank": "___ ropa está en el armario.",
+   "answer": "Mi",
+   "key": "v15-3318f9261c8bff3b"
+  },
+  {
+   "spanish": "El baño está al final del pasillo.",
+   "korean": "화장실은 복도 끝에 있어요.",
+   "blank": "___ baño está al final del pasillo.",
+   "answer": "El",
+   "key": "v15-f1eaa4a9f7bb66ce"
+  },
+  {
+   "spanish": "Hay una alfombra bajo la mesa.",
+   "korean": "탁자 아래에 카펫이 있어요.",
+   "blank": "___ una alfombra bajo la mesa.",
+   "answer": "Hay",
+   "key": "v15-897a6e36786d4cde"
+  },
+  {
+   "spanish": "La almohada está sobre la cama.",
+   "korean": "베개는 침대 위에 있어요.",
+   "blank": "___ almohada está sobre la cama.",
+   "answer": "La",
+   "key": "v15-873e6343d5771ffd"
+  },
+  {
+   "spanish": "Tenemos una lavadora nueva.",
+   "korean": "새 세탁기가 있어요.",
+   "blank": "___ una lavadora nueva.",
+   "answer": "Tenemos",
+   "key": "v15-e32c4df982dbc3d9"
+  }
+ ],
+ "a1-07": [
+  {
+   "spanish": "Quiero una taza de té.",
+   "korean": "차 한 잔 주세요.",
+   "blank": "___ una taza de té.",
+   "answer": "Quiero",
+   "key": "v15-6d8e68b0441f2088"
+  },
+  {
+   "spanish": "Me gustan las manzanas.",
+   "korean": "저는 사과를 좋아해요.",
+   "blank": "___ gustan las manzanas.",
+   "answer": "Me",
+   "key": "v15-45f9625de33fa6aa"
+  },
+  {
+   "spanish": "No me gusta el pescado.",
+   "korean": "저는 생선을 좋아하지 않아요.",
+   "blank": "___ me gusta el pescado.",
+   "answer": "No",
+   "key": "v15-50b1effcedd340d5"
+  },
+  {
+   "spanish": "¿Me trae la cuenta, por favor?",
+   "korean": "계산서 좀 가져다주시겠어요?",
+   "blank": "¿___ trae la cuenta, por favor?",
+   "answer": "Me",
+   "key": "v15-b608f3a746e89f52"
+  },
+  {
+   "spanish": "Prefiero el zumo de naranja.",
+   "korean": "저는 오렌지 주스를 더 좋아해요.",
+   "blank": "___ el zumo de naranja.",
+   "answer": "Prefiero",
+   "key": "v15-ac9cedef2525f3df"
+  },
+  {
+   "spanish": "La sopa está muy caliente.",
+   "korean": "수프가 아주 뜨거워요.",
+   "blank": "___ sopa está muy caliente.",
+   "answer": "La",
+   "key": "v15-36f373c4cae893a3"
+  },
+  {
+   "spanish": "¿Qué quieres comer hoy?",
+   "korean": "오늘 무엇을 먹고 싶니?",
+   "blank": "¿___ quieres comer hoy?",
+   "answer": "Qué",
+   "key": "v15-85ffd9d3250f14fe"
+  },
+  {
+   "spanish": "Pedimos dos ensaladas.",
+   "korean": "우리는 샐러드 두 개를 주문해요.",
+   "blank": "___ dos ensaladas.",
+   "answer": "Pedimos",
+   "key": "v15-883bf431dcc48341"
+  },
+  {
+   "spanish": "El postre está delicioso.",
+   "korean": "디저트가 맛있어요.",
+   "blank": "___ postre está delicioso.",
+   "answer": "El",
+   "key": "v15-7a6869acbc5785a1"
+  },
+  {
+   "spanish": "Pago con tarjeta.",
+   "korean": "카드로 결제할게요.",
+   "blank": "___ con tarjeta.",
+   "answer": "Pago",
+   "key": "v15-be66f5001b191fbc"
+  }
+ ],
+ "a1-08": [
+  {
+   "spanish": "¿A qué hora sale el tren?",
+   "korean": "기차는 몇 시에 출발하나요?",
+   "blank": "¿___ qué hora sale el tren?",
+   "answer": "A",
+   "key": "v15-cf377dffcfb46516"
+  },
+  {
+   "spanish": "¿Dónde está la parada del autobús?",
+   "korean": "버스 정류장은 어디에 있나요?",
+   "blank": "¿___ está la parada del autobús?",
+   "answer": "Dónde",
+   "key": "v15-db8935134fe92886"
+  },
+  {
+   "spanish": "Voy al trabajo en metro.",
+   "korean": "지하철로 출근해요.",
+   "blank": "___ al trabajo en metro.",
+   "answer": "Voy",
+   "key": "v15-8639a824abaa3dfe"
+  },
+  {
+   "spanish": "Vamos al parque a pie.",
+   "korean": "우리는 공원에 걸어서 가요.",
+   "blank": "___ al parque a pie.",
+   "answer": "Vamos",
+   "key": "v15-4cfa6789b68f9893"
+  },
+  {
+   "spanish": "¿Quién viene contigo?",
+   "korean": "누가 너와 함께 오니?",
+   "blank": "¿___ viene contigo?",
+   "answer": "Quién",
+   "key": "v15-ede9a05fada5f4d6"
+  },
+  {
+   "spanish": "El avión llega a las cinco.",
+   "korean": "비행기는 다섯 시에 도착해요.",
+   "blank": "___ avión llega a las cinco.",
+   "answer": "El",
+   "key": "v15-099b09cac31c2aae"
+  },
+  {
+   "spanish": "¿Por qué vas en taxi?",
+   "korean": "왜 택시로 가니?",
+   "blank": "¿___ qué vas en taxi?",
+   "answer": "Por",
+   "key": "v15-52e7c4e5ef76914a"
+  },
+  {
+   "spanish": "Bajo del autobús aquí.",
+   "korean": "여기서 버스에서 내려요.",
+   "blank": "___ del autobús aquí.",
+   "answer": "Bajo",
+   "key": "v15-9def52e55d642f81"
+  },
+  {
+   "spanish": "¿Adónde vas esta tarde?",
+   "korean": "오늘 오후에 어디에 가니?",
+   "blank": "¿___ vas esta tarde?",
+   "answer": "Adónde",
+   "key": "v15-6dc5053b836b23f0"
+  }
+ ],
+ "a1-09": [
+  {
+   "spanish": "Hoy es miércoles.",
+   "korean": "오늘은 수요일이에요.",
+   "blank": "___ es miércoles.",
+   "answer": "Hoy",
+   "key": "v15-5b9870a89632f1cd"
+  },
+  {
+   "spanish": "Mi cumpleaños es en octubre.",
+   "korean": "제 생일은 10월이에요.",
+   "blank": "___ cumpleaños es en octubre.",
+   "answer": "Mi",
+   "key": "v15-b8c4c5312ac2d57d"
+  },
+  {
+   "spanish": "Son las tres de la tarde.",
+   "korean": "오후 세 시예요.",
+   "blank": "___ las tres de la tarde.",
+   "answer": "Son",
+   "key": "v15-311483269729810d"
+  },
+  {
+   "spanish": "Es la una y media.",
+   "korean": "한 시 반이에요.",
+   "blank": "___ la una y media.",
+   "answer": "Es",
+   "key": "v15-f0556eb93de48791"
+  },
+  {
+   "spanish": "Trabajo por la mañana.",
+   "korean": "아침에 일해요.",
+   "blank": "___ por la mañana.",
+   "answer": "Trabajo",
+   "key": "v15-dce890d25db60c68"
+  },
+  {
+   "spanish": "Mañana es viernes.",
+   "korean": "내일은 금요일이에요.",
+   "blank": "___ es viernes.",
+   "answer": "Mañana",
+   "key": "v15-6fbaaa64ce7d39cf"
+  },
+  {
+   "spanish": "La reunión empieza a las diez.",
+   "korean": "회의는 열 시에 시작해요.",
+   "blank": "___ reunión empieza a las diez.",
+   "answer": "La",
+   "key": "v15-ab48ad2d3254d1a6"
+  },
+  {
+   "spanish": "Llego a casa a medianoche.",
+   "korean": "자정에 집에 도착해요.",
+   "blank": "___ a casa a medianoche.",
+   "answer": "Llego",
+   "key": "v15-1aa549f78fe312fc"
+  },
+  {
+   "spanish": "Vamos al cine el sábado.",
+   "korean": "토요일에 영화관에 가요.",
+   "blank": "___ al cine el sábado.",
+   "answer": "Vamos",
+   "key": "v15-abc9d14d55988557"
+  },
+  {
+   "spanish": "Este mes tiene treinta días.",
+   "korean": "이번 달은 30일이에요.",
+   "blank": "___ mes tiene treinta días.",
+   "answer": "Este",
+   "key": "v15-2a480ee4905ea1ec"
+  }
+ ],
+ "a1-10": [
+  {
+   "spanish": "Tengo dos camisas blancas.",
+   "korean": "흰 셔츠 두 벌이 있어요.",
+   "blank": "___ dos camisas blancas.",
+   "answer": "Tengo",
+   "key": "v15-8718f7d05bc05cc1"
+  },
+  {
+   "spanish": "Las ventanas son grandes.",
+   "korean": "창문들이 커요.",
+   "blank": "___ ventanas son grandes.",
+   "answer": "Las",
+   "key": "v15-e491a72e43ef95bf"
+  },
+  {
+   "spanish": "Quiero un bolso pequeño y rojo.",
+   "korean": "작고 빨간 가방을 원해요.",
+   "blank": "___ un bolso pequeño y rojo.",
+   "answer": "Quiero",
+   "key": "v15-3c544fd4580b371b"
+  },
+  {
+   "spanish": "Los zapatos negros son nuevos.",
+   "korean": "검은 신발은 새것이에요.",
+   "blank": "___ zapatos negros son nuevos.",
+   "answer": "Los",
+   "key": "v15-fdb9c1bd24b6f9fd"
+  },
+  {
+   "spanish": "La mesa es redonda.",
+   "korean": "탁자는 둥글어요.",
+   "blank": "___ mesa es redonda.",
+   "answer": "La",
+   "key": "v15-8e26621214f0232a"
+  },
+  {
+   "spanish": "Los libros son pesados.",
+   "korean": "책들이 무거워요.",
+   "blank": "___ libros son pesados.",
+   "answer": "Los",
+   "key": "v15-2549bf91e1b34d39"
+  },
+  {
+   "spanish": "Las flores amarillas son bonitas.",
+   "korean": "노란 꽃들이 예뻐요.",
+   "blank": "___ flores amarillas son bonitas.",
+   "answer": "Las",
+   "key": "v15-fae299ffa216a59e"
+  },
+  {
+   "spanish": "El pasillo es largo y estrecho.",
+   "korean": "복도는 길고 좁아요.",
+   "blank": "___ pasillo es largo y estrecho.",
+   "answer": "El",
+   "key": "v15-b54ce50a40202082"
+  },
+  {
+   "spanish": "Prefiero los pantalones azules.",
+   "korean": "파란 바지를 더 좋아해요.",
+   "blank": "___ los pantalones azules.",
+   "answer": "Prefiero",
+   "key": "v15-02854db9f71ba37c"
+  },
+  {
+   "spanish": "La manta es suave.",
+   "korean": "담요는 부드러워요.",
+   "blank": "___ manta es suave.",
+   "answer": "La",
+   "key": "v15-70e0ea7deee856bc"
+  }
+ ],
+ "a1-11": [
+  {
+   "spanish": "Me despierto a las siete.",
+   "korean": "일곱 시에 잠에서 깨요.",
+   "blank": "___ despierto a las siete.",
+   "answer": "Me",
+   "key": "v15-38598a9f14c91834"
+  },
+  {
+   "spanish": "Me ducho antes del desayuno.",
+   "korean": "아침 식사 전에 샤워해요.",
+   "blank": "___ ducho antes del desayuno.",
+   "answer": "Me",
+   "key": "v15-a4ebcb9dcb2a5bd2"
+  },
+  {
+   "spanish": "Mi hermana se peina en el baño.",
+   "korean": "여자 형제는 화장실에서 머리를 빗어요.",
+   "blank": "___ hermana se peina en el baño.",
+   "answer": "Mi",
+   "key": "v15-8d6a37a2388ecfcb"
+  },
+  {
+   "spanish": "Nos levantamos temprano.",
+   "korean": "우리는 일찍 일어나요.",
+   "blank": "___ levantamos temprano.",
+   "answer": "Nos",
+   "key": "v15-300718c8a699aaa5"
+  },
+  {
+   "spanish": "Me cepillo los dientes después de comer.",
+   "korean": "식사 후 이를 닦아요.",
+   "blank": "___ cepillo los dientes después de comer.",
+   "answer": "Me",
+   "key": "v15-ece5d31da1cd1453"
+  },
+  {
+   "spanish": "Ellos se acuestan tarde.",
+   "korean": "그들은 늦게 잠자리에 들어요.",
+   "blank": "___ se acuestan tarde.",
+   "answer": "Ellos",
+   "key": "v15-0c9635d29d0e5705"
+  },
+  {
+   "spanish": "Primero me visto y después desayuno.",
+   "korean": "먼저 옷을 입고 그다음 아침을 먹어요.",
+   "blank": "___ me visto y después desayuno.",
+   "answer": "Primero",
+   "key": "v15-a31e3b28edcd1955"
+  },
+  {
+   "spanish": "Hago ejercicio cada día.",
+   "korean": "매일 운동해요.",
+   "blank": "___ ejercicio cada día.",
+   "answer": "Hago",
+   "key": "v15-6a4765553ed57d91"
+  },
+  {
+   "spanish": "A veces ceno con mis amigos.",
+   "korean": "가끔 친구들과 저녁을 먹어요.",
+   "blank": "___ veces ceno con mis amigos.",
+   "answer": "A",
+   "key": "v15-6a398185b1238022"
+  },
+  {
+   "spanish": "Me relajo cuando vuelvo a casa.",
+   "korean": "집에 돌아오면 긴장을 풀어요.",
+   "blank": "___ relajo cuando vuelvo a casa.",
+   "answer": "Me",
+   "key": "v15-98bdf8b430c43373"
+  }
+ ],
+ "a1-18": [
+  {
+   "spanish": "Hoy hace mucho frío.",
+   "korean": "오늘은 아주 추워요.",
+   "blank": "___ hace mucho frío.",
+   "answer": "Hoy",
+   "key": "v15-865b48fb21c39374"
+  },
+  {
+   "spanish": "Está nublado y hace viento.",
+   "korean": "흐리고 바람이 불어요.",
+   "blank": "___ nublado y hace viento.",
+   "answer": "Está",
+   "key": "v15-1e65acf46cf8f7fe"
+  },
+  {
+   "spanish": "Llevo una chaqueta azul.",
+   "korean": "파란 재킷을 입고 있어요.",
+   "blank": "___ una chaqueta azul.",
+   "answer": "Llevo",
+   "key": "v15-5385a1e35f9e1368"
+  },
+  {
+   "spanish": "En verano hace calor.",
+   "korean": "여름에는 더워요.",
+   "blank": "___ verano hace calor.",
+   "answer": "En",
+   "key": "v15-f5218ace80a24ea8"
+  },
+  {
+   "spanish": "Necesito un paraguas porque llueve.",
+   "korean": "비가 와서 우산이 필요해요.",
+   "blank": "___ un paraguas porque llueve.",
+   "answer": "Necesito",
+   "key": "v15-586f4d7a377d96be"
+  },
+  {
+   "spanish": "En invierno nieva mucho aquí.",
+   "korean": "여기서는 겨울에 눈이 많이 와요.",
+   "blank": "___ invierno nieva mucho aquí.",
+   "answer": "En",
+   "key": "v15-3aece54e74051fb7"
+  },
+  {
+   "spanish": "Mi abrigo es muy cómodo.",
+   "korean": "제 코트는 아주 편안해요.",
+   "blank": "___ abrigo es muy cómodo.",
+   "answer": "Mi",
+   "key": "v15-d3218e1331efc48b"
+  },
+  {
+   "spanish": "La primavera es mi estación favorita.",
+   "korean": "봄은 제가 가장 좋아하는 계절이에요.",
+   "blank": "___ primavera es mi estación favorita.",
+   "answer": "La",
+   "key": "v15-c7343b4dea82aa61"
+  },
+  {
+   "spanish": "Ponte los guantes, por favor.",
+   "korean": "장갑을 끼세요.",
+   "blank": "___ los guantes, por favor.",
+   "answer": "Ponte",
+   "key": "v15-55aa4bb07b3509c8"
+  },
+  {
+   "spanish": "Hoy el cielo está despejado.",
+   "korean": "오늘 하늘이 맑아요.",
+   "blank": "___ el cielo está despejado.",
+   "answer": "Hoy",
+   "key": "v15-2296ba898cd29e72"
+  }
+ ],
+ "a1-12": [
+  {
+   "spanish": "¿Tiene esta camisa en otra talla?",
+   "korean": "이 셔츠의 다른 사이즈가 있나요?",
+   "blank": "¿___ esta camisa en otra talla?",
+   "answer": "Tiene",
+   "key": "v15-51aeb51e49cff8ba"
+  },
+  {
+   "spanish": "Necesito comprar una mochila.",
+   "korean": "배낭을 사야 해요.",
+   "blank": "___ comprar una mochila.",
+   "answer": "Necesito",
+   "key": "v15-6c37f4b056d8591d"
+  },
+  {
+   "spanish": "¿Puedo probarme estos zapatos?",
+   "korean": "이 신발을 신어 봐도 될까요?",
+   "blank": "¿___ probarme estos zapatos?",
+   "answer": "Puedo",
+   "key": "v15-917ff6cc97b32e18"
+  },
+  {
+   "spanish": "El vestido cuesta treinta euros.",
+   "korean": "원피스는 30유로예요.",
+   "blank": "___ vestido cuesta treinta euros.",
+   "answer": "El",
+   "key": "v15-687584b6235b65c8"
+  },
+  {
+   "spanish": "No tengo suficiente dinero.",
+   "korean": "돈이 충분하지 않아요.",
+   "blank": "___ tengo suficiente dinero.",
+   "answer": "No",
+   "key": "v15-050b57258cfe720f"
+  },
+  {
+   "spanish": "Busco un regalo barato.",
+   "korean": "저렴한 선물을 찾고 있어요.",
+   "blank": "___ un regalo barato.",
+   "answer": "Busco",
+   "key": "v15-3fe44d12277e1708"
+  },
+  {
+   "spanish": "Pago en efectivo.",
+   "korean": "현금으로 결제할게요.",
+   "blank": "___ en efectivo.",
+   "answer": "Pago",
+   "key": "v15-8370a69bdc723b10"
+  },
+  {
+   "spanish": "Quiero cambiar estos pantalones.",
+   "korean": "이 바지를 교환하고 싶어요.",
+   "blank": "___ cambiar estos pantalones.",
+   "answer": "Quiero",
+   "key": "v15-66cedb4596530e7f"
+  },
+  {
+   "spanish": "¿Dónde está el probador?",
+   "korean": "탈의실은 어디에 있나요?",
+   "blank": "¿___ está el probador?",
+   "answer": "Dónde",
+   "key": "v15-ce785ce3c69c992d"
+  },
+  {
+   "spanish": "El supermercado tiene una oferta.",
+   "korean": "슈퍼마켓에서 할인 행사를 해요.",
+   "blank": "___ supermercado tiene una oferta.",
+   "answer": "El",
+   "key": "v15-0c17093e7ce079bb"
+  }
+ ],
+ "a1-13": [
+  {
+   "spanish": "Sigue todo recto hasta el semáforo.",
+   "korean": "신호등까지 쭉 직진하세요.",
+   "blank": "___ todo recto hasta el semáforo.",
+   "answer": "Sigue",
+   "key": "v15-ff7dbcbfa039cad2"
+  },
+  {
+   "spanish": "El banco está enfrente de la farmacia.",
+   "korean": "은행은 약국 맞은편에 있어요.",
+   "blank": "___ banco está enfrente de la farmacia.",
+   "answer": "El",
+   "key": "v15-d039e2596cb525ac"
+  },
+  {
+   "spanish": "Cruza la calle con cuidado.",
+   "korean": "조심해서 길을 건너세요.",
+   "blank": "___ la calle con cuidado.",
+   "answer": "Cruza",
+   "key": "v15-ab952479661d559e"
+  },
+  {
+   "spanish": "Hay una panadería cerca del hotel.",
+   "korean": "호텔 근처에 빵집이 있어요.",
+   "blank": "___ una panadería cerca del hotel.",
+   "answer": "Hay",
+   "key": "v15-fd98340a484aae83"
+  },
+  {
+   "spanish": "La biblioteca está al final de la avenida.",
+   "korean": "도서관은 대로 끝에 있어요.",
+   "blank": "___ biblioteca está al final de la avenida.",
+   "answer": "La",
+   "key": "v15-39baef1384f4ba07"
+  },
+  {
+   "spanish": "¿Cómo llego al museo?",
+   "korean": "박물관에 어떻게 가나요?",
+   "blank": "¿___ llego al museo?",
+   "answer": "Cómo",
+   "key": "v15-c6edeabcb65cb74d"
+  },
+  {
+   "spanish": "Pasa por delante del parque.",
+   "korean": "공원 앞을 지나가세요.",
+   "blank": "___ por delante del parque.",
+   "answer": "Pasa",
+   "key": "v15-fe30107ce1122935"
+  },
+  {
+   "spanish": "La entrada está a la izquierda.",
+   "korean": "입구는 왼쪽에 있어요.",
+   "blank": "___ entrada está a la izquierda.",
+   "answer": "La",
+   "key": "v15-367081149a204d4d"
+  },
+  {
+   "spanish": "Estamos lejos del centro.",
+   "korean": "우리는 도심에서 멀리 있어요.",
+   "blank": "___ lejos del centro.",
+   "answer": "Estamos",
+   "key": "v15-1a0fd264fc876610"
+  }
+ ],
+ "a1-19": [
+  {
+   "spanish": "Voy a estudiar esta tarde.",
+   "korean": "오늘 오후에 공부할 거예요.",
+   "blank": "___ a estudiar esta tarde.",
+   "answer": "Voy",
+   "key": "v15-eecf31a2bec18999"
+  },
+  {
+   "spanish": "Vamos a viajar el próximo mes.",
+   "korean": "다음 달에 여행할 거예요.",
+   "blank": "___ a viajar el próximo mes.",
+   "answer": "Vamos",
+   "key": "v15-70a0ae7af892f6a4"
+  },
+  {
+   "spanish": "¿Vas a venir a la fiesta?",
+   "korean": "파티에 올 거니?",
+   "blank": "¿___ a venir a la fiesta?",
+   "answer": "Vas",
+   "key": "v15-8cefd8520248d1f9"
+  },
+  {
+   "spanish": "Voy a reservar una mesa para dos.",
+   "korean": "두 사람 자리를 예약할 거예요.",
+   "blank": "___ a reservar una mesa para dos.",
+   "answer": "Voy",
+   "key": "v15-43c45fa8fd8d2e6d"
+  },
+  {
+   "spanish": "Quedamos mañana a las seis.",
+   "korean": "내일 여섯 시에 만나기로 해요.",
+   "blank": "___ mañana a las seis.",
+   "answer": "Quedamos",
+   "key": "v15-1c03b7a11823f2a9"
+  },
+  {
+   "spanish": "Mi amiga va a visitar el museo.",
+   "korean": "제 여자 친구는 박물관을 방문할 거예요.",
+   "blank": "___ amiga va a visitar el museo.",
+   "answer": "Mi",
+   "key": "v15-fc7320d4433daf4f"
+  },
+  {
+   "spanish": "Tenemos una reunión el lunes.",
+   "korean": "월요일에 회의가 있어요.",
+   "blank": "___ una reunión el lunes.",
+   "answer": "Tenemos",
+   "key": "v15-6a7ef71497dce18d"
+  },
+  {
+   "spanish": "Voy a preparar la cena.",
+   "korean": "저녁을 준비할 거예요.",
+   "blank": "___ a preparar la cena.",
+   "answer": "Voy",
+   "key": "v15-b02bfb06613fd852"
+  },
+  {
+   "spanish": "¿Qué vas a hacer el fin de semana?",
+   "korean": "주말에 무엇을 할 거니?",
+   "blank": "¿___ vas a hacer el fin de semana?",
+   "answer": "Qué",
+   "key": "v15-45ab0c0743a42338"
+  },
+  {
+   "spanish": "El concierto va a empezar pronto.",
+   "korean": "콘서트가 곧 시작할 거예요.",
+   "blank": "___ concierto va a empezar pronto.",
+   "answer": "El",
+   "key": "v15-2dcee1a4a0aef6ed"
+  }
+ ],
+ "a2-05": [
+  {
+   "spanish": "¿Has visto mi mochila? No la encuentro.",
+   "korean": "내 배낭 봤니? 찾을 수가 없어.",
+   "blank": "¿___ visto mi mochila? No la encuentro.",
+   "answer": "Has",
+   "key": "v15-9441b06c4b3e44ca"
+  },
+  {
+   "spanish": "El documento lo tengo en casa.",
+   "korean": "문서는 집에 가지고 있어요.",
+   "blank": "___ documento lo tengo en casa.",
+   "answer": "El",
+   "key": "v15-63fac458bee73602"
+  },
+  {
+   "spanish": "Voy a devolverlo mañana.",
+   "korean": "내일 그것을 돌려줄 거예요.",
+   "blank": "___ a devolverlo mañana.",
+   "answer": "Voy",
+   "key": "v15-fb5f5851239441a2"
+  },
+  {
+   "spanish": "Las cartas las guardo en el cajón.",
+   "korean": "편지들은 서랍에 보관해요.",
+   "blank": "___ cartas las guardo en el cajón.",
+   "answer": "Las",
+   "key": "v15-a784514025f29647"
+  }
+ ],
+ "a2-06": [
+  {
+   "spanish": "¿Me puedes prestar tu bolígrafo?",
+   "korean": "네 볼펜을 빌려줄 수 있니?",
+   "blank": "¿___ puedes prestar tu bolígrafo?",
+   "answer": "Me",
+   "key": "v15-1c20b1837522bf50"
+  },
+  {
+   "spanish": "Le envié un mensaje a Marta.",
+   "korean": "마르타에게 메시지를 보냈어요.",
+   "blank": "___ envié un mensaje a Marta.",
+   "answer": "Le",
+   "key": "v15-70ce4b0b76350046"
+  },
+  {
+   "spanish": "Se lo expliqué ayer.",
+   "korean": "어제 그에게 그것을 설명했어요.",
+   "blank": "___ lo expliqué ayer.",
+   "answer": "Se",
+   "key": "v15-7f219a36e489ca48"
+  },
+  {
+   "spanish": "Nos han ofrecido ayuda.",
+   "korean": "우리에게 도움을 제안했어요.",
+   "blank": "___ han ofrecido ayuda.",
+   "answer": "Nos",
+   "key": "v15-d7336e2e5fa82518"
+  }
+ ],
+ "a2-07": [
+  {
+   "spanish": "Me duele mucho la garganta.",
+   "korean": "목이 많이 아파요.",
+   "blank": "___ duele mucho la garganta.",
+   "answer": "Me",
+   "key": "v15-8ee995540b75653a"
+  },
+  {
+   "spanish": "Me duelen las rodillas al caminar.",
+   "korean": "걸을 때 무릎이 아파요.",
+   "blank": "___ duelen las rodillas al caminar.",
+   "answer": "Me",
+   "key": "v15-d6b916c0aa2bcc8a"
+  },
+  {
+   "spanish": "Tienes que descansar unos días.",
+   "korean": "며칠 쉬어야 해.",
+   "blank": "___ que descansar unos días.",
+   "answer": "Tienes",
+   "key": "v15-6825995d56554b28"
+  },
+  {
+   "spanish": "He pedido una cita con el médico.",
+   "korean": "의사 진료를 예약했어요.",
+   "blank": "___ pedido una cita con el médico.",
+   "answer": "He",
+   "key": "v15-f64bf5fa40f96c43"
+  }
+ ],
+ "a2-01": [
+  {
+   "spanish": "Anoche cenamos en un restaurante italiano.",
+   "korean": "어젯밤 이탈리아 식당에서 저녁을 먹었어요.",
+   "blank": "___ cenamos en un restaurante italiano.",
+   "answer": "Anoche",
+   "key": "v15-0719b4fe9ccc2f36"
+  },
+  {
+   "spanish": "Ayer perdí las llaves del coche.",
+   "korean": "어제 자동차 열쇠를 잃어버렸어요.",
+   "blank": "___ perdí las llaves del coche.",
+   "answer": "Ayer",
+   "key": "v15-3c177f1fdbb45bc0"
+  },
+  {
+   "spanish": "El viaje terminó el domingo.",
+   "korean": "여행은 일요일에 끝났어요.",
+   "blank": "___ viaje terminó el domingo.",
+   "answer": "El",
+   "key": "v15-e30a36fcda238621"
+  },
+  {
+   "spanish": "Conocí a Laura hace dos años.",
+   "korean": "2년 전에 라우라를 처음 만났어요.",
+   "blank": "___ a Laura hace dos años.",
+   "answer": "Conocí",
+   "key": "v15-6f5fbfaadc6d4d12"
+  }
+ ],
+ "a2-02": [
+  {
+   "spanish": "De pequeño jugaba en el parque todos los días.",
+   "korean": "어릴 때 매일 공원에서 놀았어요.",
+   "blank": "___ pequeño jugaba en el parque todos los días.",
+   "answer": "De",
+   "key": "v15-83f88a5b5666422d"
+  },
+  {
+   "spanish": "Antes vivíamos cerca del río.",
+   "korean": "예전에는 강 근처에 살았어요.",
+   "blank": "___ vivíamos cerca del río.",
+   "answer": "Antes",
+   "key": "v15-743aaf94907fac7b"
+  },
+  {
+   "spanish": "Mi abuela nos contaba cuentos por la noche.",
+   "korean": "할머니는 밤에 우리에게 이야기를 들려주곤 했어요.",
+   "blank": "___ abuela nos contaba cuentos por la noche.",
+   "answer": "Mi",
+   "key": "v15-bd2f1decbb63950b"
+  },
+  {
+   "spanish": "Mientras estudiaba, escuchaba música.",
+   "korean": "공부하는 동안 음악을 듣곤 했어요.",
+   "blank": "___ estudiaba, escuchaba música.",
+   "answer": "Mientras",
+   "key": "v15-5f014a983c81dbc1"
+  }
+ ],
+ "a2-09": [
+  {
+   "spanish": "Este mes he leído tres novelas.",
+   "korean": "이번 달에 소설 세 권을 읽었어요.",
+   "blank": "___ mes he leído tres novelas.",
+   "answer": "Este",
+   "key": "v15-85a88165ff3fdd66"
+  },
+  {
+   "spanish": "Todavía no hemos recibido la respuesta.",
+   "korean": "아직 답변을 받지 못했어요.",
+   "blank": "___ no hemos recibido la respuesta.",
+   "answer": "Todavía",
+   "key": "v15-4c0305d96a509eb8"
+  },
+  {
+   "spanish": "¿Has viajado alguna vez a Perú?",
+   "korean": "페루에 여행한 적 있니?",
+   "blank": "¿___ viajado alguna vez a Perú?",
+   "answer": "Has",
+   "key": "v15-822465201695e913"
+  },
+  {
+   "spanish": "Ya han terminado la reunión.",
+   "korean": "그들은 이미 회의를 끝냈어요.",
+   "blank": "___ han terminado la reunión.",
+   "answer": "Ya",
+   "key": "v15-eeb73511e496f411"
+  }
+ ],
+ "a2-03": [
+  {
+   "spanish": "Tenemos que aplazar la reunión hasta el jueves.",
+   "korean": "회의를 목요일까지 미뤄야 해요.",
+   "blank": "___ que aplazar la reunión hasta el jueves.",
+   "answer": "Tenemos",
+   "key": "v15-9446e535d3dad081"
+  },
+  {
+   "spanish": "¿Podemos quedar el sábado por la tarde?",
+   "korean": "토요일 오후에 만날 수 있을까요?",
+   "blank": "¿___ quedar el sábado por la tarde?",
+   "answer": "Podemos",
+   "key": "v15-c13bd9c00985ff42"
+  },
+  {
+   "spanish": "Voy a confirmar la reserva por teléfono.",
+   "korean": "전화로 예약을 확인할 거예요.",
+   "blank": "___ a confirmar la reserva por teléfono.",
+   "answer": "Voy",
+   "key": "v15-319dc106b94ed9df"
+  },
+  {
+   "spanish": "Marta no puede asistir a la entrevista.",
+   "korean": "마르타는 면접에 참석할 수 없어요.",
+   "blank": "___ no puede asistir a la entrevista.",
+   "answer": "Marta",
+   "key": "v15-183a32e2c5d71c85"
+  }
+ ],
+ "a2-04": [
+  {
+   "spanish": "Este tren es más rápido que aquel autobús.",
+   "korean": "이 기차는 저 버스보다 빨라요.",
+   "blank": "___ tren es más rápido que aquel autobús.",
+   "answer": "Este",
+   "key": "v15-09b14314f9748c95"
+  },
+  {
+   "spanish": "Mi habitación es tan grande como la tuya.",
+   "korean": "제 방은 네 방만큼 커요.",
+   "blank": "___ habitación es tan grande como la tuya.",
+   "answer": "Mi",
+   "key": "v15-69f0de0c99ac9968"
+  },
+  {
+   "spanish": "El viaje en coche resulta menos cómodo.",
+   "korean": "자동차 여행이 덜 편해요.",
+   "blank": "___ viaje en coche resulta menos cómodo.",
+   "answer": "El",
+   "key": "v15-c351b2f48bedaf5d"
+  },
+  {
+   "spanish": "Prefiero la opción más sencilla.",
+   "korean": "더 간단한 선택지를 선호해요.",
+   "blank": "___ la opción más sencilla.",
+   "answer": "Prefiero",
+   "key": "v15-5aa77c3cd7b9dc75"
+  }
+ ],
+ "a2-08": [
+  {
+   "spanish": "Rellena el formulario con tus datos.",
+   "korean": "양식에 네 정보를 기입해.",
+   "blank": "___ el formulario con tus datos.",
+   "answer": "Rellena",
+   "key": "v15-f42d37713ae01f4e"
+  },
+  {
+   "spanish": "No toques ese interruptor.",
+   "korean": "그 스위치를 만지지 마.",
+   "blank": "___ toques ese interruptor.",
+   "answer": "No",
+   "key": "v15-352d0938946ff8b7"
+  },
+  {
+   "spanish": "Añade un poco de sal a la sopa.",
+   "korean": "수프에 소금을 조금 넣어.",
+   "blank": "___ un poco de sal a la sopa.",
+   "answer": "Añade",
+   "key": "v15-de30297a6accd8af"
+  },
+  {
+   "spanish": "Haz una copia antes de cerrar el archivo.",
+   "korean": "파일을 닫기 전에 복사본을 만들어.",
+   "blank": "___ una copia antes de cerrar el archivo.",
+   "answer": "Haz",
+   "key": "v15-da75e5713f9739ed"
+  }
+ ],
+ "a2-10": [
+  {
+   "spanish": "Quisiera cambiar de habitación, por favor.",
+   "korean": "객실을 바꾸고 싶습니다.",
+   "blank": "___ cambiar de habitación, por favor.",
+   "answer": "Quisiera",
+   "key": "v15-3bdbba4394667a64"
+  },
+  {
+   "spanish": "La ducha de mi habitación no funciona.",
+   "korean": "제 객실의 샤워기가 작동하지 않아요.",
+   "blank": "___ ducha de mi habitación no funciona.",
+   "answer": "La",
+   "key": "v15-e9a218247951604e"
+  },
+  {
+   "spanish": "¿Podría guardar mi equipaje hasta las cinco?",
+   "korean": "다섯 시까지 짐을 보관해 주실 수 있나요?",
+   "blank": "¿___ guardar mi equipaje hasta las cinco?",
+   "answer": "Podría",
+   "key": "v15-7cd482203f4d6a15"
+  },
+  {
+   "spanish": "El hotel nos ha ofrecido un reembolso.",
+   "korean": "호텔에서 환불을 제안했어요.",
+   "blank": "___ hotel nos ha ofrecido un reembolso.",
+   "answer": "El",
+   "key": "v15-eb36eede56c02a42"
+  }
+ ],
+ "b1-01": [
+  {
+   "spanish": "Desde mi punto de vista, la propuesta es razonable.",
+   "korean": "제 관점에서 그 제안은 합리적입니다.",
+   "blank": "___ mi punto de vista, la propuesta es razonable.",
+   "answer": "Desde",
+   "key": "v15-6fe5736a967c90c9"
+  },
+  {
+   "spanish": "No comparto tu opinión porque faltan datos.",
+   "korean": "자료가 부족하기 때문에 네 의견에 동의하지 않아.",
+   "blank": "___ comparto tu opinión porque faltan datos.",
+   "answer": "No",
+   "key": "v15-49ced9033d47e004"
+  },
+  {
+   "spanish": "Aunque es caro, merece la pena.",
+   "korean": "비싸지만 그럴 가치가 있어요.",
+   "blank": "___ es caro, merece la pena.",
+   "answer": "Aunque",
+   "key": "v15-36feff3a20c62654"
+  },
+  {
+   "spanish": "El servicio ha mejorado, por eso vuelven los clientes.",
+   "korean": "서비스가 개선되어 고객들이 돌아와요.",
+   "blank": "___ servicio ha mejorado, por eso vuelven los clientes.",
+   "answer": "El",
+   "key": "v15-dc023218b8b81f9c"
+  }
+ ],
+ "b1-04": [
+  {
+   "spanish": "Cuando llegué, la reunión ya había empezado.",
+   "korean": "제가 도착했을 때 회의는 이미 시작되어 있었어요.",
+   "blank": "___ llegué, la reunión ya había empezado.",
+   "answer": "Cuando",
+   "key": "v15-0bf81af3fdfb7a48"
+  },
+  {
+   "spanish": "Caminábamos por la calle cuando empezó a llover.",
+   "korean": "거리를 걷고 있을 때 비가 오기 시작했어요.",
+   "blank": "___ por la calle cuando empezó a llover.",
+   "answer": "Caminábamos",
+   "key": "v15-6fc2e1565b516da2"
+  },
+  {
+   "spanish": "Poco después descubrimos lo que había ocurrido.",
+   "korean": "얼마 지나지 않아 무슨 일이 있었는지 알게 됐어요.",
+   "blank": "___ después descubrimos lo que había ocurrido.",
+   "answer": "Poco",
+   "key": "v15-c7e7cde7abf52606"
+  },
+  {
+   "spanish": "Al cabo de una hora llegó el último invitado.",
+   "korean": "한 시간 후 마지막 손님이 도착했어요.",
+   "blank": "___ cabo de una hora llegó el último invitado.",
+   "answer": "Al",
+   "key": "v15-5ed657a8c8d4bfb1"
+  }
+ ],
+ "b1-09": [
+  {
+   "spanish": "Te llamo para que conozcas los detalles.",
+   "korean": "세부 사항을 알 수 있도록 전화해.",
+   "blank": "___ llamo para que conozcas los detalles.",
+   "answer": "Te",
+   "key": "v15-e9e962736a53ce34"
+  },
+  {
+   "spanish": "Estudio cada día para mejorar mi español.",
+   "korean": "스페인어를 향상하려고 매일 공부해요.",
+   "blank": "___ cada día para mejorar mi español.",
+   "answer": "Estudio",
+   "key": "v15-860d101ceb2666a9"
+  },
+  {
+   "spanish": "Debido a la lluvia, cancelaron el partido.",
+   "korean": "비 때문에 경기를 취소했어요.",
+   "blank": "___ a la lluvia, cancelaron el partido.",
+   "answer": "Debido",
+   "key": "v15-a85eed3e7b4be2bb"
+  },
+  {
+   "spanish": "Te dejo las llaves para que puedas entrar.",
+   "korean": "들어올 수 있도록 열쇠를 두고 갈게.",
+   "blank": "___ dejo las llaves para que puedas entrar.",
+   "answer": "Te",
+   "key": "v15-54ae4cfcc3e0f848"
+  }
+ ],
+ "b1-02": [
+  {
+   "spanish": "Espero que encuentres un buen trabajo.",
+   "korean": "좋은 일자리를 찾기를 바라.",
+   "blank": "___ que encuentres un buen trabajo.",
+   "answer": "Espero",
+   "key": "v15-5df3791c4829c91e"
+  },
+  {
+   "spanish": "Te aconsejo que descanses un poco.",
+   "korean": "조금 쉬라고 조언해.",
+   "blank": "___ aconsejo que descanses un poco.",
+   "answer": "Te",
+   "key": "v15-09e9ff2f1f57ddcd"
+  },
+  {
+   "spanish": "Ojalá podamos reunirnos pronto.",
+   "korean": "곧 만날 수 있으면 좋겠어요.",
+   "blank": "___ podamos reunirnos pronto.",
+   "answer": "Ojalá",
+   "key": "v15-bec2c3a0ea71fd5e"
+  },
+  {
+   "spanish": "Prefiero que me llames antes de venir.",
+   "korean": "오기 전에 전화해 주면 좋겠어.",
+   "blank": "___ que me llames antes de venir.",
+   "answer": "Prefiero",
+   "key": "v15-b1641070028b2382"
+  }
+ ],
+ "b1-05": [
+  {
+   "spanish": "Me alegra que hayas venido.",
+   "korean": "와 줘서 기뻐.",
+   "blank": "___ alegra que hayas venido.",
+   "answer": "Me",
+   "key": "v15-698bd9846660b016"
+  },
+  {
+   "spanish": "Me preocupa que no tengas tiempo suficiente.",
+   "korean": "시간이 충분하지 않을까 걱정돼.",
+   "blank": "___ preocupa que no tengas tiempo suficiente.",
+   "answer": "Me",
+   "key": "v15-86d66aa0fda6ced0"
+  },
+  {
+   "spanish": "Es imprescindible que revisemos los datos.",
+   "korean": "자료를 검토하는 것이 필수적이에요.",
+   "blank": "___ imprescindible que revisemos los datos.",
+   "answer": "Es",
+   "key": "v15-f4a29003e14beaad"
+  },
+  {
+   "spanish": "Lamento que no puedas asistir.",
+   "korean": "참석할 수 없어 유감이에요.",
+   "blank": "___ que no puedas asistir.",
+   "answer": "Lamento",
+   "key": "v15-fe12ec712a68c88a"
+  }
+ ],
+ "b1-03": [
+  {
+   "spanish": "Llevo tres años estudiando español.",
+   "korean": "3년째 스페인어를 공부하고 있어요.",
+   "blank": "___ tres años estudiando español.",
+   "answer": "Llevo",
+   "key": "v15-055283cc0a975408"
+  },
+  {
+   "spanish": "Me estoy acostumbrando a vivir solo.",
+   "korean": "혼자 사는 데 익숙해지고 있어요.",
+   "blank": "___ estoy acostumbrando a vivir solo.",
+   "answer": "Me",
+   "key": "v15-33df45e484482c38"
+  },
+  {
+   "spanish": "Acabo de terminar el curso.",
+   "korean": "방금 과정을 끝냈어요.",
+   "blank": "___ de terminar el curso.",
+   "answer": "Acabo",
+   "key": "v15-1404f75cb8dcf485"
+  },
+  {
+   "spanish": "Poco a poco he recuperado la confianza.",
+   "korean": "조금씩 자신감을 되찾았어요.",
+   "blank": "___ a poco he recuperado la confianza.",
+   "answer": "Poco",
+   "key": "v15-e6f894691327e27a"
+  }
+ ],
+ "b1-06": [
+  {
+   "spanish": "Cuando llegues, te explicaré el plan.",
+   "korean": "도착하면 계획을 설명해 줄게.",
+   "blank": "___ llegues, te explicaré el plan.",
+   "answer": "Cuando",
+   "key": "v15-c63ea9e2ed4983fe"
+  },
+  {
+   "spanish": "Probablemente lloverá durante la noche.",
+   "korean": "아마 밤에 비가 올 거예요.",
+   "blank": "___ lloverá durante la noche.",
+   "answer": "Probablemente",
+   "key": "v15-f7bbca6ac2d80e35"
+  },
+  {
+   "spanish": "Supongo que estarán en casa.",
+   "korean": "아마 집에 있을 거라고 생각해요.",
+   "blank": "___ que estarán en casa.",
+   "answer": "Supongo",
+   "key": "v15-0551dd07fa9ec9c7"
+  },
+  {
+   "spanish": "Cuando tengamos los resultados, decidiremos.",
+   "korean": "결과가 나오면 결정할 거예요.",
+   "blank": "___ tengamos los resultados, decidiremos.",
+   "answer": "Cuando",
+   "key": "v15-6eac13bc57a37225"
+  }
+ ],
+ "b1-07": [
+  {
+   "spanish": "Busco un piso que tenga mucha luz.",
+   "korean": "채광이 좋은 집을 찾고 있어요.",
+   "blank": "___ un piso que tenga mucha luz.",
+   "answer": "Busco",
+   "key": "v15-a200edf025eeaf5f"
+  },
+  {
+   "spanish": "Conozco a una persona que puede ayudarte.",
+   "korean": "너를 도와줄 수 있는 사람을 알아.",
+   "blank": "___ a una persona que puede ayudarte.",
+   "answer": "Conozco",
+   "key": "v15-17132d66efb710bf"
+  },
+  {
+   "spanish": "Ese es el lugar donde nos conocimos.",
+   "korean": "저곳은 우리가 처음 만난 장소예요.",
+   "blank": "___ es el lugar donde nos conocimos.",
+   "answer": "Ese",
+   "key": "v15-3d41594e2a3a90f9"
+  },
+  {
+   "spanish": "El aparato sirve para medir la temperatura.",
+   "korean": "그 장치는 온도를 측정하는 데 쓰여요.",
+   "blank": "___ aparato sirve para medir la temperatura.",
+   "answer": "El",
+   "key": "v15-2f5c8f9966ddf2e3"
+  }
+ ],
+ "b1-08": [
+  {
+   "spanish": "Le escribo para solicitar información sobre el curso.",
+   "korean": "과정에 대한 정보를 요청하려고 연락드립니다.",
+   "blank": "___ escribo para solicitar información sobre el curso.",
+   "answer": "Le",
+   "key": "v15-fb1677c221f3333c"
+  },
+  {
+   "spanish": "Adjunto el documento que me pidió.",
+   "korean": "요청하신 문서를 첨부합니다.",
+   "blank": "___ el documento que me pidió.",
+   "answer": "Adjunto",
+   "key": "v15-297803172322f4d1"
+  },
+  {
+   "spanish": "Le agradecería que confirmara su asistencia.",
+   "korean": "참석 여부를 확인해 주시면 감사하겠습니다.",
+   "blank": "___ agradecería que confirmara su asistencia.",
+   "answer": "Le",
+   "key": "v15-0aa76920d8b73e2f"
+  },
+  {
+   "spanish": "Quedo a su disposición para cualquier consulta.",
+   "korean": "문의 사항이 있으시면 언제든 연락해 주세요.",
+   "blank": "___ a su disposición para cualquier consulta.",
+   "answer": "Quedo",
+   "key": "v15-106148b541a5432c"
+  }
+ ],
+ "b2-01": [
+  {
+   "spanish": "Si tuviera más recursos, ampliaría el proyecto.",
+   "korean": "자원이 더 있다면 프로젝트를 확장할 텐데요.",
+   "blank": "___ tuviera más recursos, ampliaría el proyecto.",
+   "answer": "Si",
+   "key": "v15-47d42bf37e68cf14"
+  },
+  {
+   "spanish": "Si hubiéramos salido antes, no habríamos perdido el tren.",
+   "korean": "더 일찍 출발했더라면 기차를 놓치지 않았을 거예요.",
+   "blank": "___ hubiéramos salido antes, no habríamos perdido el tren.",
+   "answer": "Si",
+   "key": "v15-9c62a14b5581e365"
+  },
+  {
+   "spanish": "Aceptaré la propuesta siempre que respeten las condiciones.",
+   "korean": "조건을 지킨다면 제안을 수락하겠습니다.",
+   "blank": "___ la propuesta siempre que respeten las condiciones.",
+   "answer": "Aceptaré",
+   "key": "v15-7fcb87d9e7bbbc52"
+  },
+  {
+   "spanish": "En caso de que surja un problema, avísame.",
+   "korean": "문제가 생기면 알려 줘.",
+   "blank": "___ caso de que surja un problema, avísame.",
+   "answer": "En",
+   "key": "v15-25232ebf70cdd079"
+  }
+ ],
+ "b2-09": [
+  {
+   "spanish": "Ojalá hubiera aceptado aquella oportunidad.",
+   "korean": "그 기회를 받아들였더라면 좋았을 텐데요.",
+   "blank": "___ hubiera aceptado aquella oportunidad.",
+   "answer": "Ojalá",
+   "key": "v15-6b426090a3bb4f1d"
+  },
+  {
+   "spanish": "Si tan solo hubiéramos llegado a tiempo.",
+   "korean": "제시간에 도착했더라면 좋았을 텐데요.",
+   "blank": "___ tan solo hubiéramos llegado a tiempo.",
+   "answer": "Si",
+   "key": "v15-f5a04db75e307ffd"
+  },
+  {
+   "spanish": "Ojalá pudiéramos recuperar el tiempo perdido.",
+   "korean": "잃어버린 시간을 되찾을 수 있으면 좋겠어요.",
+   "blank": "___ pudiéramos recuperar el tiempo perdido.",
+   "answer": "Ojalá",
+   "key": "v15-af3d56957062c97b"
+  }
+ ],
+ "b2-02": [
+  {
+   "spanish": "Dudo que esa explicación sea suficiente.",
+   "korean": "그 설명으로 충분할지 의문입니다.",
+   "blank": "___ que esa explicación sea suficiente.",
+   "answer": "Dudo",
+   "key": "v15-146c27e78f43d4b8"
+  },
+  {
+   "spanish": "Es posible que el informe contenga errores.",
+   "korean": "보고서에 오류가 있을 수 있어요.",
+   "blank": "___ posible que el informe contenga errores.",
+   "answer": "Es",
+   "key": "v15-c4c0f88cccd12d20"
+  },
+  {
+   "spanish": "No creo que podamos resolverlo hoy.",
+   "korean": "오늘 해결할 수 있을 것 같지 않아요.",
+   "blank": "___ creo que podamos resolverlo hoy.",
+   "answer": "No",
+   "key": "v15-56cea17a8b0fb037"
+  },
+  {
+   "spanish": "Los datos parecen corroborar la hipótesis.",
+   "korean": "자료가 가설을 뒷받침하는 것으로 보여요.",
+   "blank": "___ datos parecen corroborar la hipótesis.",
+   "answer": "Los",
+   "key": "v15-1f2fff7c4ea90fd3"
+  }
+ ],
+ "b2-04": [
+  {
+   "spanish": "Dijo que llegaría al día siguiente.",
+   "korean": "그는 다음 날 도착하겠다고 말했어요.",
+   "blank": "___ que llegaría al día siguiente.",
+   "answer": "Dijo",
+   "key": "v15-83d2842f7d2c985b"
+  },
+  {
+   "spanish": "Me pidió que cerrara la puerta.",
+   "korean": "그는 내게 문을 닫아 달라고 부탁했어요.",
+   "blank": "___ pidió que cerrara la puerta.",
+   "answer": "Me",
+   "key": "v15-4a38e628acbea664"
+  },
+  {
+   "spanish": "Afirmó que nunca había visto aquel documento.",
+   "korean": "그는 그 문서를 본 적이 없다고 단언했어요.",
+   "blank": "___ que nunca había visto aquel documento.",
+   "answer": "Afirmó",
+   "key": "v15-17ca3b2b535465b5"
+  },
+  {
+   "spanish": "La portavoz señaló que la situación estaba mejorando.",
+   "korean": "대변인은 상황이 개선되고 있다고 밝혔어요.",
+   "blank": "___ portavoz señaló que la situación estaba mejorando.",
+   "answer": "La",
+   "key": "v15-ad3de3a06eb83935"
+  }
+ ],
+ "b2-05": [
+  {
+   "spanish": "Se venden entradas en la recepción.",
+   "korean": "접수처에서 입장권을 판매합니다.",
+   "blank": "___ venden entradas en la recepción.",
+   "answer": "Se",
+   "key": "v15-2f1a1f01bdf3cd78"
+  },
+  {
+   "spanish": "Se necesita personal con experiencia.",
+   "korean": "경험 있는 인력이 필요합니다.",
+   "blank": "___ necesita personal con experiencia.",
+   "answer": "Se",
+   "key": "v15-ec6a5b18f1ca07b3"
+  },
+  {
+   "spanish": "En esta oficina se trabaja hasta las seis.",
+   "korean": "이 사무실에서는 여섯 시까지 일합니다.",
+   "blank": "___ esta oficina se trabaja hasta las seis.",
+   "answer": "En",
+   "key": "v15-75c7006bfb96cbed"
+  },
+  {
+   "spanish": "Se tramitan las solicitudes por orden de llegada.",
+   "korean": "신청서는 접수 순서대로 처리됩니다.",
+   "blank": "___ tramitan las solicitudes por orden de llegada.",
+   "answer": "Se",
+   "key": "v15-a88735f00cfed498"
+  }
+ ],
+ "b2-06": [
+  {
+   "spanish": "Para entonces habremos terminado el informe.",
+   "korean": "그때까지 보고서를 끝냈을 거예요.",
+   "blank": "___ entonces habremos terminado el informe.",
+   "answer": "Para",
+   "key": "v15-db12b54dcbbd6b98"
+  },
+  {
+   "spanish": "Debe de haber un error en el cálculo.",
+   "korean": "계산에 오류가 있는 것 같아요.",
+   "blank": "___ de haber un error en el cálculo.",
+   "answer": "Debe",
+   "key": "v15-83fd9d300be1e561"
+  },
+  {
+   "spanish": "Estábamos a punto de salir cuando llamaste.",
+   "korean": "네가 전화했을 때 막 나가려던 참이었어.",
+   "blank": "___ a punto de salir cuando llamaste.",
+   "answer": "Estábamos",
+   "key": "v15-4831dd1aab0d2060"
+  },
+  {
+   "spanish": "A estas alturas ya deberían haber llegado.",
+   "korean": "이쯤이면 이미 도착했어야 해요.",
+   "blank": "___ estas alturas ya deberían haber llegado.",
+   "answer": "A",
+   "key": "v15-73c8b0f698d6dce5"
+  }
+ ],
+ "b2-03": [
+  {
+   "spanish": "Pese a las dificultades, mantuvimos el calendario previsto.",
+   "korean": "어려움에도 예정된 일정을 유지했습니다.",
+   "blank": "___ a las dificultades, mantuvimos el calendario previsto.",
+   "answer": "Pese",
+   "key": "v15-5a0d229626eae8ab"
+  },
+  {
+   "spanish": "La propuesta es atractiva, si bien tiene algunas limitaciones.",
+   "korean": "그 제안은 매력적이지만 몇 가지 한계가 있습니다.",
+   "blank": "___ propuesta es atractiva, si bien tiene algunas limitaciones.",
+   "answer": "La",
+   "key": "v15-a96d7b534de0ac34"
+  },
+  {
+   "spanish": "En cambio, el segundo método requiere menos recursos.",
+   "korean": "반면 두 번째 방법은 자원을 덜 필요로 합니다.",
+   "blank": "___ cambio, el segundo método requiere menos recursos.",
+   "answer": "En",
+   "key": "v15-d5c578f1eec74d16"
+  },
+  {
+   "spanish": "Por lo tanto, conviene revisar la conclusión.",
+   "korean": "따라서 결론을 검토하는 것이 좋습니다.",
+   "blank": "___ lo tanto, conviene revisar la conclusión.",
+   "answer": "Por",
+   "key": "v15-8255b201c7a58fec"
+  }
+ ],
+ "b2-07": [
+  {
+   "spanish": "Según la encuesta, ha aumentado la preocupación por la vivienda.",
+   "korean": "설문에 따르면 주거에 대한 우려가 커졌습니다.",
+   "blank": "___ la encuesta, ha aumentado la preocupación por la vivienda.",
+   "answer": "Según",
+   "key": "v15-a21ba145304e6975"
+  },
+  {
+   "spanish": "La medida pretende reducir las desigualdades.",
+   "korean": "그 조치는 불평등을 줄이는 것을 목표로 합니다.",
+   "blank": "___ medida pretende reducir las desigualdades.",
+   "answer": "La",
+   "key": "v15-c3c71f209ce4899c"
+  },
+  {
+   "spanish": "Es necesario distinguir los hechos de las opiniones.",
+   "korean": "사실과 의견을 구분할 필요가 있습니다.",
+   "blank": "___ necesario distinguir los hechos de las opiniones.",
+   "answer": "Es",
+   "key": "v15-dc9a09447cb4d174"
+  },
+  {
+   "spanish": "El reportaje aborda las consecuencias del desempleo.",
+   "korean": "그 보도는 실업의 결과를 다룹니다.",
+   "blank": "___ reportaje aborda las consecuencias del desempleo.",
+   "answer": "El",
+   "key": "v15-e92dde074ba592e8"
+  }
+ ],
+ "b2-08": [
+  {
+   "spanish": "Estamos dispuestos a ceder a cambio de ciertas garantías.",
+   "korean": "일정한 보장을 받는 대가로 양보할 의향이 있습니다.",
+   "blank": "___ dispuestos a ceder a cambio de ciertas garantías.",
+   "answer": "Estamos",
+   "key": "v15-168a7e2b8462bd10"
+  },
+  {
+   "spanish": "La contrapropuesta permite conciliar ambas posturas.",
+   "korean": "역제안은 양쪽 입장을 조정할 수 있게 합니다.",
+   "blank": "___ contrapropuesta permite conciliar ambas posturas.",
+   "answer": "La",
+   "key": "v15-3ce94c63edad1e35"
+  },
+  {
+   "spanish": "Aceptaremos el plazo a condición de que sea realista.",
+   "korean": "기한이 현실적이라는 조건으로 수락하겠습니다.",
+   "blank": "___ el plazo a condición de que sea realista.",
+   "answer": "Aceptaremos",
+   "key": "v15-b9af3074fde18f29"
+  },
+  {
+   "spanish": "Conviene buscar una solución en beneficio mutuo.",
+   "korean": "상호 이익을 위한 해결책을 찾는 것이 좋습니다.",
+   "blank": "___ buscar una solución en beneficio mutuo.",
+   "answer": "Conviene",
+   "key": "v15-ff4bcd0d7c0bf08d"
+  }
+ ],
+ "c1-01": [
+  {
+   "spanish": "Cabe señalar que la evidencia disponible es limitada.",
+   "korean": "이용 가능한 증거가 제한적이라는 점을 지적할 만합니다.",
+   "blank": "___ señalar que la evidencia disponible es limitada.",
+   "answer": "Cabe",
+   "key": "v15-bcec00a473989c22"
+  },
+  {
+   "spanish": "Habida cuenta de estas limitaciones, conviene actuar con cautela.",
+   "korean": "이러한 한계를 감안해 신중히 행동하는 것이 좋습니다.",
+   "blank": "___ cuenta de estas limitaciones, conviene actuar con cautela.",
+   "answer": "Habida",
+   "key": "v15-986eabf016b2fc5d"
+  },
+  {
+   "spanish": "La conclusión no se desprende necesariamente de las premisas.",
+   "korean": "결론이 반드시 전제들로부터 도출되는 것은 아닙니다.",
+   "blank": "___ conclusión no se desprende necesariamente de las premisas.",
+   "answer": "La",
+   "key": "v15-b8292d3988c98dc5"
+  },
+  {
+   "spanish": "Es preciso sopesar las implicaciones de ambas alternativas.",
+   "korean": "두 대안의 함의를 숙고할 필요가 있습니다.",
+   "blank": "___ preciso sopesar las implicaciones de ambas alternativas.",
+   "answer": "Es",
+   "key": "v15-88d052771fa6693f"
+  }
+ ],
+ "c1-04": [
+  {
+   "spanish": "En lo que respecta al método, conviene precisar dos aspectos.",
+   "korean": "방법에 관해서는 두 측면을 명확히 할 필요가 있습니다.",
+   "blank": "___ lo que respecta al método, conviene precisar dos aspectos.",
+   "answer": "En",
+   "key": "v15-19345bcf71d922ef"
+  },
+  {
+   "spanish": "Dicho esto, pasemos a examinar los resultados.",
+   "korean": "이렇게 말한 뒤 결과를 검토하도록 하겠습니다.",
+   "blank": "___ esto, pasemos a examinar los resultados.",
+   "answer": "Dicho",
+   "key": "v15-ec72ede031c26eae"
+  },
+  {
+   "spanish": "A este respecto, cabe retomar el argumento anterior.",
+   "korean": "이와 관련하여 앞의 논거를 다시 다룰 만합니다.",
+   "blank": "___ este respecto, cabe retomar el argumento anterior.",
+   "answer": "A",
+   "key": "v15-900d23247975b81b"
+  },
+  {
+   "spanish": "En resumidas cuentas, las pruebas son insuficientes.",
+   "korean": "요약하면 증거가 충분하지 않습니다.",
+   "blank": "___ resumidas cuentas, las pruebas son insuficientes.",
+   "answer": "En",
+   "key": "v15-1e8920a8ea9d521e"
+  }
+ ],
+ "c1-06": [
+  {
+   "spanish": "La autora, cuya obra estudiamos, recibió varios premios.",
+   "korean": "우리가 작품을 연구한 그 작가는 여러 상을 받았습니다.",
+   "blank": "___ autora, cuya obra estudiamos, recibió varios premios.",
+   "answer": "La",
+   "key": "v15-eda91dc3a5b4ec9f"
+  },
+  {
+   "spanish": "El principio en el que se basa la propuesta es sencillo.",
+   "korean": "그 제안이 바탕을 두는 원리는 간단합니다.",
+   "blank": "___ principio en el que se basa la propuesta es sencillo.",
+   "answer": "El",
+   "key": "v15-086a50430fb64fa5"
+  },
+  {
+   "spanish": "La norma, en virtud de la cual se concedió el permiso, sigue vigente.",
+   "korean": "허가의 근거가 된 규정은 여전히 유효합니다.",
+   "blank": "___ norma, en virtud de la cual se concedió el permiso, sigue vigente.",
+   "answer": "La",
+   "key": "v15-b571ed8b59a68bb7"
+  },
+  {
+   "spanish": "El informe identifica los factores de los que depende el resultado.",
+   "korean": "보고서는 결과를 좌우하는 요인을 식별합니다.",
+   "blank": "___ informe identifica los factores de los que depende el resultado.",
+   "answer": "El",
+   "key": "v15-73a0759eebab0a5d"
+  }
+ ],
+ "c1-02": [
+  {
+   "spanish": "Por muy convincentes que parezcan, los datos deben verificarse.",
+   "korean": "자료가 아무리 설득력 있어 보여도 검증해야 합니다.",
+   "blank": "___ muy convincentes que parezcan, los datos deben verificarse.",
+   "answer": "Por",
+   "key": "v15-1b817a9cd3627576"
+  },
+  {
+   "spanish": "Si bien reconozco sus méritos, discrepo de la conclusión.",
+   "korean": "장점을 인정하지만 결론에는 동의하지 않습니다.",
+   "blank": "___ bien reconozco sus méritos, discrepo de la conclusión.",
+   "answer": "Si",
+   "key": "v15-a573654f718db5da"
+  },
+  {
+   "spanish": "Por más que se intente simplificar el problema, persisten las dificultades.",
+   "korean": "아무리 문제를 단순화하려 해도 어려움은 남습니다.",
+   "blank": "___ más que se intente simplificar el problema, persisten las dificultades.",
+   "answer": "Por",
+   "key": "v15-13687a97b4b2250e"
+  },
+  {
+   "spanish": "Aun cuando fuese posible, no sería necesariamente conveniente.",
+   "korean": "가능하더라도 반드시 바람직한 것은 아닐 것입니다.",
+   "blank": "___ cuando fuese posible, no sería necesariamente conveniente.",
+   "answer": "Aun",
+   "key": "v15-a958b867c3845786"
+  }
+ ],
+ "c1-05": [
+  {
+   "spanish": "Con el debido respeto, no comparto esa interpretación.",
+   "korean": "존중하는 마음으로 말씀드리지만 그 해석에는 동의하지 않습니다.",
+   "blank": "___ el debido respeto, no comparto esa interpretación.",
+   "answer": "Con",
+   "key": "v15-57bbec17be2881b2"
+  },
+  {
+   "spanish": "Cabría preguntarse hasta qué punto es válida la comparación.",
+   "korean": "비교가 어느 정도 타당한지 물어볼 만합니다.",
+   "blank": "___ preguntarse hasta qué punto es válida la comparación.",
+   "answer": "Cabría",
+   "key": "v15-7d05218f69c30394"
+  },
+  {
+   "spanish": "No deja de ser una propuesta interesante.",
+   "korean": "그럼에도 흥미로운 제안인 것은 사실입니다.",
+   "blank": "___ deja de ser una propuesta interesante.",
+   "answer": "No",
+   "key": "v15-754f870260b91c66"
+  },
+  {
+   "spanish": "Permítame puntualizar un aspecto que considero relevante.",
+   "korean": "중요하다고 생각하는 한 측면을 명확히 설명하겠습니다.",
+   "blank": "___ puntualizar un aspecto que considero relevante.",
+   "answer": "Permítame",
+   "key": "v15-0f83435a4272e45f"
+  }
+ ],
+ "c1-03": [
+  {
+   "spanish": "Los resultados ponen de manifiesto una limitación del método.",
+   "korean": "결과는 방법의 한계를 드러냅니다.",
+   "blank": "___ resultados ponen de manifiesto una limitación del método.",
+   "answer": "Los",
+   "key": "v15-5f8f6201313a6c4d"
+  },
+  {
+   "spanish": "A la luz de los datos, la hipótesis requiere una revisión.",
+   "korean": "자료에 비추어 가설을 검토할 필요가 있습니다.",
+   "blank": "___ la luz de los datos, la hipótesis requiere una revisión.",
+   "answer": "A",
+   "key": "v15-40ba6885aa512922"
+  },
+  {
+   "spanish": "No es posible extrapolar los hallazgos a toda la población.",
+   "korean": "발견을 전체 모집단에 일반화할 수는 없습니다.",
+   "blank": "___ es posible extrapolar los hallazgos a toda la población.",
+   "answer": "No",
+   "key": "v15-87114b63c78443b0"
+  },
+  {
+   "spanish": "El estudio no permite establecer una relación causal.",
+   "korean": "연구로는 인과관계를 확립할 수 없습니다.",
+   "blank": "___ estudio no permite establecer una relación causal.",
+   "answer": "El",
+   "key": "v15-7bae1b01edea1368"
+  }
+ ],
+ "c1-07": [
+  {
+   "spanish": "La implementación de la medida requiere recursos adicionales.",
+   "korean": "조치의 시행에는 추가 자원이 필요합니다.",
+   "blank": "___ implementación de la medida requiere recursos adicionales.",
+   "answer": "La",
+   "key": "v15-5af752e6836876c0"
+  },
+  {
+   "spanish": "Se procederá a la revisión de los procedimientos internos.",
+   "korean": "내부 절차의 검토를 진행할 예정입니다.",
+   "blank": "___ procederá a la revisión de los procedimientos internos.",
+   "answer": "Se",
+   "key": "v15-1d17a3add3ae4b80"
+  },
+  {
+   "spanish": "El informe destaca la necesidad de optimizar la asignación de recursos.",
+   "korean": "보고서는 자원 배정 최적화의 필요성을 강조합니다.",
+   "blank": "___ informe destaca la necesidad de optimizar la asignación de recursos.",
+   "answer": "El",
+   "key": "v15-9199089736057f65"
+  },
+  {
+   "spanish": "La supervisión garantizará el cumplimiento de las normas.",
+   "korean": "감독은 규정 준수를 보장할 것입니다.",
+   "blank": "___ supervisión garantizará el cumplimiento de las normas.",
+   "answer": "La",
+   "key": "v15-63042c929cb3a09b"
+  }
+ ],
+ "c1-08": [
+  {
+   "spanish": "En algunas variedades del español se emplea el voseo.",
+   "korean": "일부 스페인어 변이형에서는 vos를 사용합니다.",
+   "blank": "___ algunas variedades del español se emplea el voseo.",
+   "answer": "En",
+   "key": "v15-6386053b235ecf99"
+  },
+  {
+   "spanish": "El registro formal exige una mayor atención al tratamiento.",
+   "korean": "격식체에서는 호칭에 더 주의를 기울여야 합니다.",
+   "blank": "___ registro formal exige una mayor atención al tratamiento.",
+   "answer": "El",
+   "key": "v15-d2712a7a2da815a4"
+  },
+  {
+   "spanish": "La palabra ordenador es habitual en España.",
+   "korean": "ordenador라는 단어는 스페인에서 흔합니다.",
+   "blank": "___ palabra ordenador es habitual en España.",
+   "answer": "La",
+   "key": "v15-6a52c7edb9f91af3"
+  },
+  {
+   "spanish": "La entonación puede cambiar la intención de un enunciado.",
+   "korean": "억양은 발화의 의도를 바꿀 수 있습니다.",
+   "blank": "___ entonación puede cambiar la intención de un enunciado.",
+   "answer": "La",
+   "key": "v15-c562feb75a22b0e7"
+  }
+ ],
+ "c1-09": [
+  {
+   "spanish": "La metáfora evoca la fragilidad de la memoria.",
+   "korean": "은유는 기억의 연약함을 환기합니다.",
+   "blank": "___ metáfora evoca la fragilidad de la memoria.",
+   "answer": "La",
+   "key": "v15-89aae0605a0e623f"
+  },
+  {
+   "spanish": "El narrador oculta deliberadamente parte de la información.",
+   "korean": "서술자는 의도적으로 정보의 일부를 숨깁니다.",
+   "blank": "___ narrador oculta deliberadamente parte de la información.",
+   "answer": "El",
+   "key": "v15-81550d6dd92be356"
+  },
+  {
+   "spanish": "La ironía surge del contraste entre lo dicho y lo ocurrido.",
+   "korean": "반어는 말한 내용과 실제 사건의 대조에서 생깁니다.",
+   "blank": "___ ironía surge del contraste entre lo dicho y lo ocurrido.",
+   "answer": "La",
+   "key": "v15-36c543a77e115827"
+  },
+  {
+   "spanish": "El desenlace permite reinterpretar los indicios anteriores.",
+   "korean": "결말은 앞서 나온 단서들을 다시 해석하게 합니다.",
+   "blank": "___ desenlace permite reinterpretar los indicios anteriores.",
+   "answer": "El",
+   "key": "v15-3623abb4f16644ae"
+  }
+ ],
+ "c2-01": [
+  {
+   "spanish": "No tires la toalla justo cuando estás a punto de lograrlo.",
+   "korean": "막 달성하려는 순간에 포기하지 마.",
+   "blank": "___ tires la toalla justo cuando estás a punto de lograrlo.",
+   "answer": "No",
+   "key": "v15-d54f26480d9b4b9e"
+  },
+  {
+   "spanish": "Sus comentarios no hicieron más que echar leña al fuego.",
+   "korean": "그의 발언은 갈등을 부추겼을 뿐입니다.",
+   "blank": "___ comentarios no hicieron más que echar leña al fuego.",
+   "answer": "Sus",
+   "key": "v15-c9eb47652df8822e"
+  },
+  {
+   "spanish": "Decidimos coger el toro por los cuernos y afrontar el problema.",
+   "korean": "문제를 정면으로 마주하고 해결하기로 했습니다.",
+   "blank": "___ coger el toro por los cuernos y afrontar el problema.",
+   "answer": "Decidimos",
+   "key": "v15-05df908b70cd9cbd"
+  },
+  {
+   "spanish": "No pegué ojo en toda la noche.",
+   "korean": "밤새 한숨도 자지 못했어요.",
+   "blank": "___ pegué ojo en toda la noche.",
+   "answer": "No",
+   "key": "v15-d4dd9ffafae6465b"
+  }
+ ],
+ "c2-04": [
+  {
+   "spanish": "Con esa observación has dado en el clavo.",
+   "korean": "그 관찰로 핵심을 정확히 짚었어.",
+   "blank": "___ esa observación has dado en el clavo.",
+   "answer": "Con",
+   "key": "v15-88e861a0627ad3a6"
+  },
+  {
+   "spanish": "No demos por sentado que todos conocen el contexto.",
+   "korean": "모두가 맥락을 안다고 당연시하지 맙시다.",
+   "blank": "___ demos por sentado que todos conocen el contexto.",
+   "answer": "No",
+   "key": "v15-cc5e03f9c44fe29d"
+  },
+  {
+   "spanish": "El ponente se fue por las ramas y apenas respondió a la pregunta.",
+   "korean": "발표자는 논점에서 벗어나 질문에 거의 답하지 않았습니다.",
+   "blank": "___ ponente se fue por las ramas y apenas respondió a la pregunta.",
+   "answer": "El",
+   "key": "v15-f45534e4452ebedf"
+  },
+  {
+   "spanish": "A duras penas conseguimos cumplir el plazo.",
+   "korean": "간신히 기한을 지켰습니다.",
+   "blank": "___ duras penas conseguimos cumplir el plazo.",
+   "answer": "A",
+   "key": "v15-ed4d3fe40c15c81e"
+  }
+ ],
+ "c2-05": [
+  {
+   "spanish": "Su aparente elogio encerraba una crítica mordaz.",
+   "korean": "겉보기 칭찬에는 날카로운 비판이 숨어 있었습니다.",
+   "blank": "___ aparente elogio encerraba una crítica mordaz.",
+   "answer": "Su",
+   "key": "v15-a7c2e5ff81a9e192"
+  },
+  {
+   "spanish": "El tono de voz desmentía la literalidad del comentario.",
+   "korean": "목소리의 어조는 발언의 문자 그대로의 의미와 어긋났습니다.",
+   "blank": "___ tono de voz desmentía la literalidad del comentario.",
+   "answer": "El",
+   "key": "v15-eb5ddc24d2af6972"
+  },
+  {
+   "spanish": "La insinuación pasó inadvertida para quienes desconocían el contexto.",
+   "korean": "맥락을 모르는 사람들은 암시를 알아차리지 못했습니다.",
+   "blank": "___ insinuación pasó inadvertida para quienes desconocían el contexto.",
+   "answer": "La",
+   "key": "v15-fc068c4c151ba464"
+  },
+  {
+   "spanish": "Conviene distinguir la complicidad de la condescendencia.",
+   "korean": "친밀한 공감과 은근히 낮춰 보는 태도를 구별하는 것이 좋습니다.",
+   "blank": "___ distinguir la complicidad de la condescendencia.",
+   "answer": "Conviene",
+   "key": "v15-340fd197a28e8ddb"
+  }
+ ],
+ "c2-02": [
+  {
+   "spanish": "Lejos de resolver el conflicto, la medida lo agravó.",
+   "korean": "조치는 갈등을 해결하기는커녕 악화시켰습니다.",
+   "blank": "___ de resolver el conflicto, la medida lo agravó.",
+   "answer": "Lejos",
+   "key": "v15-572828648643189d"
+  },
+  {
+   "spanish": "De no ser por su intervención, habríamos perdido la oportunidad.",
+   "korean": "그의 개입이 없었다면 기회를 놓쳤을 것입니다.",
+   "blank": "___ no ser por su intervención, habríamos perdido la oportunidad.",
+   "answer": "De",
+   "key": "v15-c77ddeaf08efe123"
+  },
+  {
+   "spanish": "No en vano se insiste en la necesidad de verificar las fuentes.",
+   "korean": "출처 검증의 필요성을 강조하는 데에는 이유가 있습니다.",
+   "blank": "___ en vano se insiste en la necesidad de verificar las fuentes.",
+   "answer": "No",
+   "key": "v15-8f1f1dcdef9c5a28"
+  },
+  {
+   "spanish": "La propuesta no elimina el riesgo, ni mucho menos.",
+   "korean": "그 제안이 위험을 없애는 것은 결코 아닙니다.",
+   "blank": "___ propuesta no elimina el riesgo, ni mucho menos.",
+   "answer": "La",
+   "key": "v15-80a93a164b091be2"
+  }
+ ],
+ "c2-06": [
+  {
+   "spanish": "Confundir correlación con causalidad conduce a inferencias erróneas.",
+   "korean": "상관관계와 인과성을 혼동하면 잘못된 추론에 이릅니다.",
+   "blank": "___ correlación con causalidad conduce a inferencias erróneas.",
+   "answer": "Confundir",
+   "key": "v15-3f42a71b6930c677"
+  },
+  {
+   "spanish": "La conclusión presupone precisamente aquello que pretende demostrar.",
+   "korean": "결론은 입증하려는 바로 그 내용을 전제로 삼고 있습니다.",
+   "blank": "___ conclusión presupone precisamente aquello que pretende demostrar.",
+   "answer": "La",
+   "key": "v15-f1b974a6fbe513e7"
+  },
+  {
+   "spanish": "Una condición necesaria no es por ello suficiente.",
+   "korean": "필요조건이라고 해서 충분조건인 것은 아닙니다.",
+   "blank": "___ condición necesaria no es por ello suficiente.",
+   "answer": "Una",
+   "key": "v15-413dcaacfe848d45"
+  }
+ ],
+ "c2-03": [
+  {
+   "spanish": "Comparto el diagnóstico, lo cual no obsta para que discrepe del remedio.",
+   "korean": "진단에는 동의하지만 해결책에 반대하는 것을 막지는 않습니다.",
+   "blank": "___ el diagnóstico, lo cual no obsta para que discrepe del remedio.",
+   "answer": "Comparto",
+   "key": "v15-ec9774d247599417"
+  },
+  {
+   "spanish": "Bien mirado, ambas posturas son compatibles hasta cierto punto.",
+   "korean": "잘 생각해 보면 두 입장은 어느 정도 양립할 수 있습니다.",
+   "blank": "___ mirado, ambas posturas son compatibles hasta cierto punto.",
+   "answer": "Bien",
+   "key": "v15-a2201661c00c73a9"
+  },
+  {
+   "spanish": "Concedo que la objeción es pertinente, aunque no concluyente.",
+   "korean": "이의가 적절하지만 결정적이지는 않다는 점을 인정합니다.",
+   "blank": "___ que la objeción es pertinente, aunque no concluyente.",
+   "answer": "Concedo",
+   "key": "v15-92b441799b238606"
+  },
+  {
+   "spanish": "En rigor, el desacuerdo radica en la interpretación de los datos.",
+   "korean": "엄밀히 말해 이견은 자료의 해석에 있습니다.",
+   "blank": "___ rigor, el desacuerdo radica en la interpretación de los datos.",
+   "answer": "En",
+   "key": "v15-0c652c7eb7588715"
+  }
+ ],
+ "c2-07": [
+  {
+   "spanish": "La reformulación debe preservar el sentido del texto original.",
+   "korean": "재진술은 원문의 의미를 보존해야 합니다.",
+   "blank": "___ reformulación debe preservar el sentido del texto original.",
+   "answer": "La",
+   "key": "v15-44eacb03ba4945a9"
+  },
+  {
+   "spanish": "Conviene suprimir las redundancias sin sacrificar la precisión.",
+   "korean": "정확성을 희생하지 않고 중복을 제거하는 것이 좋습니다.",
+   "blank": "___ suprimir las redundancias sin sacrificar la precisión.",
+   "answer": "Conviene",
+   "key": "v15-97a5878b850807e2"
+  },
+  {
+   "spanish": "Un estilo excesivamente prolijo dificulta la comprensión.",
+   "korean": "지나치게 장황한 문체는 이해를 어렵게 합니다.",
+   "blank": "___ estilo excesivamente prolijo dificulta la comprensión.",
+   "answer": "Un",
+   "key": "v15-1c2e3ba3d992f288"
+  },
+  {
+   "spanish": "El registro debe adecuarse a las expectativas del destinatario.",
+   "korean": "사용역은 독자의 기대에 맞춰야 합니다.",
+   "blank": "___ registro debe adecuarse a las expectativas del destinatario.",
+   "answer": "El",
+   "key": "v15-9d189c817f6b8ccf"
+  }
+ ],
+ "c2-08": [
+  {
+   "spanish": "Las fuentes coinciden en el diagnóstico, pero divergen en las soluciones propuestas.",
+   "korean": "출처들은 진단에는 일치하지만 제안된 해결책에서는 차이를 보입니다.",
+   "blank": "___ fuentes coinciden en el diagnóstico, pero divergen en las soluciones propuestas.",
+   "answer": "Las",
+   "key": "v15-af8580f404c0c5bb"
+  },
+  {
+   "spanish": "Es imprescindible deslindar los testimonios directos de las interpretaciones posteriores.",
+   "korean": "직접 증언과 후속 해석을 구분하는 것이 필수적입니다.",
+   "blank": "___ imprescindible deslindar los testimonios directos de las interpretaciones posteriores.",
+   "answer": "Es",
+   "key": "v15-8a93650b8b2c7360"
+  },
+  {
+   "spanish": "La síntesis integra las aportaciones sin menoscabo de sus matices.",
+   "korean": "종합은 각 기여의 뉘앙스를 훼손하지 않고 통합합니다.",
+   "blank": "___ síntesis integra las aportaciones sin menoscabo de sus matices.",
+   "answer": "La",
+   "key": "v15-2cf066e6f2975336"
+  },
+  {
+   "spanish": "La trazabilidad de las afirmaciones permite comprobar su procedencia.",
+   "korean": "주장의 추적 가능성은 그 출처를 확인할 수 있게 합니다.",
+   "blank": "___ trazabilidad de las afirmaciones permite comprobar su procedencia.",
+   "answer": "La",
+   "key": "v15-52fd5b0be107a807"
+  }
+ ],
+ "c2-09": [
+  {
+   "spanish": "Si me permite, quisiera retomar el argumento anterior.",
+   "korean": "실례가 되지 않는다면 앞의 논거를 다시 다루고 싶습니다.",
+   "blank": "___ me permite, quisiera retomar el argumento anterior.",
+   "answer": "Si",
+   "key": "v15-f11e7ca564d23003"
+  },
+  {
+   "spanish": "Dicho de otro modo, no estamos discutiendo la misma cuestión.",
+   "korean": "다르게 말하면 우리는 같은 문제를 논의하고 있지 않습니다.",
+   "blank": "___ de otro modo, no estamos discutiendo la misma cuestión.",
+   "answer": "Dicho",
+   "key": "v15-fcea67ab3bd2017d"
+  },
+  {
+   "spanish": "Corríjame si me equivoco, pero creo que se refiere a otro supuesto.",
+   "korean": "틀렸다면 바로잡아 주세요. 다른 가정을 말씀하시는 것 같습니다.",
+   "blank": "___ si me equivoco, pero creo que se refiere a otro supuesto.",
+   "answer": "Corríjame",
+   "key": "v15-63e71856f0a1ec23"
+  },
+  {
+   "spanish": "Antes de zanjar la discusión, convendría aclarar ese equívoco.",
+   "korean": "논의를 마치기 전에 그 오해를 풀면 좋겠습니다.",
+   "blank": "___ de zanjar la discusión, convendría aclarar ese equívoco.",
+   "answer": "Antes",
+   "key": "v15-d11229180a4db11f"
+  }
+ ]
+}

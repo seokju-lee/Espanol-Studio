@@ -8,11 +8,11 @@ struct UnitOverview: View {
     var body:some View {
         VStack(alignment:.leading,spacing:12){
             let statuses=skills.map{plan.status(unit,$0)};let masteredCount=statuses.reduce(0){$0+$1.correct};let total=statuses.reduce(0){$0+$1.total}
-            HStack{Text("\(unit.stageLabel) · \(unit.id.suffix(2))").font(.caption.monospaced().bold()).foregroundStyle(electric);Spacer();Text("\(masteredCount)/\(total) 문항 숙달").font(.caption.bold())}
+            HStack{Text("\(unit.stageLabel) · \(unit.id.suffix(2))").font(.caption.monospaced().bold()).foregroundStyle(electric);Spacer();Text("숙달도 \(Int(Double(masteredCount)*100/Double(max(1,total))))%").font(.caption.bold())}
             Text(unit.title).font(.title2.bold());ProgressView(value:Double(masteredCount),total:Double(max(1,total))).tint(electric)
             Text(unit.note).font(.subheadline)
             if unit.generated == true {Label("자동 확장 연습 · 난이도 추정",systemImage:"books.vertical").font(.caption.bold()).foregroundStyle(electric)}
-            DisclosureGroup("먼저 배우기 · 어휘 \(unit.vocabulary.count)개 / 예문 \(unit.examples.count)개",isExpanded:$expanded){VStack(alignment:.leading,spacing:12){
+            DisclosureGroup("학습 자료 · 어휘 \(unit.vocabulary.count)개 · 예문 \(unit.examples.count)개",isExpanded:$expanded){VStack(alignment:.leading,spacing:12){
                 ForEach(Array(unit.vocabulary.enumerated()),id:\.offset){i,w in
                     let entry=VocabularyEntry(unit:unit,index:i)
                     HStack(alignment:.center,spacing:10){Button{voice.speak(w.spanish)}label:{Image(systemName:"speaker.wave.2.fill").foregroundStyle(electric)}.accessibilityLabel("\(w.spanish) 듣기");VStack(alignment:.leading,spacing:3){Text(w.spanish).font(.headline);Text(w.meaningLabel).font(.subheadline).foregroundStyle(.secondary)};Spacer();Button{store.toggleBookmark(entry)}label:{Image(systemName:store.p.vocabularyBook?[entry.id]?.bookmarked==true ? "bookmark.fill":"bookmark").foregroundStyle(electric)}.accessibilityLabel("즐겨찾기")}

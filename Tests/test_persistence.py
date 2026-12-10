@@ -4,6 +4,7 @@ root=pathlib.Path(__file__).resolve().parents[1]
 a=(root/'Sources/App.swift').read_text();s=(root/'Sources/Studio.swift').read_text();r=(root/'Sources/References.swift').read_text()
 c=(root/'Sources/Curriculum.swift').read_text()
 parts=[a[a.index('struct Question:'):a.index('let ink =')],a[a.index('struct Session:'):a.index('struct Quiz:')],s[s.index('enum StudioMode:'):s.index('import UIKit')],r[r.index('extension Question {'):r.index('struct SoundPreferences:')],a[a.index('func normalize('):a.index('@MainActor final class Store:')],(root/'Sources/Content.swift').read_text().split('let bonus =')[0], 'let bank: [Question] = []', c, (root/'Sources/Placement.swift').read_text(), (root/'Sources/TutorResponse.swift').read_text(), (root/'Sources/VocabularyBook.swift').read_text().split('struct VocabularyBook:View')[0].replace('import SwiftUI',''), (root/'Sources/VoiceEndpoint.swift').read_text(), (root/'Sources/ConversationSession.swift').read_text(), (root/'Sources/CompanionState.swift').read_text()]
+parts += [(root/'Sources/StudyRounds.swift').read_text()]
 checks=r'''
 let legacy = """
 {"level":"B1","placed":true,"xp":50,"coins":10,"reviews":[],"correct":{},"attempts":{},"days":{},"unlocked":false}
@@ -323,6 +324,73 @@ precondition(correction.update(db:-70,elapsed:1.5,partial:"Me gustan",autoEnd:tr
 precondition(correction.update(db:-20,elapsed:1.7,partial:targetSentence,autoEnd:true,pause:0.60) == .keepListening)
 precondition(correction.update(db:-70,elapsed:2.4,partial:targetSentence,autoEnd:true,pause:0.60) == .finish)
 print("Spoken self-correction, whole-word exact span, text/voice distinction and adaptive endpoint: PASS")
+
+var routePlan=CurriculumProgress(start:unit.id)
+let nextMixed=routePlan.lessonQuestions(unit,limit:12)
+precondition(nextMixed.count==12 && Set(nextMixed.map(\.skill))==Set(skills))
+let wordBatch=routePlan.lessonQuestions(unit,skill:"단어",limit:12)
+precondition(!wordBatch.isEmpty && wordBatch.allSatisfy{$0.skill=="단어"})
+for word in wordBatch {routePlan.recordPractice(word,true,unitID:unit.id)}
+precondition(routePlan.lessonQuestions(unit,limit:12).allSatisfy{!wordBatch.map(\.id).contains($0.id)})
+precondition(routePlan.recommendedSkill(unit) != "단어")
+var previous=oldMultiple;previous.xp=220;previous.coins=75;previous.placed=true;previous.curriculum=routePlan;previous.learnerName="Ana";previous.dailyXPGoal=100;previous.companion=CompanionState(name:"Bruno",species:.bear,owned:["crown"],equipped:["accessory":"crown"]);previous.questionFavorites=[q.id:q];previous.studioDrafts=p.studioDrafts;previous.vocabularyBook=["test":VocabularyRecord()];previous.days=["2026-12-09":80]
+let reset=previous.freshLearningProgress()
+precondition(reset.level=="A1" && reset.xp==0 && reset.coins==0 && reset.reviews.isEmpty && reset.quiz==nil && reset.savedQuizzes==nil && reset.days.isEmpty && reset.questionFavorites==nil && reset.vocabularyBook==nil && reset.studioDrafts==nil && reset.curriculum?.marks.isEmpty != false)
+precondition(reset.learnerName=="Ana" && reset.dailyXPGoal==100 && reset.companion==previous.companion)
+var retainedPet=reset.companion!,zeroCoins=0
+precondition(retainedPet.select(companionItems.first{$0.id=="crown"}!,coins:&zeroCoins,xp:0) && zeroCoins==0)
+let es="¡Hola! ¿Qué haces hoy?"
+let paired=bilingualReplyLines(es,translations:["안녕!","오늘 뭐 해?"],whole:nil)
+precondition(paired.count==2 && paired[0].korean=="안녕!")
+let whole=bilingualReplyLines(es,translations:["안녕!"],whole:"안녕! 오늘 뭐 해?")
+precondition(whole.count==1 && whole[0].spanish==es && whole[0].korean=="안녕! 오늘 뭐 해?")
+let partial=bilingualReplyLines(es,translations:["안녕!",""],whole:nil)
+var missing=Turn(user:false,text:es,lines:partial)
+let target=missing.missingTranslations.first!
+precondition(missing.missingTranslations.count==1 && missing.lines[0].korean=="안녕!")
+missing.fillTranslations([target.id:"오늘 뭐 해?",missing.lines[0].id.uuidString:"잘못된 덮어쓰기"])
+precondition(missing.missingTranslations.isEmpty && missing.lines[0].korean=="안녕!" && missing.lines[1].korean=="오늘 뭐 해?")
+var missingUser=Turn(user:true,text:"Estoy bien.")
+missingUser.fillTranslations([missingUser.id.uuidString:"잘 지내요."])
+precondition(missingUser.missingTranslations.isEmpty && missingUser.lines[0].korean=="잘 지내요.")
+let unaligned=bilingualReplyLines(es,translations:["안녕!"],whole:nil)
+precondition(unaligned.count==1 && unaligned[0].korean.isEmpty)
+print("V14: shared lesson routes, reset, owned cosmetics, aligned/whole/partial translation recovery: PASS")
+
+let source=URL(fileURLWithPath:CommandLine.arguments[1]).deletingLastPathComponent()
+let addedWords=try JSONDecoder().decode([String:[CurriculumWord]].self,from:Data(contentsOf:source.appendingPathComponent("UnitVocabularyAdditions.json")))
+let addedExamples=try JSONDecoder().decode([String:[CurriculumExample]].self,from:Data(contentsOf:source.appendingPathComponent("UnitExampleAdditions.json")))
+let raw=try JSONDecoder().decode([CurriculumUnit].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1])))
+let enriched=enrichCurriculum(raw,words:addedWords,examples:addedExamples)
+precondition(enriched.count==65 && enriched.allSatisfy{$0.vocabulary.count>=32})
+precondition(addedWords.values.reduce(0){$0+$1.count}==1893 && addedExamples.values.reduce(0){$0+$1.count}==375)
+for (old,new) in zip(raw,enriched) {
+    for skill in skills {let ids=Set(new.questions(skill).map(\.id));precondition(ids.count==new.questions(skill).count && old.questions(skill).allSatisfy{ids.contains($0.id)})}
+    precondition(Set(new.vocabulary.map{$0.spanish.lowercased()}).count==new.vocabulary.count)
+}
+let first=enriched.first{$0.id=="a1-01"}!
+var roundProgress=Progress();roundProgress.curriculum=CurriculumProgress(start:first.id)
+let vocabPool=roundProgress.studyRoundPool(unit:first,skill:"단어",units:enriched)
+precondition(vocabPool.primaryCount==42 && vocabPool.review.isEmpty)
+let initial=vocabPool.select(total:30,reviews:0)!
+precondition(initial.count==30 && initial.allSatisfy{$0.curriculumKey!.hasPrefix(first.id+"/")})
+for q in initial {roundProgress.curriculum?.record(q,true);roundProgress.scheduleRoundQuestion(q,ok:true,assisted:false,independent:true)}
+let nextPool=roundProgress.studyRoundPool(unit:first,skill:"단어",units:enriched)
+precondition(nextPool.primaryCount==12 && nextPool.review.count==30)
+let second=nextPool.select(total:30,reviews:10)!
+let oldIDs=Set(initial.map(\.id));let newly=second.filter{!oldIDs.contains($0.id)}
+precondition(second.count==30 && second.filter{oldIDs.contains($0.id)}.count==10 && newly.count==20)
+precondition(newly.prefix(12).allSatisfy{$0.curriculumKey!.hasPrefix(first.id+"/")} && newly.dropFirst(12).allSatisfy{!$0.curriculumKey!.hasPrefix(first.id+"/")})
+precondition(nextPool.select(total:30,reviews:31)==nil)
+let grammarPool=roundProgress.studyRoundPool(unit:first,skill:"문법",units:enriched)
+let grammar=grammarPool.select(total:30,reviews:0)!
+precondition(grammar.count==30 && grammar.allSatisfy{($0.wordTiles?.count ?? 0)>=2})
+for q in grammar {let tiles=q.wordTiles!;precondition(tiles.sorted()==q.answer.split(whereSeparator: \.isWhitespace).map(String.init).sorted());precondition(assessAnswer(q.answer,q).correct)}
+let mixed=roundProgress.studyRoundPool(unit:first,skill:nil,units:enriched)
+precondition(mixed.fresh.prefix(mixed.primaryCount).allSatisfy{$0.curriculumKey!.hasPrefix(first.id+"/")})
+let savedRound=Session(title:"round",questions:second,unitID:first.id,roundReviewIDs:Set(second.filter{oldIDs.contains($0.id)}.map(\.id)))
+let reopened=try JSONDecoder().decode(Session.self,from:JSONEncoder().encode(savedRound));precondition(reopened.questions==second && reopened.roundReviewIDs==savedRound.roundReviewIDs)
+print("V15: 65 enriched units, stable legacy IDs, exact 30-question quotas, unit-first fallback, grammar tiles and persistent review mix: PASS")
 
 '''
 with tempfile.TemporaryDirectory() as d:
