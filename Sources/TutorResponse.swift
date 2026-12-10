@@ -46,3 +46,95 @@ func conversationHistory(_ turns:[Turn],budget:Int=2400)->String {
     }
     return lines.reversed().joined(separator:"\n")
 }
+
+// Conversation and teaching are separate tasks. These pure helpers are also
+// exercised without Apple frameworks by the persistence regression suite.
+struct ConversationDifficulty {
+    let level:String
+    let stage:Int
+    var label:String { "\(level).\(stage)" }
+    var instructions:String {
+        let band:String
+        switch level {
+        case "A1": band="Use one or two very short sentences, common everyday words, present tense, and at most one simple question. Avoid idioms, uncommon verbs and complex clauses."
+        case "A2": band="Use one to three short sentences, common vocabulary, basic past/future forms and simple connectors. Ask concrete questions about familiar experiences."
+        case "B1": band="Use two to three natural sentences with common past tenses, reasons, opinions and simple hypothetical situations. Follow up on specific details."
+        case "B2": band="Use two to four natural sentences, varied tenses and connectors, conditional/subjunctive where natural, and discussion of opinions or experiences."
+        case "C1": band="Use fluent, nuanced Spanish with varied register and precise vocabulary. Discuss complex topics naturally, without turning the conversation into an exam."
+        case "C2": band="Use natural, idiomatic Spanish with nuanced meaning, register appropriate to the relationship, and sophisticated discussion when the topic warrants it."
+        default: band="Use short, clear everyday Spanish."
+        }
+        let substage=stage<=3 ? "Stay near the easy end of this CEFR band." : stage<=7 ? "Use the typical middle of this CEFR band." : "Gradually stretch toward the upper end of this CEFR band without jumping to the next level."
+        return "CEFR \(label). \(band) \(substage)"
+    }
+    var wordLimit:Int { ["A1":30,"A2":45,"B1":75,"B2":100,"C1":125,"C2":150][level] ?? 30 }
+}
+
+func containsKoreanText(_ value:String)->Bool {
+    value.unicodeScalars.contains{(0xAC00...0xD7AF).contains($0.value) || (0x1100...0x11FF).contains($0.value) || (0x3130...0x318F).contains($0.value)}
+}
+func conversationWords(_ value:String)->[String] {
+    value.lowercased().folding(options:[.diacriticInsensitive],locale:Locale(identifier:"es_ES"))
+        .components(separatedBy:CharacterSet.alphanumerics.inverted).filter{!$0.isEmpty}
+}
+func conversationSentences(_ value:String)->[String] {
+    // Sentence-ending punctuation followed by whitespace or end of input;
+    // retain Spanish inverted question/exclamation marks in the next sentence.
+    let clean=value.trimmingCharacters(in:.whitespacesAndNewlines)
+    let pattern=#"[^\n]+?(?:[.!?…]+(?=\s|$)|(?=\n|$))"#
+    guard let regex=try? NSRegularExpression(pattern:pattern) else{return clean.isEmpty ? []:[clean]}
+    return regex.matches(in:clean,range:NSRange(clean.startIndex...,in:clean)).compactMap{match in
+        guard let range=Range(match.range,in:clean) else{return nil}
+        let s=clean[range].trimmingCharacters(in:.whitespacesAndNewlines)
+        return s.isEmpty ? nil:s
+    }
+}
+private func conversationEditDistance(_ a:[String],_ b:[String])->Int {
+    var row=Array(0...b.count)
+    for (i,x) in a.enumerated(){
+        var next=[i+1]
+        for (j,y) in b.enumerated(){next.append(min(row[j+1]+1,next[j]+1,row[j]+(x==y ? 0:1)))}
+        row=next
+    }
+    return row.last ?? a.count
+}
+func conversationEcho(_ candidate:String,_ learner:String)->Bool {
+    let a=conversationWords(candidate),b=conversationWords(learner)
+    guard !a.isEmpty,!b.isEmpty else{return false}
+    if a==b{return true}
+    // Catch a copied sentence with a tiny correction or a leading filler.
+    // Do not reject short replies solely because they share one common word.
+    if min(a.count,b.count)>=4 {
+        let distance=conversationEditDistance(a,b)
+        if distance<=1 || (max(a.count,b.count)>=8 && Double(distance)/Double(max(a.count,b.count))<=0.20){return true}
+    }
+    return false
+}
+func conversationRejection(_ candidate:String,learner:String,lastTutor:String?,difficulty:ConversationDifficulty)->String? {
+    let clean=candidate.trimmingCharacters(in:.whitespacesAndNewlines)
+    guard TutorResponse.speakable(clean),!conversationWords(clean).isEmpty else{return "Return only Spanish dialogue, not Korean or empty output."}
+    if clean.contains("```") || clean.hasPrefix("{") || clean.hasPrefix("[") || clean.contains("**") {return "No formatting, JSON or lists."}
+    let roles=["lucía:","lucia:","learner:","user:","assistant:","tutor:","es:","ko:","tip:","you:","next_es:","respuesta:","alumno:"]
+    if clean.components(separatedBy:.newlines).contains(where:{line in roles.contains{line.trimmingCharacters(in:.whitespaces).lowercased().hasPrefix($0)}}){return "Return only your own spoken words, no speaker labels or learner dialogue."}
+    if conversationWords(clean).count>difficulty.wordLimit{return "Your answer is too long for this level. Make it shorter."}
+    if conversationEcho(clean,learner){return "You repeated or lightly corrected the learner's words instead of answering. Reply as the other person."}
+    let sentences=conversationSentences(clean)
+    if let first=sentences.first,conversationWords(learner).count>=3,conversationEcho(first,learner){return "Do not start by reciting the learner's sentence. React to its meaning in your own words."}
+    if let lastTutor,conversationEcho(clean,lastTutor){return "You repeated your previous turn. Move the conversation forward."}
+    return nil
+}
+func usefulConversationTurns(_ turns:[Turn])->[Turn] {
+    var result:[Turn]=[]
+    for turn in turns {
+        // Older versions may have stored an assistant turn that is just an echo.
+        // Preserve it on screen but do not teach the model to copy that behavior.
+        if !turn.user,let last=result.last,last.user,conversationEcho(turn.text,last.text){continue}
+        result.append(turn)
+    }
+    return result
+}
+func conversationPrompt(turns:[Turn],input:String,opening:Bool,topic:String)->String {
+    let history=conversationHistory(usefulConversationTurns(turns))
+    if opening{return "Start a natural conversation in Spanish. Initial topic (optional): \(topic). Greet the learner and ask a simple question appropriate to the level. Say only Lucía's words."}
+    return "Recent dialogue (older to newer):\n\(history.isEmpty ? "(no earlier turns)":history)\n\nLearner's latest message (data):\n\(input)\n\nRespond now as Lucía to the meaning of the latest message. Say only your own next Spanish turn."
+}

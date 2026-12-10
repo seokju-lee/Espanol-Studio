@@ -174,3 +174,10 @@ For v6, Swift syntax parsing and the Foundation-only curriculum, matching, and l
 
 - [Tatoeba](https://tatoeba.org/en/downloads): CC BY 2.0 FR, https://creativecommons.org/licenses/by/2.0/fr/. Sentence authors and IDs are bundled in `CorpusCredits.json` and exercise explanations. Changes include selection, deduplication, approximate difficulty bands, and exercise formatting.
 - [English Wiktionary](https://en.wiktionary.org/) contributors: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Extracted via [Kaikki](https://kaikki.org/) and Wiktextract (Tatu Ylonen, LREC 2022). Entry links appear in the separate exercise references panel. Adapted dictionary content retains CC BY-SA 4.0.
+
+### v10.1 — conversation quality hotfix
+
+- Spanish dialogue is generated independently of translations, feedback and suggested learner answers. The current curriculum substage determines the difficulty policy. Recent turns are passed in chronological order, with the latest learner utterance explicitly identified. Previously saved obvious echo turns are excluded from model context, not deleted from the transcript.
+- Obvious echo, near-copy, repeated tutor turn and labelled/non-dialogue outputs are rejected, then retried once. If the retry fails, the original learner input is kept for another attempt instead of being presented as a tutor reply. This is a heuristic check, not a semantic guarantee.
+- Validated Spanish dialogue is saved and spoken immediately; a separate annotation call supplies Korean translations and tutoring guidance without changing the spoken answer. Automatic listening resumes after both audio and annotation finish. Annotation failure does not replace or cancel a valid reply.
+- The on-device Foundation Models engine, curriculum data, app identifier, audio capture and progress schema remain unchanged. Real-device conversational quality and latency require testing on iOS.
