@@ -16,7 +16,7 @@ extension Question {
         if explanation.contains("Wiktionary / Wiktextract") {return explanation}
         return nil
     }
-    var needsKoreanTranslation:Bool { explanation.contains("Wiktionary / Wiktextract") || (explanation.hasPrefix("Tatoeba #") && (sourceReference?.hasSuffix("영어 번역") ?? false)) }
+    var needsKoreanTranslation:Bool { (explanation.contains("Wiktionary / Wiktextract") && !hasKoreanMeaning(answer)) || (explanation.hasPrefix("Tatoeba #") && (sourceReference?.hasSuffix("영어 번역") ?? false)) }
     var sourceURL:URL? {
         if explanation.hasPrefix("Tatoeba #") {
             let tail=explanation.dropFirst("Tatoeba #".count);let id=tail.prefix(while:{$0.isNumber})

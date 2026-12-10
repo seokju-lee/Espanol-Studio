@@ -17,7 +17,7 @@ let levels = ["A1","A2","B1","B2","C1","C2"]
 let skills = ["단어","문법","읽기","듣기","쓰기","말하기"]
 let icons = ["textformat.abc","text.book.closed","book","headphones","pencil.line","waveform"]
 struct Review: Codable, Identifiable { var id: String { question.id }; var question: Question; var due = Date(); var streak = 0; var misses = 1; var hinted:Bool? = nil; var requiresIndependent:Bool? = nil }
-struct Progress: Codable { var level = "A1"; var placed = false; var xp = 0; var coins = 0; var reviews: [Review] = []; var correct: [String:Int] = [:]; var attempts: [String:Int] = [:]; var days: [String:Int] = [:]; var unlocked = false; var quiz: QuizCheckpoint? = nil; var studioDrafts: [String: StudioDraft]? = nil; var activeStudio: StudioMode? = nil; var quizOpen: Bool? = nil; var curriculum: CurriculumProgress? = nil; var savedQuizzes: [String:QuizCheckpoint]? = nil; var vocabularyBook: [String:VocabularyRecord]? = nil; var companion:CompanionState? = nil; var conversationArchives:[ConversationArchive]? = nil; var questionFavorites:[String:Question]? = nil; var consecutiveMistakes:[String:Int]? = nil; var dismissedFavoriteSuggestions:[String:Int]? = nil; var learnerName:String? = nil; var dailyXPGoal:Int? = nil; var selectedUnitID:String? = nil; var roundPreferences:[String:StudyRoundPreferences]? = nil; var seenStudyIDs:Set<String>? = nil }
+struct Progress: Codable { var level = "A1"; var placed = false; var xp = 0; var coins = 0; var reviews: [Review] = []; var correct: [String:Int] = [:]; var attempts: [String:Int] = [:]; var days: [String:Int] = [:]; var unlocked = false; var quiz: QuizCheckpoint? = nil; var studioDrafts: [String: StudioDraft]? = nil; var activeStudio: StudioMode? = nil; var quizOpen: Bool? = nil; var curriculum: CurriculumProgress? = nil; var savedQuizzes: [String:QuizCheckpoint]? = nil; var vocabularyBook: [String:VocabularyRecord]? = nil; var companion:CompanionState? = nil; var conversationArchives:[ConversationArchive]? = nil; var questionFavorites:[String:Question]? = nil; var consecutiveMistakes:[String:Int]? = nil; var dismissedFavoriteSuggestions:[String:Int]? = nil; var learnerName:String? = nil; var dailyXPGoal:Int? = nil; var selectedUnitID:String? = nil; var roundPreferences:[String:StudyRoundPreferences]? = nil; var seenStudyIDs:Set<String>? = nil; var deferredLanguageReviews:[Review]? = nil; var deferredLanguageFavorites:[String:Question]? = nil }
 let ink = Color(red:0.09,green:0.10,blue:0.18), mint = Color(red:0.75,green:0.77,blue:1), cream = Color(red:0.95,green:0.96,blue:0.99), orange = Color(red:0.97,green:0.76,blue:0.62)
 let electric = Color(red:0.29,green:0.30,blue:0.91)
 func normalize(_ text: String) -> String { text.precomposedStringWithCanonicalMapping.lowercased().components(separatedBy: .punctuationCharacters).joined().split(whereSeparator: \.isWhitespace).joined(separator:" ") }
@@ -190,7 +190,8 @@ extension Progress {
             loaded=old.freshLearningProgress()
             if let data=try? JSONEncoder().encode(loaded) {defaults.set(data,forKey:"espanol.progress.v1");defaults.set(true,forKey:resetKey)}
         }
-        loaded.consolidateStudy();p=loaded
+        loaded.consolidateStudy();loaded.reconcileKoreanContent();p=loaded
+        if let data=try? JSONEncoder().encode(loaded){defaults.set(data,forKey:"espanol.progress.v1")}
     }
     func resetLearning(){p=p.freshLearningProgress()}
     func toggleBookmark(_ entry:VocabularyEntry){var words=p.vocabularyBook ?? [:];var record=words[entry.id] ?? VocabularyRecord();record.bookmarked.toggle();words[entry.id]=record;p.vocabularyBook=words}
@@ -232,13 +233,13 @@ struct Root: View {
             ScrollView {
                 VStack(alignment:.leading,spacing:20){
                     header
-                    Group {switch tab {case 0:home;case 1:learn;case 2:review;case 3:studioHub;default:profile}}
+                    Group {switch tab {case 0:home;case 1:review;case 2:studioHub;default:profile}}
                         .id(tab).transition(.opacity.combined(with:.offset(y:reduceMotion ? 0:8)))
                 }.padding(20).padding(.bottom,18)
             }.defaultScrollAnchor(.top)
-            HStack(spacing:4){ForEach(0..<5){i in
+            HStack(spacing:4){ForEach(0..<4){i in
                 Button{withAnimation(reduceMotion ? nil:.spring(response:0.38,dampingFraction:0.85)){tab=i;previewLevel=store.p.level}} label:{
-                    VStack(spacing:6){Image(systemName:["house.fill","square.grid.2x2.fill","arrow.clockwise","sparkles","person.crop.circle.fill"][i]).font(.system(size:21,weight:.semibold));Text(["홈","학습","복습","AI 스튜디오","기록"][i]).font(.system(size:10,weight:.semibold,design:.rounded))}
+                    VStack(spacing:6){Image(systemName:["house.fill","arrow.clockwise","sparkles","person.crop.circle.fill"][i]).font(.system(size:21,weight:.semibold));Text(["학습","복습","AI 스튜디오","기록"][i]).font(.system(size:10,weight:.semibold,design:.rounded))}
                         .foregroundStyle(tab==i ? electric:ink.opacity(0.54)).frame(maxWidth:.infinity).padding(.vertical,12)
                         .background{if tab==i {RoundedRectangle(cornerRadius:19).fill(electric.opacity(0.11)).matchedGeometryEffect(id:"tab",in:tabMotion)}}
                 }.accessibilityAddTraits(tab==i ? .isSelected:[])
@@ -267,14 +268,12 @@ struct Root: View {
         }
         .alert("학습을 전환할까요?",isPresented:$confirmSwitch){Button("전환"){if let next=switchTo{activate(next)};switchTo=nil};Button("취소",role:.cancel){switchTo=nil}}message:{Text("이미 맞힌 문항과 복습 기록은 유지됩니다. 이전 세션의 미응답 문항은 단원에서 다시 출제되며, 입력 중인 답안은 초기화됩니다.")}
         .alert("내 이름 수정",isPresented:$editName){TextField("이름",text:$learnerDraft);Button("저장"){let n=learnerDraft.trimmingCharacters(in:.whitespacesAndNewlines);store.p.learnerName=String(n.prefix(24))};Button("취소",role:.cancel){}}
-        .confirmationDialog("모든 학습 기록을 초기화할까요?",isPresented:$confirmReset,titleVisibility:.visible){Button("초기화",role:.destructive){store.resetLearning();session=nil;studio=nil;tab=1};Button("취소",role:.cancel){}}message:{Text("단원 진도, 복습, 즐겨찾기, XP, 코인, AI 회화 기록을 삭제합니다. 이름, 목표, 보유 꾸미기 아이템과 Gemini 키는 유지합니다.")}
+        .confirmationDialog("모든 학습 기록을 초기화할까요?",isPresented:$confirmReset,titleVisibility:.visible){Button("초기화",role:.destructive){store.resetLearning();session=nil;studio=nil;tab=0};Button("취소",role:.cancel){}}message:{Text("단원 진도, 복습, 즐겨찾기, XP, 코인, AI 회화 기록을 삭제합니다. 이름, 목표, 보유 꾸미기 아이템과 Gemini 키는 유지합니다.")}
         .confirmationDialog("기존 진단을 종료하고 A1부터 시작할까요?",isPresented:$confirmBeginner){Button("A1부터 시작"){beginBeginner()};Button("취소",role:.cancel){}}
     }
     var header:some View { HStack{ VStack(alignment:.leading,spacing:0){Text("ESPAÑOL / STUDIO").font(.system(size:10,weight:.heavy,design:.rounded)).tracking(3);Text(store.p.learnerName.flatMap{$0.isEmpty ? nil:$0}.map{"Hola, "+$0+"!"} ?? "hola.").lineLimit(1).minimumScaleFactor(0.55).font(.system(size:34,weight:.black,design:.rounded))};Spacer(); Label("\(store.p.coins)",systemImage:"seal.fill").font(.headline).padding(12).background(orange,in:Capsule());Text("\(store.p.xp) XP").font(.caption.bold())} }
     var home:some View {Group {
         studyDashboard
-        CompanionCard()
-        Button{tab=3}label:{HStack{Image(systemName:"bubble.left.and.bubble.right.fill").foregroundStyle(electric);Text("Lucía · AI 자유 회화").font(.headline);Spacer();Image(systemName:"chevron.right")}.panel()}
     }}
     func accuracy(_ skill:String)->Double { Double(store.p.correct[skill,default:0])/Double(max(1,store.p.attempts[skill,default:0])) }
     func startBeginner(){if store.p.resumableQuizzes.contains(where:{$0.session.placement}) {confirmBeginner=true;return};beginBeginner()}
@@ -287,7 +286,7 @@ struct Root: View {
     func guided(_ unit:CurriculumUnit,skill:String?=nil,extraOnly:Bool=false){
         roundRequest=StudyRoundRequest(unitID:unit.id,skill:skill)
     }
-    func selectUnit(_ unit:CurriculumUnit){store.p.selectedUnitID=unit.id;tab=1;showCurriculum=false}
+    func selectUnit(_ unit:CurriculumUnit){store.p.selectedUnitID=unit.id;tab=0;showCurriculum=false}
     func startTodayReview(){
         if let saved=store.p.resumableQuizzes.first,saved.session.title=="오늘의 복습" {begin(saved.session);return}
         guard let unit=selectedUnit else{return}
@@ -319,11 +318,11 @@ struct Root: View {
             Text("어떤 공부를 할까요?").font(.title2.bold());tiles(unit)
             Button{startTodayReview()}label:{HStack{Image(systemName:"arrow.clockwise.circle.fill").font(.title2).foregroundStyle(electric);VStack(alignment:.leading){Text("오늘의 복습").font(.headline);Text(due==0 ? "예정된 복습 없음":"복습할 문제 \(due)개").font(.caption).foregroundStyle(.secondary)};Spacer();Image(systemName:"chevron.right")}.panel()}.disabled(due==0)
             wordbookLink
+            CompanionCard()
             DisclosureGroup("교육과정 상세 보기"){UnitOverview(unit:unit,plan:plan)}.font(.subheadline.bold()).panel()
         }else{Text("스페인어 학습 시작").font(.largeTitle.bold());Button{startBeginner()}label:{Text("A1부터 시작").cta()};Button{placement()}label:{Text("레벨 진단").panel()}}
     }}
     var wordbookLink:some View {Button{showWordbook=true}label:{HStack{Image(systemName:"book.closed.fill").foregroundStyle(electric);VStack(alignment:.leading,spacing:4){Text("나의 단어장").font(.headline);Text("배운 단어 · 즐겨찾기 · 발음과 복습").font(.caption).foregroundStyle(.secondary)};Spacer();Image(systemName:"chevron.right")}.panel()}}
-    var learn:some View {studyDashboard}
     var review:some View { let due=store.p.reviews.filter{$0.due<=Date()}.sorted{a,b in let unit=store.p.currentUnit?.id ?? "";let ac=a.question.curriculumKey?.hasPrefix(unit+"/") ?? false;let bc=b.question.curriculumKey?.hasPrefix(unit+"/") ?? false;return ac==bc ? a.due<b.due : ac};return VStack(alignment:.leading,spacing:16){Text("Encore.").font(.system(size:36,weight:.bold,design:.rounded));Text("오답을 기억으로 바꾸는 시간.");wordbookLink; HStack{metric("오늘 복습",due.count);metric("전체 복습",store.p.reviews.count)}; favoriteShelf; Button{startTodayReview()}label:{Text("복습 시작").cta()}.disabled(due.isEmpty).opacity(due.isEmpty ? 0.4:1); Button{begin(Session(title:"전체 복습 연습",questions:store.p.reviews.map(\.question),review:true))}label:{Text("전체 복습 다시 풀기").frame(maxWidth:.infinity).padding().background(.white,in:Capsule())}.disabled(store.p.reviews.isEmpty);ForEach(store.p.reviews.sorted{$0.due<$1.due}){r in VStack(alignment:.leading,spacing:8){Text(r.question.displayPrompt).font(.headline);Text("\(r.question.level) · \(r.question.skill)"+(r.misses>0 ? " · 오답 \(r.misses)회":"")+(r.hinted==true ? " · 힌트 사용":"")).font(.caption);Text(r.due<=Date() ? "복습 가능" : "다음 복습: \(r.due.formatted(date:.abbreviated,time:.omitted))").font(.caption.bold())}.panel()} } }
     var favoriteShelf:some View {
         let items=store.p.favoriteQuestions
@@ -340,7 +339,7 @@ struct Root: View {
         Text("AI 스튜디오").font(.largeTitle.bold())
         Button{studio = .chat}label:{VStack(alignment:.leading,spacing:16){HStack{TutorAvatar(size:52);Spacer();Image(systemName:"arrow.up.right").font(.title2)};Text("Lucía와 대화하기").font(.title.bold());Text("말하면 알아듣고, 대답하고, 다시 들어요.").font(.subheadline);if let u=store.p.currentUnit{Text(u.level+" · "+u.title).font(.caption.bold())};HStack{Image(systemName:"mic.fill");Text("음성 회화 시작").font(.headline);Spacer()}.padding(14).background(.white.opacity(0.18),in:RoundedRectangle(cornerRadius:16))}.padding(22).frame(maxWidth:.infinity,alignment:.leading).foregroundStyle(.white).background(LinearGradient(colors:[electric,ink],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:30)).shadow(color:electric.opacity(0.22),radius:12,y:6)}
         Text("AI 회화만 독립 세션으로 진행됩니다. 발음·쓰기·읽기 등은 통합 학습에서 연습하세요.").font(.subheadline).foregroundStyle(.secondary)
-        Button{tab=1}label:{Label("통합 학습으로 이동",systemImage:"book.pages").panel()}
+        Button{tab=0}label:{Label("통합 학습으로 이동",systemImage:"book.pages").panel()}
         GeminiSettingsView()
 
     }}
@@ -359,9 +358,9 @@ struct Root: View {
     func begin(_ proposed:Session){
         var next=proposed
         if !next.placement && store.p.quiz?.session.id != next.id && next.roundReviewIDs == nil {
-            next.questions=next.questions.map{shuffleStudyQuestion(studyQuestionFormat($0,units:curriculumUnits))}
+            next.questions=next.questions.compactMap{localizedStudyQuestion($0,units:curriculumUnits)}.map{shuffleStudyQuestion(studyQuestionFormat($0,units:curriculumUnits))}
         }
-        guard !next.questions.isEmpty else{return}
+        guard !next.questions.isEmpty,next.questions.allSatisfy(\.isKoreanStudyReady) else{return}
         if let old=store.p.resumableQuizzes.first,old.session.resumeKey != next.resumeKey {switchTo=next;confirmSwitch=true;return}
         activate(next)
     }

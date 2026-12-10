@@ -19,7 +19,7 @@ let starterBank: [Question] = rows.enumerated().flatMap { idx, r -> [Question] i
 }
 let bonus = [Question(level:"A1",skill:"말하기",prompt:"Quisiera un café con leche, por favor.",answer:"Quisiera un café con leche, por favor.",options:[],explanation:"우유를 넣은 커피 한 잔 주세요.",audio:"Quisiera un café con leche, por favor."),Question(level:"A1",skill:"쓰기",prompt:"계산서 주세요.",answer:"La cuenta, por favor.",options:[],explanation:"la cuenta: 계산서")]
 
-let bank: [Question] = starterBank + corpusBank + dictionaryBank + ((Bundle.main.url(forResource: "Expanded", withExtension: "json").flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Question].self, from: $0) } ?? []).map { q in Question(level:q.level,skill:q.skill,prompt:q.prompt,answer:q.answer,options:q.options.shuffled(),explanation:q.explanation,audio:q.audio) })
+let bank: [Question] = (starterBank + corpusBank + dictionaryBank + ((Bundle.main.url(forResource: "Expanded", withExtension: "json").flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Question].self, from: $0) } ?? []).map { q in Question(level:q.level,skill:q.skill,prompt:q.prompt,answer:q.answer,options:q.options.shuffled(),explanation:q.explanation,audio:q.audio) })).filter(\.isKoreanStudyReady)
 
 private let corpusBank: [Question] = Bundle.main.url(forResource: "Corpus", withExtension: "json").flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Question].self, from: $0) } ?? []
 

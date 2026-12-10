@@ -56,8 +56,9 @@ struct CurriculumRoadmap:View {
     var active:String {selected.isEmpty ? unit.level:selected}
     var currentIndex:Int {curriculumUnits.firstIndex(where:{$0.id==unit.id}) ?? 0}
     var body:some View {VStack(alignment:.leading,spacing:14){
-        HStack{Text("나의 커리큘럼").font(.title2.bold());Spacer();Text("\(plan.completed.count)/\(curriculumUnits.count) 단원").font(.caption.bold()).foregroundStyle(.secondary)}
+        HStack{Text("나의 커리큘럼").font(.title2.bold());Spacer();Text("\(curriculumUnits.filter{plan.completed.contains($0.id)}.count)/\(curriculumUnits.count) 단원").font(.caption.bold()).foregroundStyle(.secondary)}
         Text("\(Set(curriculumUnits.map(\.stageLabel)).count)개 세부 단계 · A1부터 C2까지").font(.caption).foregroundStyle(.secondary)
+        Text("한국어 학습 자료가 확보된 단원만 표시됩니다. 이전 진도는 유지됩니다.").font(.caption).foregroundStyle(.secondary)
         HStack(spacing:5){ForEach(levels,id:\.self){l in Button{withAnimation(.easeInOut(duration:0.2)){selected=l}}label:{VStack(spacing:3){Text(l).font(.subheadline.bold());Text("\(curriculumUnits.filter{$0.level==l && plan.completed.contains($0.id)}.count)/\(curriculumUnits.filter{$0.level==l}.count)").font(.caption2)}.frame(maxWidth:.infinity).padding(.vertical,10).background(active==l ? electric.opacity(0.14):Color.white,in:RoundedRectangle(cornerRadius:12))}.foregroundStyle(active==l ? electric:ink)}}
         ForEach(Array(Set(curriculumUnits.filter{$0.level==active}.map{$0.stage ?? 1})).sorted(),id:\.self){stage in
             let group=curriculumUnits.filter{$0.level==active && $0.stage==stage}

@@ -40,7 +40,7 @@ func shuffleStudyQuestion(_ q:Question)->Question {
     return x
 }
 func tileSentence(_ tiles:[String],_ order:[Int])->String {order.filter{tiles.indices.contains($0)}.map{tiles[$0]}.joined(separator:" ")}
-func roundEligible(_ q:Question)->Bool {q.skill != "문법" || (q.wordTiles?.count ?? 0)>=2}
+func roundEligible(_ q:Question)->Bool {q.isKoreanStudyReady && (q.skill != "문법" || (q.wordTiles?.count ?? 0)>=2)}
 func studyQuestionFormat(_ q:Question,units:[CurriculumUnit])->Question {
     guard q.skill=="문법",q.wordTiles==nil,let unitID=q.curriculumKey?.split(separator:"/").first.map(String.init),let unit=units.first(where:{$0.id==unitID}),let replacement=unit.questions("문법").first(where:{$0.id==q.id}),roundEligible(replacement) else{return q}
     return shuffleStudyQuestion(replacement)

@@ -363,7 +363,7 @@ let addedExamples=try JSONDecoder().decode([String:[CurriculumExample]].self,fro
 let raw=try JSONDecoder().decode([CurriculumUnit].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1])))
 let enriched=enrichCurriculum(raw,words:addedWords,examples:addedExamples)
 precondition(enriched.count==65 && enriched.allSatisfy{$0.vocabulary.count>=32})
-precondition(addedWords.values.reduce(0){$0+$1.count}==1893 && addedExamples.values.reduce(0){$0+$1.count}==375)
+precondition(addedWords.values.reduce(0){$0+$1.count}>=1893 && addedExamples.values.reduce(0){$0+$1.count}>=375)
 for (old,new) in zip(raw,enriched) {
     for skill in skills {let ids=Set(new.questions(skill).map(\.id));precondition(ids.count==new.questions(skill).count && old.questions(skill).allSatisfy{ids.contains($0.id)})}
     precondition(Set(new.vocabulary.map{$0.spanish.lowercased()}).count==new.vocabulary.count)

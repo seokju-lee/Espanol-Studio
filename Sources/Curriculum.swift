@@ -10,7 +10,7 @@ struct CurriculumScenario:Codable,Hashable {
     let spanish:String;let korean:String;let readingQuestion:String;let readingOptions:[String];let listeningQuestion:String;let listeningOptions:[String];let task:String
 }
 struct CurriculumUnit: Codable, Identifiable, Hashable {
-    let id: String; let level: String; let title: String; let note: String
+    let id: String; let level: String; let title: String; var note: String
     var vocabulary: [CurriculumWord]; var examples: [CurriculumExample]; let stage:Int?;let scenario:CurriculumScenario?; var generated:Bool? = nil
     var stageLabel:String {"\(level).\(stage ?? 1)"}
     var context: String { "\(stageLabel) · \(title). Teaching focus: \(note). Vocabulary: \(vocabulary.prefix(12).map(\.spanish).joined(separator:", ")). Model sentences: \(examples.prefix(3).map(\.spanish).joined(separator:" "))" }
@@ -28,11 +28,11 @@ struct CurriculumUnit: Codable, Identifiable, Hashable {
             Question(level:level,skill:skill,prompt:prompt,answer:answer,options:options,explanation:explanation,audio:audio,curriculumKey:"\(id)/\(skill)/\(stableKey ?? String(index))")
         }
         if skill=="단어" {return vocabulary.enumerated().map { i,w in
-            make(i,w.spanish,w.korean,choices(w.korean,vocabulary.filter{$0.language == w.language}.map(\.korean)),w.reference ?? "\(w.spanish) — \(w.korean)",w.spanish,stableKey:w.key)
+            make(i,w.spanish,w.korean,choices(w.korean,(articleGlosses.contains(w.korean) ? articleGlosses : [])+vocabulary.map(\.korean)),w.reference ?? "\(w.spanish) — \(w.korean)",w.spanish,stableKey:w.key)
         }}
         var questions:[Question]=examples.enumerated().compactMap { i,e in
             let explanation=(e.reference.map{$0+"\n"} ?? "")+"\(e.spanish)\n\(e.meaningLabel)"
-            let meanings=examples.filter{$0.language == e.language}.map(\.korean)
+            let meanings=examples.map(\.korean)
             let alternatives=choices(e.korean,meanings)
             switch skill {
             case "문법":
@@ -49,8 +49,8 @@ struct CurriculumUnit: Codable, Identifiable, Hashable {
             }
         }
         if let sc=scenario {
-            if skill=="읽기",let answer=sc.readingOptions.first {questions.append(make(examples.filter{!($0.key?.hasPrefix("v15-") ?? false)}.count,"\(sc.spanish)\n\n\(sc.readingQuestion)",answer,sc.readingOptions,"\(sc.spanish)\n\(sc.korean)\n정답: \(answer)",sc.spanish))}
-            if skill=="듣기",let answer=sc.listeningOptions.first {questions.append(make(examples.filter{!($0.key?.hasPrefix("v15-") ?? false)}.count,sc.listeningQuestion,answer,sc.listeningOptions,"\(sc.spanish)\n\(sc.korean)\n정답: \(answer)",sc.spanish))}
+            if skill=="읽기",let answer=sc.readingOptions.first {questions.append(make(examples.filter{!($0.key?.hasPrefix("v15-") ?? false) && !($0.key?.hasPrefix("v17-") ?? false)}.count,"\(sc.spanish)\n\n\(sc.readingQuestion)",answer,sc.readingOptions,"\(sc.spanish)\n\(sc.korean)\n정답: \(answer)",sc.spanish))}
+            if skill=="듣기",let answer=sc.listeningOptions.first {questions.append(make(examples.filter{!($0.key?.hasPrefix("v15-") ?? false) && !($0.key?.hasPrefix("v17-") ?? false)}.count,sc.listeningQuestion,answer,sc.listeningOptions,"\(sc.spanish)\n\(sc.korean)\n정답: \(answer)",sc.spanish))}
         }
         return questions
     }
@@ -62,7 +62,7 @@ struct CurriculumProgress: Codable {
     mutating func record(_ q:Question,_ ok:Bool) {recordPractice(q,ok,unitID:unitID)}
     mutating func recordPractice(_ q:Question,_ ok:Bool,unitID:String) {guard let key=q.curriculumKey,key.hasPrefix(unitID+"/") else{return};var mark=marks[key] ?? CurriculumMark();mark.attempts+=1;mark.correct=ok;marks[key]=mark}
     func status(_ unit:CurriculumUnit,_ skill:String)->(seen:Int,correct:Int,total:Int) {
-        let keys=unit.questions(skill).filter{skill != "문법" || ($0.wordTiles?.count ?? 0)>=2}.compactMap(\.curriculumKey);return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.correct == true}.count,keys.count)
+        let keys=unit.questions(skill).filter{roundEligible($0)}.compactMap(\.curriculumKey);return (keys.filter{marks[$0] != nil}.count,keys.filter{marks[$0]?.correct == true}.count,keys.count)
     }
     func mastered(_ unit:CurriculumUnit,_ skill:String)->Bool { let s=status(unit,skill);return s.total>0 && s.correct==s.total }
     var finished:Bool {guard let i=curriculumUnits.firstIndex(where:{$0.id==unitID}) else{return false};return curriculumUnits.dropFirst(i).allSatisfy{completed.contains($0.id)}}
@@ -126,7 +126,7 @@ private func curriculumResource<T:Decodable>(_ name:String,as type:T.Type)->T? {
 }
 let curriculumUnits:[CurriculumUnit] = {
     for name in ["CurriculumExpanded","Curriculum"] {
-        if let url=Bundle.main.url(forResource:name,withExtension:"json"),let data=try? Data(contentsOf:url),let units=try? JSONDecoder().decode([CurriculumUnit].self,from:data),!units.isEmpty {return enrichCurriculum(units,words:curriculumResource("UnitVocabularyAdditions",as:[String:[CurriculumWord]].self) ?? [:],examples:curriculumResource("UnitExampleAdditions",as:[String:[CurriculumExample]].self) ?? [:])}
+        if let url=Bundle.main.url(forResource:name,withExtension:"json"),let data=try? Data(contentsOf:url),let units=try? JSONDecoder().decode([CurriculumUnit].self,from:data),!units.isEmpty {return koreanCurriculum(enrichCurriculum(units,words:curriculumResource("UnitVocabularyAdditions",as:[String:[CurriculumWord]].self) ?? [:],examples:curriculumResource("UnitExampleAdditions",as:[String:[CurriculumExample]].self) ?? [:]))}
     }
     return []
 }()
@@ -143,7 +143,7 @@ func containsPhrase(_ phrase:[String],in tokens:[String])->Bool {
     return (0...(tokens.count-phrase.count)).contains{Array(tokens[$0..<($0+phrase.count)])==phrase}
 }
 func curriculumMatches(_ q:Question,_ unit:CurriculumUnit)->Bool {
-    guard q.level==unit.level,q.curriculumKey==nil else{return false}
+    guard q.isKoreanStudyReady,q.level==unit.level,q.curriculumKey==nil else{return false}
     let words=unit.vocabulary.map{spanishTokens($0.spanish)}
     if q.skill=="단어" {return words.contains(spanishTokens(q.prompt)) && (!levels.prefix(2).contains(unit.level) || !q.needsKoreanTranslation)}
     if q.skill=="문법" {
@@ -170,4 +170,100 @@ func supplementalQuestions(_ unit:CurriculumUnit,_ skill:String,limit:Int=1)->[Q
         if selected.count<limit {selected.append(q)} else {let i=Int.random(in:0..<n);if i<limit{selected[i]=q}}
     }
     return selected.map{q in var x=q;x.options=q.options.shuffled();return x}
+}
+
+// Korean is the teaching language. Digits alone are valid number glosses.
+// Source attribution is metadata, not a learner-facing translation.
+func hasKoreanMeaning(_ text:String)->Bool {
+    let s=text.trimmingCharacters(in:.whitespacesAndNewlines)
+    return s.unicodeScalars.contains{(0xAC00...0xD7A3).contains($0.value)} || (s.contains(where: \.isNumber) && s.allSatisfy{$0.isNumber || $0=="," || $0=="." || $0=="-"})
+}
+extension Question {
+    var isKoreanStudyReady:Bool {
+        guard !needsKoreanTranslation,!prompt.hasPrefix("영어 →"),!prompt.hasPrefix("영어 원뜻"),!prompt.hasPrefix("영어 번역") else{return false}
+        switch skill {
+        case "단어","읽기":return hasKoreanMeaning(answer) && options.allSatisfy(hasKoreanMeaning)
+        case "듣기":return options.isEmpty ? hasKoreanMeaning(learningExplanation) : hasKoreanMeaning(answer) && options.allSatisfy(hasKoreanMeaning)
+        case "쓰기":return hasKoreanMeaning(displayPrompt)
+        case "문법":return hasKoreanMeaning(learningExplanation) || hasKoreanMeaning(displayPrompt)
+        case "말하기":return hasKoreanMeaning(learningExplanation)
+        default:return false
+        }
+    }
+}
+
+// New, independently authored learner-friendly Korean definitions. For isolated
+// function words teach one common usage; do not expose obscure dictionary senses.
+let basicKoreanGlosses:[String:String] = [
+    "la":"여성 단수 정관사", "el":"남성 단수 정관사", "las":"여성 복수 정관사", "los":"남성 복수 정관사", "un":"남성 단수 부정관사", "una":"여성 단수 부정관사", "unos":"남성 복수 부정관사", "unas":"여성 복수 부정관사", "lo":"중성 정관사", "al":"a와 el의 결합형", "del":"de와 el의 결합형", "y":"그리고", "o":"또는", "pero":"하지만", "porque":"왜냐하면", "si":"만약", "sí":"네, 그렇습니다", "no":"아니요", "ni":"~도 아니다", "aunque":"비록 ~일지라도", "que":"~라는 것 (접속사)", "qué":"무엇", "quién":"누구", "quiénes":"누구들", "cuándo":"언제", "dónde":"어디", "cómo":"어떻게", "cuánto":"얼마나", "cuál":"어느 것", "de":"~의, ~에서", "a":"~에게, ~로", "en":"~에, ~안에서", "con":"~와 함께", "sin":"~없이", "por":"~때문에, ~을 통해", "para":"~을 위해", "sobre":"~위에, ~에 관하여", "entre":"~사이에", "desde":"~부터", "hasta":"~까지", "hacia":"~쪽으로", "contra":"~에 반대하여", "según":"~에 따르면", "tras":"~뒤에", "durante":"~동안", "ante":"~앞에서", "yo":"나", "tú":"너", "él":"그", "ella":"그녀", "usted":"당신 (존칭)", "nosotros":"우리 (남성 또는 혼성)", "nosotras":"우리 (여성)", "vosotros":"너희 (남성 또는 혼성)", "vosotras":"너희 (여성)", "ellos":"그들", "ellas":"그녀들", "ustedes":"여러분", "mi":"나의", "tu":"너의", "su":"그의, 그녀의, 당신의", "nuestro":"우리의", "vuestro":"너희의", "este":"이것, 이 ~ (남성)", "esta":"이 ~ (여성)", "ese":"그것, 그 ~ (남성)", "esa":"그 ~ (여성)", "aquel":"저것, 저 ~ (남성)", "aquella":"저 ~ (여성)", "esto":"이것 (중성)", "eso":"그것 (중성)", "aquello":"저것 (중성)", "aquí":"여기", "ahí":"거기", "allí":"저기", "hoy":"오늘", "ayer":"어제", "mañana":"내일", "ahora":"지금", "luego":"나중에", "antes":"이전에", "después":"이후에", "siempre":"항상", "nunca":"결코 ~않다", "jamás":"절대로 ~않다", "también":"또한", "tampoco":"~도 역시 아니다", "muy":"매우", "más":"더 많이", "menos":"더 적게", "mucho":"많이", "poco":"조금", "todo":"모든 것", "nada":"아무것도", "algo":"무언가", "alguien":"누군가", "nadie":"아무도", "otro":"다른 것", "mismo":"같은", "cada":"각각의", "alguno":"어떤 것", "ninguno":"아무것도 없는", "bien":"잘", "mal":"잘못, 나쁘게", "casi":"거의", "solo":"혼자, 오직", "ya":"이미", "aún":"아직", "todavía":"아직도", "pronto":"곧", "tarde":"늦게", "despacio":"천천히", "juntos":"함께", "dentro":"안쪽에", "fuera":"바깥에", "cerca":"가까이", "lejos":"멀리", "arriba":"위에", "abajo":"아래에", "ser":"~이다 (본질·신분)", "estar":"~에 있다, ~한 상태이다", "haber":"있다 (존재·완료 조동사)", "tener":"가지다", "hacer":"하다, 만들다", "ir":"가다", "venir":"오다", "decir":"말하다", "poder":"~할 수 있다", "querer":"원하다", "saber":"알다 (정보·방법)", "conocer":"알다 (사람·장소)", "ver":"보다", "dar":"주다", "poner":"놓다", "salir":"나가다", "entrar":"들어가다", "llevar":"가지고 가다", "traer":"가져오다", "dejar":"놓아두다", "pasar":"지나가다", "quedar":"남다, 약속하다", "parecer":"~처럼 보이다", "seguir":"따라가다, 계속하다", "volver":"돌아오다", "encontrar":"찾아내다", "creer":"믿다", "pensar":"생각하다", "sentir":"느끼다", "pedir":"요청하다", "mirar":"바라보다", "llamar":"부르다, 전화하다", "vivir":"살다", "trabajar":"일하다", "aprender":"배우다", "estudiar":"공부하다", "hablar":"말하다", "escuchar":"듣다", "leer":"읽다", "escribir":"쓰다", "comer":"먹다", "beber":"마시다", "dormir":"자다", "abrir":"열다", "cerrar":"닫다", "empezar":"시작하다", "terminar":"끝내다", "comprar":"사다", "vender":"팔다", "ayudar":"돕다", "buscar":"찾다", "esperar":"기다리다, 바라다", "necesitar":"필요로 하다", "gustar":"마음에 들다", "entender":"이해하다", "preguntar":"질문하다", "responder":"대답하다", "caminar":"걷다", "correr":"달리다", "jugar":"놀다", "viajar":"여행하다", "cocinar":"요리하다", "pagar":"지불하다", "usar":"사용하다", "llegar":"도착하다", "tomar":"취하다, 마시다", "recibir":"받다", "enviar":"보내다", "subir":"올라가다", "bajar":"내려가다", "cambiar":"바꾸다", "recordar":"기억하다", "olvidar":"잊다"
+]
+let articleGlosses = ["la","el","las","los","un","una","unos","unas","lo"].compactMap{basicKoreanGlosses[$0]}
+func glossKey(_ s:String)->String {s.precomposedStringWithCanonicalMapping.lowercased().trimmingCharacters(in:.whitespacesAndNewlines)}
+
+// Keep the original IDs, including positional legacy IDs, when filtering rows.
+// English dictionary definitions are never used as translations.
+func koreanCurriculum(_ units:[CurriculumUnit])->[CurriculumUnit] {
+    var meanings:[String:Set<String>]=[:],sentences:[String:Set<String>]=[:]
+    for u in units where u.generated != true {
+        for w in u.vocabulary where w.language != "en" && hasKoreanMeaning(w.korean) {meanings[glossKey(w.spanish),default:[]].insert(w.korean)}
+        for e in u.examples where e.language != "en" && hasKoreanMeaning(e.korean) {sentences[glossKey(e.spanish),default:[]].insert(e.korean)}
+    }
+    return units.compactMap { original in
+        var u=original
+        u.vocabulary=original.vocabulary.enumerated().compactMap { i,w in
+            let k=glossKey(w.spanish)
+            if w.language != "en",hasKoreanMeaning(w.korean) {return w}
+            let authored=basicKoreanGlosses[k] ?? meanings[k].flatMap{$0.count==1 ? $0.first:nil}
+            guard let ko=authored else{return nil}
+            return CurriculumWord(spanish:w.spanish,korean:ko,language:"ko",reference:w.reference,key:w.key ?? String(i))
+        }
+        u.examples=original.examples.enumerated().compactMap { i,e in
+            if e.language != "en",hasKoreanMeaning(e.korean) {return e}
+            guard let match=sentences[glossKey(e.spanish)],match.count==1,let ko=match.first else{return nil}
+            return CurriculumExample(spanish:e.spanish,korean:ko,blank:e.blank,answer:e.answer,language:"ko",reference:e.reference?.replacingOccurrences(of:"영어 번역",with:"한국어 자체 번역"),key:e.key ?? String(i))
+        }
+        // Only ready units enter the sequential mastery path. Raw licensed data
+        // and original marks are retained for future localization releases.
+        if u.generated==true {
+            guard Set(u.vocabulary.map{normalize($0.korean)}).count>=4,Set(u.examples.filter{$0.spanish.split(whereSeparator:\.isWhitespace).count>=2}.map{normalize($0.korean)}).count>=4 else{return nil}
+            u.note="한국어 뜻이 확보된 어휘와 예문을 연습합니다. 외부 자료의 난이도는 추정치이며 단원 주제와 직접 관련되지 않을 수 있습니다."
+        }
+        return u
+    }
+}
+func localizedStudyQuestion(_ q:Question,units:[CurriculumUnit])->Question? {
+    // Replace old saved external items with current canonical questions even
+    // if the stored snapshot used English choices or an obsolete grammar form.
+    if let raw=q.curriculumKey,let id=q.id.split(separator:"/").first.map(String.init),raw != "",!raw.hasPrefix("placement/") {
+        guard let u=units.first(where:{$0.id==id}),var canonical=u.questions(q.skill).first(where:{$0.id==q.id}),canonical.isKoreanStudyReady else{return nil}
+        if raw.hasPrefix("wordbook/"){canonical.curriculumKey=raw};return canonical
+    }
+    return q.isKoreanStudyReady ? q:nil
+}
+extension Progress {
+    mutating func reconcileKoreanContent(units:[CurriculumUnit]=curriculumUnits) {
+        guard !units.isEmpty else{return}
+        // Don't lose XP, marks, or untranslated review/favorite payloads.
+        if let checkpoint=quiz,!checkpoint.completed,checkpoint.session.questions.contains(where:{q in
+            if !q.isKoreanStudyReady{return true}
+            if let k=q.curriculumKey,!k.hasPrefix("placement/"){return localizedStudyQuestion(q,units:units)==nil};return false
+        }) {preservePending(checkpoint);quiz=nil;quizOpen=false}
+        var active:[Review]=[],deferred:[Review]=[];var seen=Set<String>()
+        for var r in reviews+(deferredLanguageReviews ?? []) where seen.insert(r.id).inserted {
+            if let q=localizedStudyQuestion(r.question,units:units){r.question=q;active.append(r)}else{deferred.append(r)}
+        }
+        reviews=active.sorted{$0.due<$1.due};deferredLanguageReviews=deferred.isEmpty ? nil:deferred
+        var favorites:[String:Question]=[:],hidden:[String:Question]=[:]
+        for q in Array((questionFavorites ?? [:]).values)+Array((deferredLanguageFavorites ?? [:]).values) {
+            if let x=localizedStudyQuestion(q,units:units){favorites[x.id]=x}else{hidden[q.id]=q}
+        }
+        questionFavorites=favorites;deferredLanguageFavorites=hidden.isEmpty ? nil:hidden
+        if var plan=curriculum {
+            if !units.contains(where:{$0.id==plan.startUnitID}) {plan.startUnitID=units.first(where:{$0.level==level})?.id ?? units[0].id}
+            if !units.contains(where:{$0.id==plan.unitID}) {plan.unitID=units.first(where:{$0.level==level && !plan.completed.contains($0.id)})?.id ?? plan.startUnitID}
+            plan.reconcileCompletion(units);curriculum=plan
+            if let u=units.first(where:{$0.id==plan.unitID}) {level=u.level}
+            if let selected=selectedUnitID,!units.contains(where:{$0.id==selected}){selectedUnitID=plan.unitID}
+        }
+    }
 }
