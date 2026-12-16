@@ -36,8 +36,17 @@ struct StudyRoundPool {
 }
 func shuffleStudyQuestion(_ q:Question)->Question {
     var x=q;x.options.shuffle()
-    if var tiles=x.wordTiles {tiles.shuffle();if tiles.count>1 && tiles.joined(separator:" ")==x.answer,let other=tiles.firstIndex(where:{$0 != tiles[0]}) {tiles.swapAt(0,other)};x.wordTiles=tiles}
+    if var tiles=x.wordTiles {tiles.shuffle();if tiles.count>1 && grammarTileKey(tiles.joined(separator:" "))==grammarTileKey(x.answer),let first=grammarVisibleIndices(tiles).first,let other=tiles.indices.first(where:{!grammarTileLabel(tiles[$0]).isEmpty && grammarTileLabel(tiles[$0]) != grammarTileLabel(tiles[first])}) {tiles.swapAt(first,other)};x.wordTiles=tiles}
     return x
+}
+// Keep the original spelling in the model and saved questions; only the
+// exercise-facing labels and comparison key are normalized.
+func grammarTileLabel(_ text:String)->String {String(text.precomposedStringWithCanonicalMapping.lowercased().filter{!$0.isPunctuation})}
+func grammarTileKey(_ text:String)->String {text.split(whereSeparator:\.isWhitespace).map{grammarTileLabel(String($0))}.filter{!$0.isEmpty}.joined(separator:" ")}
+func grammarVisibleIndices(_ tiles:[String])->[Int] {tiles.indices.filter{!grammarTileLabel(tiles[$0]).isEmpty}}
+func grammarReordered(_ order:[Int],source:Int,target:Int)->[Int]? {
+    guard source != target,let from=order.firstIndex(of:source),let to=order.firstIndex(of:target) else{return nil}
+    var result=order;result.remove(at:from);result.insert(source,at:to);return result
 }
 func tileSentence(_ tiles:[String],_ order:[Int])->String {order.filter{tiles.indices.contains($0)}.map{tiles[$0]}.joined(separator:" ")}
 func roundEligible(_ q:Question)->Bool {q.isKoreanStudyReady && (q.skill != "문법" || (q.wordTiles?.count ?? 0)>=2)}

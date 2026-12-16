@@ -1,3 +1,12 @@
+# Español Studio v17.4 — Grammar tiles and question-specific hints
+
+- Grammar tile labels are lowercase and omit punctuation (including standalone punctuation tiles). Spanish accents and ñ are retained. The full original sentence, question ID, saved tile indices and audio are unchanged. Tile grading compares the visible word sequence; original orthography is shown after grading. New rounds avoid presenting an already solved visible ordering when a distinct swap is possible.
+- Selected tiles can be dragged onto another selected tile to reorder; tapping removes a tile. VoiceOver actions move tiles one position forward or backward. Reordering updates the existing checkpoint, without touching learning/mastery records.
+- Hints no longer display arbitrary unit notes. First-stage hints use actual answer structure or an attested vocabulary example; grammar clues are limited to observable sentence features. The next hint retains the first-letter mask; grammar hints use lowercase, punctuation-free text. Full model answers remain available at stage three. This is deterministic, not a professionally authored grammatical analysis of every item.
+- Copy Sources, Tests, project.yml and README.md into the existing repository. Existing progress and review schedules are preserved. Linux Swift syntax and independent logic tests only; actual iOS drag interaction/build requires device or CI validation.
+
+---
+
 # Español Studio v15 — Custom study rounds and richer topic units
 
 ## Current release

@@ -50,6 +50,8 @@ func spokenSentenceMatches(_ transcript:String,target:String)->Bool {
     }
 }
 func assessAnswer(_ input:String,_ q:Question,spoken:Bool=false)->AnswerAssessment {
+    // Tile exercises deliberately hide capitalization and punctuation. Grade the visible word order, not hidden characters.
+    if q.wordTiles != nil {let expected=grammarTileKey(q.answer);return AnswerAssessment(correct:!expected.isEmpty && grammarTileKey(input)==expected,accent:false,punctuation:false)}
     // In multiple-choice questions the exact selected option matters.
     if !q.options.isEmpty {return AnswerAssessment(correct:input==q.answer,accent:false,punctuation:false)}
     if spoken || q.skill=="말하기" {return AnswerAssessment(correct:spokenSentenceMatches(input,target:q.answer),accent:false,punctuation:false)}
@@ -64,25 +66,61 @@ let studyBlank:Character = "▁"
 struct StudyContinuation:Equatable {let suffix:String;let needsCorrection:Bool}
 extension Question {
     func studyHint(unitNote:String?=nil,example:String?=nil)->String {
-        switch skill {
-        case "듣기":return options.isEmpty ? "문장을 짧은 덩어리로 나눠 듣고, 들리는 단어부터 적어 보세요." : "핵심 단어와 동사를 들은 뒤 문장의 전체 뜻을 생각해 보세요."
-        case "단어":return example.map{"문맥 속에서 뜻을 떠올려 보세요.\n"+$0} ?? "단어를 소리 내어 읽고 뜻이나 관련된 상황을 떠올려 보세요."
-        case "문법":
-            if let unitNote,!unitNote.isEmpty, !unitNote.lowercased().contains(answer.lowercased()) {return unitNote}
-            return wordTiles != nil ? "주어와 동사를 찾아 먼저 연결하고, 나머지 표현의 자연스러운 순서를 생각해 보세요." : "주어, 시제, 성·수 일치와 빈칸 앞뒤의 표현을 확인해 보세요."
-        case "읽기":return "문장의 주어와 동사를 찾고, 앞뒤 문맥을 연결해 뜻을 추측해 보세요."
-        case "쓰기":return "주어와 동사를 먼저 정하고, 나머지 표현을 자연스럽게 연결해 보세요."
-        case "말하기":return "문장을 짧게 끊어 천천히 말해 보세요."
-        default:return "문장의 핵심 표현을 떠올려 보세요."
+        // Derive clues from this question only. A unit's general teaching note
+        // is not evidence that its rule applies to this particular sentence.
+        let words=spellingKey(answer).split(separator:" ").map(String.init)
+        let shape=words.isEmpty ? "" : "정답은 \(words.count)개 단어로 구성돼요."
+        let lengths=words.map{String($0.count)}.joined(separator:" · ")
+        if wordTiles != nil {
+            let sentence=grammarTileKey(answer).split(separator:" ").map(String.init)
+            let count="문장은 \(sentence.count)개 단어로 구성돼요."
+            let padded=" "+sentence.joined(separator:" ")+" "
+            func has(_ phrase:String)->Bool {padded.contains(" "+phrase+" ")}
+            if answer.contains("¿") || answer.hasSuffix("?") {
+                let interrogatives:Set<String>=["qué","quién","quiénes","cómo","cuándo","dónde","cuál","cuáles","cuánto","cuánta","cuántos","cuántas"]
+                if let first=sentence.first,interrogatives.contains(first) {return count+" 의문사가 문장 맨 앞에 오는 구조예요."}
+                if has("por qué") {return count+" 이유를 묻는 의문 표현은 두 단어를 붙여 배치해요."}
+                if has("a qué") {return count+" 전치사와 의문사가 하나의 질문 표현을 이뤄요."}
+                return count+" 질문하는 문장이에요. 단어별 글자 수(순서대로): "+sentence.map{String($0.count)}.joined(separator:" · ")
+            }
+            // Match actual contiguous tokens, not a broad unit topic. These
+            // clues describe only expressions found in the model sentence.
+            let expressions:[(String,String)]=[
+                ("me gusta","좋아하는 대상을 표현할 때 간접목적격 대명사 뒤에 gustar 동사가 와요."),
+                ("me gustan","좋아하는 대상이 복수일 때 간접목적격 대명사와 gustar의 복수형을 연결해요."),
+                ("te gusta","상대가 좋아하는 것을 표현할 때 간접목적격 대명사 뒤에 gustar 동사가 와요."),
+                ("hay que","일반적인 필요나 의무를 나타내는 표현 뒤에는 동사원형이 와요."),
+                ("tengo que","내가 해야 하는 일을 나타내는 tener 활용형과 que를 연결해요."),
+                ("tienes que","상대가 해야 하는 일을 나타내는 tener 활용형과 que를 연결해요."),
+                ("tenemos que","우리가 해야 하는 일을 나타내는 tener 활용형과 que를 연결해요."),
+                ("voy a","ir의 1인칭 단수 현재형 뒤에 전치사 a가 와요."),
+                ("vamos a","ir의 1인칭 복수 현재형 뒤에 전치사 a가 와요."),
+                ("acabo de","acabar의 1인칭 단수 현재형 뒤에 전치사 de가 와요."),
+                ("a pesar de","양보의 의미를 나타내는 세 단어짜리 표현이 함께 와요."),
+                ("antes de","시간의 선후 관계를 나타내는 두 단어짜리 표현을 함께 배치해요."),
+                ("después de","시간의 선후 관계를 나타내는 두 단어짜리 표현을 함께 배치해요."),
+                ("en lugar de","대신에라는 의미의 세 단어짜리 표현이 함께 와요."),
+                ("cada vez que","반복되는 상황을 나타내는 세 단어짜리 표현이 함께 와요.")
+            ]
+            if let match=expressions.first(where:{has($0.0)}) {return count+" "+match.1}
+            if sentence.first=="no",!has("no obstante") {return count+" 부정 표현이 문장 첫 부분에 와요."}
+            if let first=sentence.first,["yo","tú","él","ella","usted","nosotros","nosotras","vosotros","vosotras","ellos","ellas","ustedes"].contains(first) {return count+" 문장 첫 부분에 인칭대명사가 와요."}
+            return count+" 단어별 글자 수(순서대로): "+sentence.map{String($0.count)}.joined(separator:" · ")
         }
+        if skill=="단어",let example,!example.isEmpty,!hasKoreanMeaning(example) {return "이 단어가 실제로 쓰인 예문: "+example}
+        if skill=="듣기" {return shape+" 음성을 다시 들으며 해당 의미를 찾아 보세요."}
+        // Answer-specific structural clue; do not show unrelated grammar notes
+        // or invent a grammatical explanation for arbitrary corpus sentences.
+        return shape+(lengths.isEmpty ? "" : " 단어별 글자 수: "+lengths)
     }
     var supportsSpokenDictation:Bool {skill=="듣기" && options.isEmpty && audio.map{spellingKey($0,ignoreAccents:true)==spellingKey(answer,ignoreAccents:true)}==true}
     var studyHintOptions:Set<String> {Set([answer]+Array(options.filter{$0 != answer}.prefix(1)))}
     var studyMask:String {
-        // Preserve spaces and punctuation so the ghost text has the shape of the answer.
-        let short=answer.split(whereSeparator:\.isWhitespace).count==1 && answer.filter{$0.isLetter || $0.isNumber}.count<=2
+        // Preserve spelling cues for ordinary tasks; tile tasks deliberately hide punctuation/case.
+        let hintAnswer=wordTiles == nil ? answer : grammarTileKey(answer)
+        let short=hintAnswer.split(whereSeparator:\.isWhitespace).count==1 && hintAnswer.filter{$0.isLetter || $0.isNumber}.count<=2
         var first=true
-        return String(answer.map{ch in
+        return String(hintAnswer.map{ch in
             if ch.isWhitespace {first=true;return ch}
             guard ch.isLetter || ch.isNumber else{return ch}
             defer{first=false}
@@ -97,8 +135,9 @@ extension Question {
     // accent/case tolerance as grading, while preserving the original suffix.
     func studyContinuation(stage:Int,typed:String="")->StudyContinuation? {
         guard stage>=2,options.isEmpty else{return nil}
-        let target=Array(answer.precomposedStringWithCanonicalMapping)
-        let mask=Array(stage>=3 ? answer.precomposedStringWithCanonicalMapping:studyMask.precomposedStringWithCanonicalMapping)
+        let hintAnswer=wordTiles == nil ? answer : grammarTileKey(answer)
+        let target=Array(hintAnswer.precomposedStringWithCanonicalMapping)
+        let mask=Array(stage>=3 ? hintAnswer.precomposedStringWithCanonicalMapping:studyMask.precomposedStringWithCanonicalMapping)
         let prefix=Array(typed.precomposedStringWithCanonicalMapping)
         var j=0
         var previousSpace=false
@@ -417,7 +456,7 @@ struct FixedPracticeHints:View {
     var body:some View {
         VStack(alignment:.leading,spacing:8){
             Button{stage=min(3,stage+1);var p=store.p;p.useFixedPracticeHint(question,stage:stage);store.p=p}label:{HStack{Image(systemName:"lightbulb.fill").foregroundStyle(.orange);Text(stage==0 ? "힌트 보기":stage==1 ? "힌트 더 보기":stage==2 ? "모범 발음 보기":"힌트 확인 완료").font(.subheadline.bold());Spacer();if stage<3{Image(systemName:"chevron.down")}}}.disabled(stage>=3 || disabled)
-            if stage>=1 {Text("문장을 짧은 단어 덩어리로 나누어 천천히 말해 보세요.").font(.caption)}
+            if stage>=1 {Text(question.studyHint()).font(.caption)}
             if stage>=2 {StudyHintPreview(ghost:stage>=3 ? question.answer:question.studyMask,masked:stage==2).padding(10).background(.white,in:RoundedRectangle(cornerRadius:10))}
             if stage>=3 {Button(action:replay){Label("모범 발음 듣기",systemImage:"speaker.wave.2").font(.caption.bold())}.disabled(disabled)}
             if store.p.needsIndependent(question){Text("복습 등록됨 · 힌트 없이 다시 맞혀 보세요.").font(.caption.bold()).foregroundStyle(electric)}
@@ -620,6 +659,7 @@ struct Quiz: View {
                     if current.placement && state.result==nil {Button(q.skill=="말하기" ? "건너뛰기 · 미평가":"모르겠어요 · 오답 처리"){skip(q)}.disabled(voice.capturing)}
                     if let ok=state.result,ok || current.placement {
                         VStack(alignment:.leading,spacing:10){Text(state.skippedQuestions?.contains(q.id)==true ? "미평가 · 예시: \(q.answer)":ok ? "¡Correcto!" : "정답: \(q.answer)").font(.headline);Text(q.learningExplanation).font(.subheadline)
+                            if ok && q.wordTiles != nil {Text("올바른 문장: \(q.answer)").font(.subheadline.bold())}
                             if ok && state.usedStrongHint {Label("정답 · 힌트 사용으로 복습에 추가했어요",systemImage:"arrow.clockwise.circle").font(.subheadline.bold()).foregroundStyle(electric)}
                             if ok,let advice=assessAnswer(state.input,q,spoken:state.inputWasSpoken==true).advice {VStack(alignment:.leading,spacing:5){Label(advice,systemImage:"pencil.line").font(.subheadline.bold());Text("올바른 표기: \(q.answer)").font(.subheadline)}.foregroundStyle(ink).padding(12).frame(maxWidth:.infinity,alignment:.leading).background(.white.opacity(0.65),in:RoundedRectangle(cornerRadius:12))}
                             if !current.placement {Button{var p=store.p;p.toggleQuestionFavorite(q);store.p=p}label:{Label(store.p.isFavorite(q) ? "문제 즐겨찾기 저장됨":"문제 즐겨찾기",systemImage:store.p.isFavorite(q) ? "bookmark.fill":"bookmark").font(.subheadline.bold())}}
@@ -650,18 +690,41 @@ struct Quiz: View {
             .onChange(of:phase){_,v in if v == .background {voice.stop()}}
             .onDisappear{voice.discardClip()}
     }
+    // All selection and reordering operations preserve the original tile IDs,
+    // including repeated words and old saved checkpoints.
+    func updateGrammarOrder(_ order:[Int],tiles:[String],token:String) {
+        var c=state
+        guard c.canAnswerAgain,c.questionToken==token else{return}
+        c.selectedTiles=order;c.input=tileSentence(tiles,order);store.p.quiz=c
+    }
     func grammarTiles(_ q:Question,tiles:[String])->some View {
-        let chosen=state.selectedTiles ?? []
+        let visible=grammarVisibleIndices(tiles)
+        let chosen=(state.selectedTiles ?? []).filter{visible.contains($0)}
         let stage=state.hintStage ?? 0
+        let token=state.questionToken
         return VStack(alignment:.leading,spacing:14){
-            Text("단어를 눌러 모범 문장을 완성하세요.").font(.subheadline).foregroundStyle(.secondary)
+            Text("단어를 눌러 문장을 만들고, 선택한 단어를 길게 눌러 끌어 순서를 바꿔 보세요.").font(.subheadline).foregroundStyle(.secondary)
             VStack(alignment:.leading,spacing:10){
                 if chosen.isEmpty {Text("이곳에 문장을 만들어요").foregroundStyle(.secondary).font(.subheadline)}
-                LazyVGrid(columns:[GridItem(.adaptive(minimum:76),spacing:7)],spacing:8){ForEach(chosen,id:\.self){i in if tiles.indices.contains(i){Button{var c=state;c.selectedTiles=chosen.filter{$0 != i};c.input=tileSentence(tiles,c.selectedTiles ?? []);store.p.quiz=c}label:{Text(tiles[i]).font(.headline).padding(.vertical,10).frame(maxWidth:.infinity).background(electric.opacity(0.12),in:RoundedRectangle(cornerRadius:10))}.disabled(!state.canAnswerAgain)}}}
-                if stage>=2,state.canAnswerAgain,let ghost=q.studyGhost(stage:stage,typed:state.input),!ghost.isEmpty {StudyHintPreview(ghost:ghost,masked:stage==2)}
+                LazyVGrid(columns:[GridItem(.adaptive(minimum:76),spacing:7)],spacing:8){
+                    ForEach(chosen,id:\.self){i in
+                        let tile=Button{updateGrammarOrder(chosen.filter{$0 != i},tiles:tiles,token:token)}label:{Text(grammarTileLabel(tiles[i])).font(.headline).padding(.vertical,10).frame(maxWidth:.infinity).background(electric.opacity(0.12),in:RoundedRectangle(cornerRadius:10))}
+                        if state.canAnswerAgain {
+                            tile.draggable(token+"/"+String(i))
+                                .dropDestination(for:String.self){items,_ in
+                                    guard let payload=items.first,payload.hasPrefix(token+"/"),let source=Int(payload.dropFirst(token.count+1)),let order=grammarReordered(chosen,source:source,target:i) else{return false}
+                                    updateGrammarOrder(order,tiles:tiles,token:token);return true
+                                }
+                                .accessibilityHint("탭하면 단어를 제거하고, 길게 눌러 다른 단어 위로 끌면 순서를 바꿉니다.")
+                                .accessibilityAction(named:Text("앞으로 이동")){if let pos=chosen.firstIndex(of:i),pos>0,let order=grammarReordered(chosen,source:i,target:chosen[pos-1]){updateGrammarOrder(order,tiles:tiles,token:token)}}
+                                .accessibilityAction(named:Text("뒤로 이동")){if let pos=chosen.firstIndex(of:i),pos+1<chosen.count,let order=grammarReordered(chosen,source:i,target:chosen[pos+1]){updateGrammarOrder(order,tiles:tiles,token:token)}}
+                        }else{tile.disabled(true)}
+                    }
+                }
+                if stage>=2,state.canAnswerAgain {StudyHintPreview(ghost:stage>=3 ? grammarTileKey(q.answer):q.studyMask,masked:stage==2)}
             }.padding(14).frame(maxWidth:.infinity,minHeight:94,alignment:.leading).background(.white,in:RoundedRectangle(cornerRadius:17))
-            LazyVGrid(columns:[GridItem(.adaptive(minimum:76),spacing:8)],spacing:9){ForEach(tiles.indices,id:\.self){i in Button{var c=state;var order=c.selectedTiles ?? [];guard !order.contains(i) else{return};order.append(i);c.selectedTiles=order;c.input=tileSentence(tiles,order);store.p.quiz=c}label:{Text(tiles[i]).font(.headline).padding(.vertical,12).frame(maxWidth:.infinity).background(.white,in:RoundedRectangle(cornerRadius:12)).overlay{RoundedRectangle(cornerRadius:12).strokeBorder(electric.opacity(0.15))}.opacity(chosen.contains(i) ? 0.22:1)}.disabled(chosen.contains(i) || !state.canAnswerAgain)}}
-            if state.canAnswerAgain {HStack{Button("다시 배열하기"){var c=state;c.selectedTiles=[];c.input="";store.p.quiz=c}.font(.subheadline.bold()).disabled(chosen.isEmpty);Spacer();Button{answer(tileSentence(tiles,chosen),q)}label:{Text("정답 확인").cta()}.disabled(chosen.count != tiles.count)}}
+            LazyVGrid(columns:[GridItem(.adaptive(minimum:76),spacing:8)],spacing:9){ForEach(visible,id:\.self){i in Button{guard !chosen.contains(i) else{return};updateGrammarOrder(chosen+[i],tiles:tiles,token:token)}label:{Text(grammarTileLabel(tiles[i])).font(.headline).padding(.vertical,12).frame(maxWidth:.infinity).background(.white,in:RoundedRectangle(cornerRadius:12)).overlay{RoundedRectangle(cornerRadius:12).strokeBorder(electric.opacity(0.15))}.opacity(chosen.contains(i) ? 0.22:1)}.disabled(chosen.contains(i) || !state.canAnswerAgain)}}
+            if state.canAnswerAgain {HStack{Button("다시 배열하기"){updateGrammarOrder([],tiles:tiles,token:token)}.font(.subheadline.bold()).disabled(chosen.isEmpty);Spacer();Button{answer(tileSentence(tiles,chosen),q)}label:{Text("정답 확인").cta()}.disabled(chosen.count != visible.count || visible.isEmpty)}}
         }
     }
     func favoriteSuggestion(_ q:Question)->some View {
@@ -679,7 +742,7 @@ struct Quiz: View {
         VStack(alignment:.leading,spacing:12){
             Button{var c=state;let wasAssisted=c.usedStrongHint;var p=store.p;if p.needsIndependent(q){c.requireIndependentForCurrent()};c.nextHint();p.quiz=c;if !wasAssisted && c.usedStrongHint {p.markHintReview(q)};withAnimation(reduceMotion ? nil:.easeInOut(duration:0.18)){store.p=p}}label:{HStack(spacing:10){Image(systemName:"lightbulb.fill").font(.title3).foregroundStyle(Color(red:0.75,green:0.49,blue:0.09));Text(stage==0 ? "힌트 보기":stage==1 ? "힌트 더 보기":stage==2 ? "모범 답안 보기":"힌트 확인 완료").font(.subheadline.bold());Spacer();if stage<3 {Image(systemName:"chevron.down").font(.caption.bold())}}.frame(maxWidth:.infinity,alignment:.leading)}.disabled(stage>=3 || voice.capturing)
             if stage>0 {
-                Text(q.studyHint(unitNote:unit?.note,example:example)).font(.subheadline).fixedSize(horizontal:false,vertical:true)
+                Text(q.studyHint(example:example)).font(.subheadline).fixedSize(horizontal:false,vertical:true)
                 if q.skill=="듣기",let audio=q.questionAudio {Button{voice.speak(audio)}label:{Label("음성 다시 듣기",systemImage:"speaker.wave.2.fill").font(.subheadline.bold()).foregroundStyle(electric)}.disabled(voice.capturing)}
             }
             if state.usedStrongHint {Label("복습에 추가됨 · 다음에는 힌트 없이 풀어 봐요",systemImage:"arrow.clockwise.circle").font(.caption.bold()).foregroundStyle(electric)}
