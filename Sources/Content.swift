@@ -12,7 +12,8 @@ let starterBank: [Question] = rows.enumerated().flatMap { idx, r -> [Question] i
  let l=r[0]; var out:[Question]=[]
  func parts(_ i:Int)->[String]{r[i].components(separatedBy:"|")}
  for i in 1...2 {let a=parts(i);out.append(Question(level:l,skill:"단어",prompt:a[0],answer:a[1],options:Array(a[1...3]).shuffled(),explanation:"\(a[0]) = \(a[1])"))}
- for i in 3...4 {let a=parts(i);out.append(Question(level:l,skill:"문법",prompt:a[0],answer:a[1],options:Array(a[1...3]).shuffled(),explanation:a[4]))}
+ let grammarMeanings=[["나는 학생입니다.","그녀는 집에 있습니다."],["어제 영화를 봤습니다.","내일 마드리드에 갈 것입니다."],["네가 잘 지내기를 바랍니다.","어렸을 때 많이 읽곤 했습니다."],["그 사실을 알았더라면 너에게 말했을 텐데.","그들이 이미 도착했을 가능성이 있습니다."],["내일 아무리 시도해도 아무것도 달라지지 않을 것입니다.","그래서 개입할 필요가 있습니다."],["그의 도움이 아니었다면 실패했을 것입니다.","문제를 해결하기는커녕 더 악화시켰습니다."]]
+ for i in 3...4 {let a=parts(i);out.append(Question(level:l,skill:"문법",prompt:a[0],answer:a[1],options:Array(a[1...3]).shuffled(),explanation:grammarMeanings[idx][i-3]+"\n"+a[4]))}
  for i in 5...6 {let a=parts(i);let b=rows[(idx+1)%6][i].components(separatedBy:"|")[1];let c=rows[(idx+2)%6][i].components(separatedBy:"|")[1];out.append(Question(level:l,skill:"읽기",prompt:a[0],answer:a[1],options:[a[1],b,c].shuffled(),explanation:a[1]));out.append(Question(level:l,skill:"쓰기",prompt:a[1],answer:a[0],options:[],explanation:"예시 답안: \(a[0])"))}
  for i in 7...8 {let a=parts(i);let b=rows[(idx+1)%6][i].components(separatedBy:"|")[1];let c=rows[(idx+2)%6][i].components(separatedBy:"|")[1];out.append(Question(level:l,skill:"듣기",prompt:"음성을 듣고 의미를 선택하세요. (\(i-6))",answer:a[1],options:[a[1],b,c].shuffled(),explanation:"\(a[0]) — \(a[1])",audio:a[0]));out.append(Question(level:l,skill:"말하기",prompt:a[0],answer:a[0],options:[],explanation:a[1],audio:a[0]))}
  return out

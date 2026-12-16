@@ -11,6 +11,19 @@ extension Question {
         if explanation.contains("Wiktionary / Wiktextract") {return "\(prompt) — \(answer)"}
         return explanation
     }
+    var feedbackExplanation:String {
+        if wordTiles != nil,hasKoreanMeaning(displayPrompt) {return displayPrompt}
+        if skill=="쓰기",hasKoreanMeaning(displayPrompt) {
+            let meaning=displayPrompt.replacingOccurrences(of:"배운 표현으로 쓰세요.\n",with:"")
+            return meaning
+        }
+        if (skill=="읽기" || skill=="듣기" || skill=="단어"),hasKoreanMeaning(answer) {
+            let detail=learningExplanation.trimmingCharacters(in:.whitespacesAndNewlines)
+            return detail.isEmpty || detail==answer ? answer : detail
+        }
+        let detail=learningExplanation.trimmingCharacters(in:.whitespacesAndNewlines)
+        return detail.isEmpty ? "이 문항에는 별도 해설이 등록되어 있지 않아요." : detail
+    }
     var sourceReference: String? {
         if explanation.hasPrefix("Tatoeba #") {return explanation.components(separatedBy:"\n").first}
         if explanation.contains("Wiktionary / Wiktextract") {return explanation}

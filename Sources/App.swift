@@ -65,53 +65,67 @@ func assessAnswer(_ input:String,_ q:Question,spoken:Bool=false)->AnswerAssessme
 let studyBlank:Character = "▁"
 struct StudyContinuation:Equatable {let suffix:String;let needsCorrection:Bool}
 extension Question {
-    func studyHint(unitNote:String?=nil,example:String?=nil)->String {
-        // Derive clues from this question only. A unit's general teaching note
-        // is not evidence that its rule applies to this particular sentence.
-        let words=spellingKey(answer).split(separator:" ").map(String.init)
-        let shape=words.isEmpty ? "" : "정답은 \(words.count)개 단어로 구성돼요."
-        let lengths=words.map{String($0.count)}.joined(separator:" · ")
-        if wordTiles != nil {
-            let sentence=grammarTileKey(answer).split(separator:" ").map(String.init)
-            let count="문장은 \(sentence.count)개 단어로 구성돼요."
-            let padded=" "+sentence.joined(separator:" ")+" "
-            func has(_ phrase:String)->Bool {padded.contains(" "+phrase+" ")}
-            if answer.contains("¿") || answer.hasSuffix("?") {
-                let interrogatives:Set<String>=["qué","quién","quiénes","cómo","cuándo","dónde","cuál","cuáles","cuánto","cuánta","cuántos","cuántas"]
-                if let first=sentence.first,interrogatives.contains(first) {return count+" 의문사가 문장 맨 앞에 오는 구조예요."}
-                if has("por qué") {return count+" 이유를 묻는 의문 표현은 두 단어를 붙여 배치해요."}
-                if has("a qué") {return count+" 전치사와 의문사가 하나의 질문 표현을 이뤄요."}
-                return count+" 질문하는 문장이에요. 단어별 글자 수(순서대로): "+sentence.map{String($0.count)}.joined(separator:" · ")
-            }
-            // Match actual contiguous tokens, not a broad unit topic. These
-            // clues describe only expressions found in the model sentence.
-            let expressions:[(String,String)]=[
-                ("me gusta","좋아하는 대상을 표현할 때 간접목적격 대명사 뒤에 gustar 동사가 와요."),
-                ("me gustan","좋아하는 대상이 복수일 때 간접목적격 대명사와 gustar의 복수형을 연결해요."),
-                ("te gusta","상대가 좋아하는 것을 표현할 때 간접목적격 대명사 뒤에 gustar 동사가 와요."),
-                ("hay que","일반적인 필요나 의무를 나타내는 표현 뒤에는 동사원형이 와요."),
-                ("tengo que","내가 해야 하는 일을 나타내는 tener 활용형과 que를 연결해요."),
-                ("tienes que","상대가 해야 하는 일을 나타내는 tener 활용형과 que를 연결해요."),
-                ("tenemos que","우리가 해야 하는 일을 나타내는 tener 활용형과 que를 연결해요."),
-                ("voy a","ir의 1인칭 단수 현재형 뒤에 전치사 a가 와요."),
-                ("vamos a","ir의 1인칭 복수 현재형 뒤에 전치사 a가 와요."),
-                ("acabo de","acabar의 1인칭 단수 현재형 뒤에 전치사 de가 와요."),
-                ("a pesar de","양보의 의미를 나타내는 세 단어짜리 표현이 함께 와요."),
-                ("antes de","시간의 선후 관계를 나타내는 두 단어짜리 표현을 함께 배치해요."),
-                ("después de","시간의 선후 관계를 나타내는 두 단어짜리 표현을 함께 배치해요."),
-                ("en lugar de","대신에라는 의미의 세 단어짜리 표현이 함께 와요."),
-                ("cada vez que","반복되는 상황을 나타내는 세 단어짜리 표현이 함께 와요.")
-            ]
-            if let match=expressions.first(where:{has($0.0)}) {return count+" "+match.1}
-            if sentence.first=="no",!has("no obstante") {return count+" 부정 표현이 문장 첫 부분에 와요."}
-            if let first=sentence.first,["yo","tú","él","ella","usted","nosotros","nosotras","vosotros","vosotras","ellos","ellas","ustedes"].contains(first) {return count+" 문장 첫 부분에 인칭대명사가 와요."}
-            return count+" 단어별 글자 수(순서대로): "+sentence.map{String($0.count)}.joined(separator:" · ")
-        }
+    // Only use the current exercise and verified vocabulary matches; never use a unit-wide rule as a clue.
+    func studyHint(unitNote:String?=nil,example:String?=nil,vocabulary:[String:String]=[:])->String {
+        let target = wordTiles != nil || skill == "쓰기" || skill == "말하기" ? answer : (skill == "듣기" ? (audio ?? "") : prompt.replacingOccurrences(of:"___",with:answer))
+        let sentence=grammarTileKey(target).split(separator:" ").map(String.init)
+        let padded=" "+sentence.joined(separator:" ")+" "
+        func has(_ phrase:String)->Bool {padded.contains(" "+phrase+" ")}
+        let expressions:[(String,String)]=[
+            ("buenos días","아침 인사는 형용사와 복수 명사의 성·수 일치에 주의하세요."),
+            ("buenas tardes","오후 인사는 여성 복수형 형용사와 명사를 함께 써요."),
+            ("buenas noches","저녁 인사는 여성 복수형 형용사와 명사를 함께 써요."),
+            ("muchas gracias","감사를 강조할 때 여성 복수형 수량 표현이 감사 명사 앞에 와요."),
+            ("qué tal","안부를 묻는 관용적인 의문 표현이에요."),
+            ("hasta mañana","작별 인사에서 시간의 한계를 나타내는 전치사 뒤에 내일을 나타내는 말이 와요."),
+            ("nos vemos","다시 만난다는 작별 표현에서 재귀·상호 대명사가 동사 앞에 와요."),
+            ("me llamo","이름을 소개할 때 1인칭 재귀대명사와 동사를 연결해요."),
+            ("me gusta","좋아하는 대상을 표현할 때 간접목적격 대명사 뒤에 gustar 동사가 와요."),
+            ("me gustan","좋아하는 대상이 복수이면 gustar도 복수형을 써요."),
+            ("te gusta","상대가 좋아하는 것을 표현할 때 간접목적격 대명사가 동사 앞에 와요."),
+            ("hay que","일반적 의무를 나타내는 표현 뒤에 동사원형을 써요."),
+            ("tengo que","내가 해야 하는 일은 tener의 활용형과 que 뒤에 동사원형을 써요."),
+            ("tienes que","상대가 해야 하는 일은 tener의 활용형과 que 뒤에 동사원형을 써요."),
+            ("tenemos que","우리가 해야 하는 일은 tener의 활용형과 que 뒤에 동사원형을 써요."),
+            ("voy a","가까운 미래의 계획은 ir의 활용형과 a 뒤에 동사원형을 써요."),
+            ("vamos a","우리의 계획은 ir의 활용형과 a 뒤에 동사원형을 연결해요."),
+            ("acabo de","방금 끝난 일은 acabar의 활용형과 de 뒤에 동사원형을 써요."),
+            ("a pesar de","양보의 의미를 나타내는 전치사구를 함께 배치해요."),
+            ("antes de","~하기 전이라는 시간 표현을 함께 배치해요."),
+            ("después de","~한 뒤라는 시간 표현을 함께 배치해요."),
+            ("en lugar de","~대신에라는 표현을 함께 배치해요."),
+            ("cada vez que","반복되는 상황을 나타내는 연결 표현이에요."),
+            ("por qué","이유를 묻는 의문 표현은 두 단어를 붙여 배치해요."),
+            ("a qué","전치사와 의문사가 하나의 질문 표현을 이뤄요."),
+            ("llueve","비가 오는 날씨를 나타내는 비인칭 동사예요. 별도의 주어 없이 쓸 수 있어요."),
+            ("hay","존재나 수량을 말할 때 쓰는 비인칭 표현이에요."),
+            ("por favor","부탁을 정중하게 만드는 관용 표현이에요.")
+        ]
         if skill=="단어",let example,!example.isEmpty,!hasKoreanMeaning(example) {return "이 단어가 실제로 쓰인 예문: "+example}
-        if skill=="듣기" {return shape+" 음성을 다시 들으며 해당 의미를 찾아 보세요."}
-        // Answer-specific structural clue; do not show unrelated grammar notes
-        // or invent a grammatical explanation for arbitrary corpus sentences.
-        return shape+(lengths.isEmpty ? "" : " 단어별 글자 수: "+lengths)
+        var clues:[String]=[]
+        if let match=expressions.first(where:{has($0.0)}) {clues.append(match.1)}
+        let interrogatives:Set<String>=["qué","quién","quiénes","cómo","cuándo","dónde","cuál","cuáles","cuánto","cuánta","cuántos","cuántas"]
+        if let first=sentence.first,interrogatives.contains(first) {clues.append("의문사가 문장 맨 앞에 오는 구조예요.")}
+        if sentence.first=="no",!has("no obstante") {clues.append("부정 표현이 문장 첫 부분에 와요.")}
+        if let first=sentence.first,["yo","tú","él","ella","usted","nosotros","nosotras","vosotros","vosotras","ellos","ellas","ustedes"].contains(first) {clues.append("문장 첫 부분에 인칭대명사가 와요.")}
+        let articles:[String:String]=["el":"남성 단수 정관사","la":"여성 단수 정관사","los":"남성 복수 정관사","las":"여성 복수 정관사","un":"남성 단수 부정관사","una":"여성 단수 부정관사","unos":"남성 복수 부정관사","unas":"여성 복수 부정관사"]
+        // Unambiguous article uses only: indefinite articles, or a definite article followed by a known noun phrase.
+        if let article=sentence.dropLast().first(where:{["un","una","unos","unas"].contains($0)}),let meaning=articles[article] {clues.append("\(article): \(meaning). 뒤따르는 명사와 성·수를 맞춰 보세요.")}
+        var glosses:[String]=[];var seen=Set<String>()
+        // Alphabetical order avoids giving away the correct tile order.
+        for (word,meaning) in vocabulary.sorted(by:{$0.key<$1.key}) {
+            let key=grammarTileKey(word)
+            guard !key.isEmpty,key != grammarTileKey(target),has(key),hasKoreanMeaning(meaning),!meaning.contains(answer),!answer.contains(meaning),seen.insert(key).inserted else{continue}
+            glosses.append("\(key): \(meaning)")
+            if glosses.count==3 {break}
+        }
+        if !glosses.isEmpty {clues.append("핵심 표현 · "+glosses.joined(separator:" / "))}
+        if !clues.isEmpty {return (skill=="듣기" ? "음성을 다시 들어 보세요.\n" : "")+clues.joined(separator:"\n")}
+        if skill=="문법",wordTiles==nil,!explanation.isEmpty,hasKoreanMeaning(explanation),!explanation.lowercased().contains(answer.lowercased()) {return explanation}
+        if skill=="듣기" {return "음성을 다시 들으며 동작을 나타내는 동사와 시간·장소 표현을 찾아 보세요."}
+        if wordTiles != nil || skill=="쓰기" {return "한국어 뜻에서 핵심 동작과 대상, 시간·장소를 구분한 뒤 대응하는 스페인어 표현을 찾아 보세요. 이 문항에는 검증된 개별 문법 힌트가 아직 없어요."}
+        if skill=="단어" {return "단어의 실제 쓰임을 떠올려 보세요. 이 문항에는 검증된 예문 힌트가 아직 없어요."}
+        return "문장의 핵심 동작과 대상에 집중해 보세요. 이 문항에는 검증된 개별 힌트가 아직 없어요."
     }
     var supportsSpokenDictation:Bool {skill=="듣기" && options.isEmpty && audio.map{spellingKey($0,ignoreAccents:true)==spellingKey(answer,ignoreAccents:true)}==true}
     var studyHintOptions:Set<String> {Set([answer]+Array(options.filter{$0 != answer}.prefix(1)))}
@@ -496,7 +510,10 @@ struct QuizCheckpoint: Codable {
     var masteryPositions:Set<Int>? = nil
     var inputWasSpoken:Bool? = nil
     var selectedTiles:[Int]? = nil
-    var canAnswerAgain:Bool { !completed && (result == nil || (!session.placement && result == false)) }
+    var answerRevealed:Bool? = nil
+    var wrongSubmissions:Int? = nil
+    var remainingAttempts:Int { max(0,3-(wrongSubmissions ?? (result == false ? (answerRevealed == true ? 3:1):0))) }
+    var canAnswerAgain:Bool { !completed && answerRevealed != true && (result == nil || (!session.placement && result == false)) }
     var usedStrongHint:Bool {
         let stage=hintStage ?? 0
         return !session.placement && (stage>=2 || (stage>0 && (roundNumber>0 || masteryPositions?.contains(originalPosition)==true)))
@@ -505,14 +522,18 @@ struct QuizCheckpoint: Codable {
     var originalPosition:Int {retryPositions?[index] ?? index}
     var alreadyCredited:Bool {hintCreditedPositions?.contains(originalPosition)==true}
     mutating func nextHint() {guard !session.placement,canAnswerAgain,activeQuestions.indices.contains(index) else{return};hintStage=min(3,(hintStage ?? 0)+1);if usedStrongHint {requireIndependentForCurrent();var misses=missedPositions ?? [];misses.insert(originalPosition);missedPositions=misses}}
-    mutating func clearQuestionExtras(){hintStage=nil;inputWasSpoken=nil;selectedTiles=nil}
+    mutating func clearQuestionExtras(){hintStage=nil;inputWasSpoken=nil;selectedTiles=nil;answerRevealed=nil;wrongSubmissions=nil}
     var activeQuestions:[Question] { if let retryPositions {return retryPositions.compactMap{session.questions.indices.contains($0) ? session.questions[$0]:nil}};return session.questions }
     var roundNumber:Int {retryRound ?? 0}
     var questionToken:String {"\(session.id)/\(roundNumber)/\(index)"}
     var resumeLabel:String { (roundNumber>0 ? "오답 복습 \(roundNumber)차 · ":"")+"\(min(index+1,activeQuestions.count))/\(activeQuestions.count)" }
     @discardableResult mutating func registerAnswer(_ text:String,correct ok:Bool)->Bool {
         guard canAnswerAgain,activeQuestions.indices.contains(index) else{return false}
-        // First failure is recorded; repeated incorrect edits never add attempts or rewards.
+        // Count each wrong submission locally; retain the existing first-failure review accounting.
+        if !session.placement && !ok {
+            wrongSubmissions=3-remainingAttempts+1
+            if remainingAttempts==0 {answerRevealed=true}
+        }
         if result==false && !ok {input=text;return false}
         if result==false && ok && roundNumber==0 {
             var corrected=correctedInFirstPass ?? [];corrected.insert(index);correctedInFirstPass=corrected
@@ -652,24 +673,13 @@ struct Quiz: View {
                     }
                     if !current.placement && state.canAnswerAgain {hintPanel(q)}
                     if !current.placement && state.result==false && store.p.recommendFavorite(q) {favoriteSuggestion(q)}
-                    if !current.placement && state.result==false {
-                        HStack(alignment:.top,spacing:10){Image(systemName:"arrow.uturn.backward.circle.fill").font(.title2);VStack(alignment:.leading,spacing:4){Text("한 번 더 해 볼까요?").font(.headline);Text(q.options.isEmpty && q.skill != "말하기" ? "문장을 수정하고 다시 확인하면 바로 채점돼요." : "다시 말하거나 선택해서 맞히면 정답으로 처리돼요.").font(.subheadline)};Spacer()}.foregroundStyle(ink).padding(15).frame(maxWidth:.infinity,alignment:.leading).background(orange.opacity(0.28),in:RoundedRectangle(cornerRadius:19))
+                    if !current.placement && state.result==false && state.canAnswerAgain {
+                        HStack(alignment:.top,spacing:10){Image(systemName:"arrow.uturn.backward.circle.fill").font(.title2);VStack(alignment:.leading,spacing:4){Text("오답 · 남은 기회 \(state.remainingAttempts)회").font(.headline);Text(q.options.isEmpty && q.skill != "말하기" ? "문장을 수정하고 다시 확인하면 바로 채점돼요." : "다시 말하거나 선택해서 맞히면 정답으로 처리돼요.").font(.subheadline)};Spacer()}.foregroundStyle(ink).padding(15).frame(maxWidth:.infinity,alignment:.leading).background(orange.opacity(0.28),in:RoundedRectangle(cornerRadius:19))
                         Button{advance()}label:{Text(state.index+1==state.activeQuestions.count ? "오답 복습으로 이동":"나중에 다시 풀기").font(.subheadline.bold()).frame(maxWidth:.infinity).padding(12).foregroundStyle(electric)}.disabled(voice.capturing)
                     }
                     if current.placement && state.result==nil {Button(q.skill=="말하기" ? "건너뛰기 · 미평가":"모르겠어요 · 오답 처리"){skip(q)}.disabled(voice.capturing)}
-                    if let ok=state.result,ok || current.placement {
-                        VStack(alignment:.leading,spacing:10){Text(state.skippedQuestions?.contains(q.id)==true ? "미평가 · 예시: \(q.answer)":ok ? "¡Correcto!" : "정답: \(q.answer)").font(.headline);Text(q.learningExplanation).font(.subheadline)
-                            if ok && q.wordTiles != nil {Text("올바른 문장: \(q.answer)").font(.subheadline.bold())}
-                            if ok && state.usedStrongHint {Label("정답 · 힌트 사용으로 복습에 추가했어요",systemImage:"arrow.clockwise.circle").font(.subheadline.bold()).foregroundStyle(electric)}
-                            if ok,let advice=assessAnswer(state.input,q,spoken:state.inputWasSpoken==true).advice {VStack(alignment:.leading,spacing:5){Label(advice,systemImage:"pencil.line").font(.subheadline.bold());Text("올바른 표기: \(q.answer)").font(.subheadline)}.foregroundStyle(ink).padding(12).frame(maxWidth:.infinity,alignment:.leading).background(.white.opacity(0.65),in:RoundedRectangle(cornerRadius:12))}
-                            if !current.placement {Button{var p=store.p;p.toggleQuestionFavorite(q);store.p=p}label:{Label(store.p.isFavorite(q) ? "문제 즐겨찾기 저장됨":"문제 즐겨찾기",systemImage:store.p.isFavorite(q) ? "bookmark.fill":"bookmark").font(.subheadline.bold())}}
-                            if let word=vocabularyEntry(for:q){Button{store.toggleBookmark(word)}label:{Label(store.p.vocabularyBook?[word.id]?.bookmarked==true ? "단어장에 표시됨":"단어장에 즐겨찾기",systemImage:store.p.vocabularyBook?[word.id]?.bookmarked==true ? "bookmark.fill":"bookmark").font(.subheadline.bold())}}
-                            if q.skill != "단어",let spoken=q.answerAudio {Button{voice.speak(spoken)}label:{Label("정답 발음 듣기",systemImage:"speaker.wave.2")}}
-                            if let korean=state.koreanTranslation {Text("한국어 해석 (AI)").font(.caption.bold());Text(korean).font(.subheadline)}
-                            else if q.needsKoreanTranslation {Text(translationError.isEmpty ? "한국어 해석 준비 중…" : translationError).font(.caption);if !translationError.isEmpty {Button("해석 다시 시도"){translationRetry+=1}}}
-                            if let ref=q.sourceReference {DisclosureGroup("출처 및 라이선스"){Text(ref).font(.caption).textSelection(.enabled);if let url=q.sourceURL {Link("원문 출처",destination:url)}}}
-                        }.padding(18).frame(maxWidth:.infinity,alignment:.leading).background(ok ? mint:orange.opacity(0.55),in:RoundedRectangle(cornerRadius:18))
-                        .task(id:state.questionToken+"/"+String(translationRetry)){await translate(q)}
+                    if let ok=state.result,ok || current.placement || state.answerRevealed==true {
+                        answerFeedback(q,ok:ok)
                     }
                     if !voice.status.isEmpty {Text(voice.status).font(.caption).foregroundStyle(.secondary)}
                 }}.id(state.questionToken).transition(.asymmetric(insertion:.opacity.combined(with:.offset(x:reduceMotion ? 0:18)),removal:.opacity)).task(id:state.questionToken){
@@ -677,7 +687,7 @@ struct Quiz: View {
                     if state.result==nil && ((!current.placement && q.skill=="단어" && autoVocabulary) || q.skill=="듣기"),let audio=q.questionAudio,!Task.isCancelled {voice.speak(audio)}
                 }
                 // Keep navigation outside the scrolling explanation, independent of AI translation or audio completion.
-                if state.result==true || (current.placement && state.result != nil) {
+                if state.result != nil && (!state.canAnswerAgain || current.placement) {
                     Button{advance()}label:{Text(!current.placement && state.index+1==state.activeQuestions.count && !(state.missedPositions ?? []).isEmpty ? "집중 복습 시작":"계속하기").cta()}
                 }
             }
@@ -771,6 +781,36 @@ struct Quiz: View {
             HStack{Button{var p=store.p;p.toggleQuestionFavorite(q);store.p=p}label:{Label("즐겨찾기 추가",systemImage:"plus").font(.subheadline.bold()).frame(maxWidth:.infinity).padding(12).background(electric,in:RoundedRectangle(cornerRadius:12)).foregroundStyle(.white)};Button{var p=store.p;p.dismissFavorite(q);store.p=p}label:{Text("나중에").font(.subheadline.bold()).padding(12).foregroundStyle(.secondary)}}
         }.padding(15).frame(maxWidth:.infinity,alignment:.leading).background(electric.opacity(0.08),in:RoundedRectangle(cornerRadius:18))
     }
+    func answerFeedback(_ q:Question,ok:Bool)->some View {
+        VStack(alignment:.leading,spacing:10){
+            Text(state.skippedQuestions?.contains(q.id)==true ? "미평가":ok ? "¡Correcto! · 정답" : current.placement ? "오답" : "오답 · 3회 시도 완료").font(.headline)
+            Text("정답: \(q.answer)").font(.title3.bold()).textSelection(.enabled)
+            if q.skill=="문법",q.wordTiles==nil,let sentence=q.answerAudio,sentence != q.answer {Text("완성 문장: \(sentence)").font(.subheadline.bold())}
+            Text("뜻 / 풀이 설명").font(.caption.bold())
+            Text(q.feedbackExplanation).font(.subheadline).fixedSize(horizontal:false,vertical:true)
+            if q.skill=="문법" || q.skill=="쓰기" {let clue=q.studyHint(vocabulary:hintVocabulary(q));if !clue.contains("아직 없어요") {Text(clue).font(.subheadline).fixedSize(horizontal:false,vertical:true)}}
+            if ok && state.usedStrongHint {Label("정답 · 힌트 사용으로 복습에 추가했어요",systemImage:"arrow.clockwise.circle").font(.subheadline.bold()).foregroundStyle(electric)}
+            if ok,let advice=assessAnswer(state.input,q,spoken:state.inputWasSpoken==true).advice {VStack(alignment:.leading,spacing:5){Label(advice,systemImage:"pencil.line").font(.subheadline.bold());Text("올바른 표기: \(q.answer)").font(.subheadline)}.foregroundStyle(ink).padding(12).frame(maxWidth:.infinity,alignment:.leading).background(.white.opacity(0.65),in:RoundedRectangle(cornerRadius:12))}
+            if !current.placement {Button{var p=store.p;p.toggleQuestionFavorite(q);store.p=p}label:{Label(store.p.isFavorite(q) ? "문제 즐겨찾기 저장됨":"문제 즐겨찾기",systemImage:store.p.isFavorite(q) ? "bookmark.fill":"bookmark").font(.subheadline.bold())}}
+            if let word=vocabularyEntry(for:q){Button{store.toggleBookmark(word)}label:{Label(store.p.vocabularyBook?[word.id]?.bookmarked==true ? "단어장에 표시됨":"단어장에 즐겨찾기",systemImage:store.p.vocabularyBook?[word.id]?.bookmarked==true ? "bookmark.fill":"bookmark").font(.subheadline.bold())}}
+            if q.skill != "단어",let spoken=q.answerAudio {Button{voice.speak(spoken)}label:{Label("정답 발음 듣기",systemImage:"speaker.wave.2")}}
+            if let korean=state.koreanTranslation {Text("한국어 해석 (AI)").font(.caption.bold());Text(korean).font(.subheadline)}
+            else if q.needsKoreanTranslation {Text(translationError.isEmpty ? "한국어 해석 준비 중…" : translationError).font(.caption);if !translationError.isEmpty {Button("해석 다시 시도"){translationRetry+=1}}}
+            if let ref=q.sourceReference {DisclosureGroup("출처 및 라이선스"){Text(ref).font(.caption).textSelection(.enabled);if let url=q.sourceURL {Link("원문 출처",destination:url)}}}
+        }.padding(18).frame(maxWidth:.infinity,alignment:.leading).background(ok ? mint:orange.opacity(0.55),in:RoundedRectangle(cornerRadius:18))
+        .task(id:state.questionToken+"/"+String(translationRetry)){await translate(q)}
+    }
+    func hintVocabulary(_ q:Question)->[String:String] {
+        let unitID=q.curriculumKey?.split(separator:"/").first.map(String.init)
+        let unit=curriculumUnits.first(where:{$0.id==unitID})
+        var result:[String:String]=[:]
+        // Use verified Korean glosses from the actual unit, plus the core function words.
+        for word in unit?.vocabulary ?? [] where word.language != "en" && hasKoreanMeaning(word.korean) {
+            result[word.spanish]=word.korean
+        }
+        for (word,meaning) in ["hoy":"오늘","mañana":"내일","ayer":"어제","ahora":"지금","siempre":"항상","nunca":"절대 ~않다","muy":"매우","mucho":"많이","aquí":"여기","allí":"저기","también":"또한","pero":"하지만","porque":"왜냐하면","con":"~와 함께","sin":"~없이","después":"나중에","antes":"전에"] where result[word]==nil {result[word]=meaning}
+        return result
+    }
     @ViewBuilder func hintPanel(_ q:Question)->some View {
         let stage=state.hintStage ?? 0
         let unit=curriculumUnits.first(where:{$0.id==q.curriculumKey?.split(separator:"/").first.map(String.init)}) ?? curriculumUnits.first(where:{$0.id==current.unitID})
@@ -779,7 +819,7 @@ struct Quiz: View {
         VStack(alignment:.leading,spacing:12){
             Button{var c=state;let wasAssisted=c.usedStrongHint;var p=store.p;if p.needsIndependent(q){c.requireIndependentForCurrent()};c.nextHint();p.quiz=c;if !wasAssisted && c.usedStrongHint {p.markHintReview(q)};withAnimation(reduceMotion ? nil:.easeInOut(duration:0.18)){store.p=p}}label:{HStack(spacing:10){Image(systemName:"lightbulb.fill").font(.title3).foregroundStyle(Color(red:0.75,green:0.49,blue:0.09));Text(stage==0 ? "힌트 보기":stage==1 ? "힌트 더 보기":stage==2 ? "모범 답안 보기":"힌트 확인 완료").font(.subheadline.bold());Spacer();if stage<3 {Image(systemName:"chevron.down").font(.caption.bold())}}.frame(maxWidth:.infinity,alignment:.leading)}.disabled(stage>=3 || voice.capturing)
             if stage>0 {
-                Text(q.studyHint(example:example)).font(.subheadline).fixedSize(horizontal:false,vertical:true)
+                Text(q.studyHint(example:example,vocabulary:hintVocabulary(q))).font(.subheadline).fixedSize(horizontal:false,vertical:true)
                 if q.skill=="듣기",let audio=q.questionAudio {Button{voice.speak(audio)}label:{Label("음성 다시 듣기",systemImage:"speaker.wave.2.fill").font(.subheadline.bold()).foregroundStyle(electric)}.disabled(voice.capturing)}
             }
             if state.usedStrongHint {Label("복습에 추가됨 · 다음에는 힌트 없이 풀어 봐요",systemImage:"arrow.clockwise.circle").font(.caption.bold()).foregroundStyle(electric)}
@@ -804,7 +844,7 @@ struct Quiz: View {
         }
     }
     func optionButton(_ option:String,_ q:Question)->some View {
-        let correct=(state.result==true || (current.placement && state.result != nil)) && option==q.answer
+        let correct=(state.result==true || state.answerRevealed==true || (current.placement && state.result != nil)) && option==q.answer
         let incorrect=state.result == false && option==state.input
         let stage=state.canAnswerAgain ? (state.hintStage ?? 0):0
         let highlighted=stage>=3 && option==q.answer

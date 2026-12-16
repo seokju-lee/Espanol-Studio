@@ -1,3 +1,19 @@
+# Español Studio v17.5.1 — Three answer attempts
+
+- Normal practice allows three submissions per question per round. First and second wrong submissions show remaining attempts, without automatic answer reveal. Correct submissions or the third wrong submission show the answer and Korean explanation. Existing optional hints and defer-to-review action remain available; placement remains single-attempt.
+- Persist the optional wrong-submission count across resumes, reset it for each next question and retry round. Keep existing first-failure review accounting and prevent credit after automatic reveal. Build 177.
+
+---
+
+# Español Studio v17.5 — Answer feedback and meaning-based hints
+
+- Show the correct answer and Korean meaning after grading both correct and incorrect submissions. Incorrect answers are locked until the next retry; no credit for copying a revealed answer. Persist the reveal flag as an optional checkpoint field.
+- Use actual sentence patterns and matching Korean vocabulary glosses for the first hint, followed by the existing first-letter mask. No character-count-only fallback. Unknown patterns explicitly lack an item-specific hint; no remote AI required.
+- Grammar tile feedback uses the original Korean prompt as the meaning, not a generic unit note. Starter cloze questions also include sentence translations.
+- Build 176. Existing data and progress retained. Linux parser and focused Foundation tests; iOS Release build and actual device UI not verified.
+
+---
+
 # Español Studio v17.4.1 — SwiftUI compiler hotfix
 
 - Split grammar tile views, drop decoding and accessibility actions into small typed helpers to address the App.swift:715 type-check timeout. Retain drag reordering, tap removal, hints and progress. Reject stale question drops.
