@@ -1,3 +1,10 @@
+# Español Studio v17.4.1 — SwiftUI compiler hotfix
+
+- Split grammar tile views, drop decoding and accessibility actions into small typed helpers to address the App.swift:715 type-check timeout. Retain drag reordering, tap removal, hints and progress. Reject stale question drops.
+- Build number 175. Linux syntax and existing logic tests only; iOS SDK build must be verified in Actions.
+
+---
+
 # Español Studio v17.4 — Grammar tiles and question-specific hints
 
 - Grammar tile labels are lowercase and omit punctuation (including standalone punctuation tiles). Spanish accents and ñ are retained. The full original sentence, question ID, saved tile indices and audio are unchanged. Tile grading compares the visible word sequence; original orthography is shown after grading. New rounds avoid presenting an already solved visible ordering when a distinct swap is possible.

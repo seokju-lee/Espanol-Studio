@@ -697,6 +697,53 @@ struct Quiz: View {
         guard c.canAnswerAgain,c.questionToken==token else{return}
         c.selectedTiles=order;c.input=tileSentence(tiles,order);store.p.quiz=c
     }
+    private func acceptGrammarDrop(_ items:[String],target:Int,tiles:[String],token:String)->Bool {
+        guard state.canAnswerAgain,state.questionToken == token else{return false}
+        guard let payload:String = items.first else{return false}
+        let prefix:String = token + "/"
+        guard payload.hasPrefix(prefix) else{return false}
+        let suffix:Substring = payload.dropFirst(prefix.count)
+        guard let source:Int = Int(suffix) else{return false}
+        let visible = grammarVisibleIndices(tiles)
+        let chosen:[Int] = (state.selectedTiles ?? []).filter{visible.contains($0)}
+        guard let order:[Int] = grammarReordered(chosen,source:source,target:target) else{return false}
+        updateGrammarOrder(order,tiles:tiles,token:token)
+        return true
+    }
+    private func moveGrammarTile(_ i:Int,offset:Int,tiles:[String],token:String) {
+        guard state.canAnswerAgain,state.questionToken == token else{return}
+        let chosen = (state.selectedTiles ?? []).filter{grammarVisibleIndices(tiles).contains($0)}
+        guard let pos = chosen.firstIndex(of:i) else{return}
+        let target = pos + offset
+        guard chosen.indices.contains(target) else{return}
+        guard let order = grammarReordered(chosen,source:i,target:chosen[target]) else{return}
+        updateGrammarOrder(order,tiles:tiles,token:token)
+    }
+    private func grammarTileButton(_ i:Int,chosen:[Int],tiles:[String],token:String)->some View {
+        Button {
+            updateGrammarOrder(chosen.filter{$0 != i},tiles:tiles,token:token)
+        } label: {
+            Text(grammarTileLabel(tiles[i]))
+                .font(.headline)
+                .padding(.vertical,10)
+                .frame(maxWidth:.infinity)
+                .background(electric.opacity(0.12),in:RoundedRectangle(cornerRadius:10))
+        }
+    }
+    @ViewBuilder private func selectedGrammarTile(_ i:Int,chosen:[Int],tiles:[String],token:String)->some View {
+        if state.canAnswerAgain {
+            grammarTileButton(i,chosen:chosen,tiles:tiles,token:token)
+                .draggable(token + "/" + String(i))
+                .dropDestination(for:String.self,action:{ (items:[String], _:CGPoint) -> Bool in
+                    acceptGrammarDrop(items,target:i,tiles:tiles,token:token)
+                })
+                .accessibilityHint("탭하면 단어를 제거하고, 길게 눌러 다른 단어 위로 끌면 순서를 바꿉니다.")
+                .accessibilityAction(named:Text("앞으로 이동")){moveGrammarTile(i,offset:-1,tiles:tiles,token:token)}
+                .accessibilityAction(named:Text("뒤로 이동")){moveGrammarTile(i,offset:1,tiles:tiles,token:token)}
+        } else {
+            grammarTileButton(i,chosen:chosen,tiles:tiles,token:token).disabled(true)
+        }
+    }
     func grammarTiles(_ q:Question,tiles:[String])->some View {
         let visible=grammarVisibleIndices(tiles)
         let chosen=(state.selectedTiles ?? []).filter{visible.contains($0)}
@@ -708,17 +755,7 @@ struct Quiz: View {
                 if chosen.isEmpty {Text("이곳에 문장을 만들어요").foregroundStyle(.secondary).font(.subheadline)}
                 LazyVGrid(columns:[GridItem(.adaptive(minimum:76),spacing:7)],spacing:8){
                     ForEach(chosen,id:\.self){i in
-                        let tile=Button{updateGrammarOrder(chosen.filter{$0 != i},tiles:tiles,token:token)}label:{Text(grammarTileLabel(tiles[i])).font(.headline).padding(.vertical,10).frame(maxWidth:.infinity).background(electric.opacity(0.12),in:RoundedRectangle(cornerRadius:10))}
-                        if state.canAnswerAgain {
-                            tile.draggable(token+"/"+String(i))
-                                .dropDestination(for:String.self){items,_ in
-                                    guard let payload=items.first,payload.hasPrefix(token+"/"),let source=Int(payload.dropFirst(token.count+1)),let order=grammarReordered(chosen,source:source,target:i) else{return false}
-                                    updateGrammarOrder(order,tiles:tiles,token:token);return true
-                                }
-                                .accessibilityHint("탭하면 단어를 제거하고, 길게 눌러 다른 단어 위로 끌면 순서를 바꿉니다.")
-                                .accessibilityAction(named:Text("앞으로 이동")){if let pos=chosen.firstIndex(of:i),pos>0,let order=grammarReordered(chosen,source:i,target:chosen[pos-1]){updateGrammarOrder(order,tiles:tiles,token:token)}}
-                                .accessibilityAction(named:Text("뒤로 이동")){if let pos=chosen.firstIndex(of:i),pos+1<chosen.count,let order=grammarReordered(chosen,source:i,target:chosen[pos+1]){updateGrammarOrder(order,tiles:tiles,token:token)}}
-                        }else{tile.disabled(true)}
+                        selectedGrammarTile(i,chosen:chosen,tiles:tiles,token:token)
                     }
                 }
                 if stage>=2,state.canAnswerAgain {StudyHintPreview(ghost:stage>=3 ? grammarTileKey(q.answer):q.studyMask,masked:stage==2)}
